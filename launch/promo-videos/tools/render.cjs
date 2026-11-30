@@ -36,7 +36,7 @@ const times = (process.argv[3] || '1,3.4,6,8.6,11.6,14,16.2,18.8,21.5,24.2,26.2,
     fs.mkdirSync('prev', { recursive: true });
     for (const t of times) { await p.evaluate(t => window.__renderAt(t), t); await p.screenshot({ path: `prev/t${t}.jpg`, type: 'jpeg', quality: 85 }); }
   } else {
-    const fps = 30, N = 30 * fps; fs.mkdirSync(process.env.FRAMES || 'frames', { recursive: true });
+    const fps = 30, N = Math.round(Number(process.env.SECONDS || 30) * fps); fs.mkdirSync(process.env.FRAMES || 'frames', { recursive: true });
     const t0 = Date.now();
     const START = Number(process.env.START || 0);
     const END = Number(process.env.END || N);

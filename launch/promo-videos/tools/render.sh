@@ -11,12 +11,12 @@ if [ ! -f "$DIR/fonts.css" ]; then
   python3 "$T/fetchfonts.py" "$HREF" "$DIR"
 fi
 if [ ! -f "$DIR/music.wav" ]; then
-  if [ "$P" = naoa ]; then python3 "$T/music_naoa.py" "$DIR/music44.wav"; else python3 "$T/music2.py" "$P" "$DIR/music44.wav"; fi
+  if [ "$P" = naoa ]; then BARS=${BARS:-12} python3 "$T/music_naoa.py" "$DIR/music44.wav"; else BARS=${BARS:-12} python3 "$T/music2.py" "$P" "$DIR/music44.wav"; fi
   ffmpeg -y -loglevel error -i "$DIR/music44.wav" -ar 32000 "$DIR/music.wav" && rm "$DIR/music44.wav"
 fi
 cd "$T"
 if [ "$2" = preview ]; then BUILD="$DIR" node render.cjs preview "${3:-1,6,12,18,24,29}"; echo "Stills in $T/prev"; exit 0; fi
 F="$T/frames_$P"; rm -rf "$F"
-BUILD="$DIR" FRAMES="$F" node render.cjs full
+BUILD="$DIR" FRAMES="$F" SECONDS=${SECONDS_:-30} node render.cjs full
 ffmpeg -y -loglevel error -framerate 30 -i "$F/f%04d.jpg" -i "$DIR/music.wav" -c:v libx264 -preset slow -pix_fmt yuv420p -crf 20 -c:a aac -b:a 192k -shortest -movflags +faststart "$ROOT/videos/$P.mp4"
 rm -rf "$F"; echo "Wrote videos/$P.mp4"

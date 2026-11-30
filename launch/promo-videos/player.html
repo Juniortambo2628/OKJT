@@ -123,7 +123,7 @@ const P = window.PROMO;
 const T = P.theme;
 const RENDER = new URLSearchParams(location.search).has('render');
 if (RENDER) document.body.classList.add('render');
-const LOOP = 30, BAR = 2.5;
+const LOOP = P.loop || 30, BAR = 2.5;
 
 /* ------------------------------------------------------------- theming */
 document.title = P.title;
@@ -315,7 +315,10 @@ const laptop = (() => {
   return { g, scr, mats: [fm, bm, scr.mat], sh, kind: 'laptop' };
 })();
 const DEVICES = { phone, laptop };
-function setOpacity(d, a) { d.mats.forEach(m => { m.opacity = a; }); d.g.visible = a > 0.002; d.sh.visible = a > 0.002; d.sh.material.opacity = a; }
+function setOpacity(d, a) { d.mats.forEach(m => { m.opacity = a; m.depthWrite = a > .985; }); d.g.visible = a > 0.002; d.sh.visible = a > 0.002; d.sh.material.opacity = a; }
+// where each device rests; a switch moves it from there (out: sinks a little and shrinks; in: rises into place)
+Object.values(DEVICES).forEach(d => { d.base = { y: d.g.position.y, s: d.g.scale.x, sy: d.sh.position.y }; });
+function place(d, dy = 0, ds = 1) { d.g.position.y = d.base.y + dy; d.g.scale.setScalar(d.base.s * ds); d.sh.position.y = d.base.sy + dy * .3; }
 
 /* ------------------------------------------------------- screen drawing */
 const TOP = {};
@@ -335,10 +338,27 @@ function cover(ctx, name, dx = 0, dy = 0, alpha = 1, scale = 1) {
   const { W, H, TOP: top, PAGE } = ctx.dev;
   ctx.save(); ctx.globalAlpha = alpha;
   if (scale !== 1) { ctx.translate(W / 2, H / 2); ctx.scale(scale, scale); ctx.translate(-W / 2, -H / 2); }
-  ctx.drawImage(im, dx, top + dy, W, PAGE); ctx.restore();
+  const hh = im.naturalHeight * W / im.naturalWidth;
+  if (Math.abs(hh - PAGE) > 4) { ctx.restore(); page(ctx, name, dx, 0, alpha); }
+  else { ctx.drawImage(im, dx, top + dy, W, PAGE); ctx.restore(); }
   if (alpha >= .5 && Math.abs(dx) < W * .5 && Math.abs(dy) < 4) statusTop = topColor(name);
 }
 const yOf = (ctx, ry) => ctx.dev.TOP + ry * ctx.dev.PAGE;
+const BOTTOM = {};
+function bottomColor(name) {
+  if (BOTTOM[name]) return BOTTOM[name];
+  const im = SHOTS[name]; if (!im) return T.screenBg || '#fff';
+  const b = document.createElement('canvas'); b.width = 1; b.height = 1; const g = b.getContext('2d'); g.drawImage(im, 0, im.naturalHeight - 3, im.naturalWidth, 2, 0, 0, 1, 1);
+  const d = g.getImageData(0, 0, 1, 1).data; return (BOTTOM[name] = `rgb(${d[0]},${d[1]},${d[2]})`);
+}
+function page(ctx, name, dx = 0, scrollY = 0, alpha = 1) {
+  const im = SHOTS[name]; if (!im) return;
+  const { W, TOP: top, PAGE } = ctx.dev; const h = im.naturalHeight * W / im.naturalWidth;
+  ctx.save(); ctx.globalAlpha = alpha;
+  if (h < PAGE - 2) { ctx.fillStyle = bottomColor(name); ctx.fillRect(dx, top, W, PAGE); ctx.drawImage(im, dx, top + (PAGE - h) * .42, W, h); }
+  else ctx.drawImage(im, dx, top - Math.min(scrollY, h - PAGE), W, h);
+  ctx.restore();
+}
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
 function statusBar(ctx) {
   const t = statusTop, W = ctx.dev.W;
@@ -386,10 +406,13 @@ function circleReveal(ctx, rx, ry, p, draw) {
   ctx.save(); ctx.beginPath(); ctx.arc(rx * W, yOf(ctx, ry), Math.max(1, easeOut(p) * Math.hypot(W, H)), 0, Math.PI * 2); ctx.clip(); draw(); ctx.restore();
 }
 const slideUp = (c, k, name) => { const { W, TOP: top, PAGE } = c.dev; c.fillStyle = `rgba(20,16,14,${.35 * k})`; c.fillRect(0, top, W, PAGE); cover(c, name, 0, (1 - k) * PAGE, 1); };
-const slideX = (c, k, from, to) => {
-  const { W, TOP: top, PAGE } = c.dev;
-  cover(c, from, -k * W * .3, 0); c.save(); c.shadowColor = 'rgba(0,0,0,.2)'; c.shadowBlur = 30;
-  c.fillStyle = T.screenBg || '#fff'; c.fillRect((1 - k) * W, top, W, PAGE); c.restore(); cover(c, to, (1 - k) * W, 0);
+const slideX = (c, k, from, to) => {                  // a push: the next page slides in and carries the last one out with it
+  const { W, TOP: top, PAGE } = c.dev; const x = Math.round((1 - k) * W);
+  c.save(); c.beginPath(); c.rect(0, top, W, PAGE); c.clip();
+  page(c, from, x - W, 0, 1);
+  c.save(); c.shadowColor = 'rgba(0,0,0,.22)'; c.shadowBlur = 28; c.shadowOffsetX = -6; c.fillStyle = bottomColor(to); c.fillRect(x, top, W, PAGE); c.restore();
+  page(c, to, x, 0, 1);
+  c.restore(); statusTop = topColor(k < .5 ? from : to);
 };
 const fade = (c, k, name, from = .97) => { if (k > 0) cover(c, name, 0, 0, k, lerp(from, 1, k)); };
 const pan = (c, name, u, zoom = 1.12) => {           // slow push-in on a still (Ken Burns), for desktop screens
@@ -408,10 +431,8 @@ const focus = (c, rx, ry, rw, rh, p) => {                // dim everything but o
 const scroll = (c, name, u, from = 0, to = 1) => {     // a tall screen, scrolled; a short one sits at the top on its own colour
   const im = SHOTS[name]; if (!im) return;
   const { W, TOP: top, PAGE } = c.dev; const h = im.naturalHeight * W / im.naturalWidth;
-  if (h <= PAGE + 2) {
-    const b = document.createElement('canvas'); b.width = 1; b.height = 1; const g = b.getContext('2d'); g.drawImage(im, 0, im.naturalHeight - 2, 1, 1, 0, 0, 1, 1);
-    const d = g.getImageData(0, 0, 1, 1).data; c.fillStyle = `rgb(${d[0]},${d[1]},${d[2]})`; c.fillRect(0, top, W, PAGE); c.drawImage(im, 0, top, W, h);
-  } else c.drawImage(im, 0, top - (h - PAGE) * lerp(from, to, ease(clamp(u))), W, h);
+  if (h <= PAGE + 2) page(c, name);
+  else c.drawImage(im, 0, top - (h - PAGE) * lerp(from, to, ease(clamp(u))), W, h);
   statusTop = topColor(name);
 };
 const pan2 = (c, a, b, u, k0, k1, zoom = 1.08) => {   // one continuous push-in that dissolves from screen a to screen b
@@ -421,7 +442,7 @@ const pan2 = (c, a, b, u, k0, k1, zoom = 1.08) => {   // one continuous push-in 
   if (SHOTS[b] && k > 0) { c.globalAlpha = k; c.drawImage(SHOTS[b], 0, top, W, PAGE); }
   c.restore(); statusTop = topColor(k < .5 ? a : b);
 };
-const H = { cover, scroll, pan2, seq, tap, sweep, circleReveal, slideUp, slideX, fade, pan, focus, seg, ease, easeOut, easeOutBack, lerp, clamp, rr, yOf, get taps() { return TAPS; }, get shots() { return SHOTS; } };
+const H = { cover, page, scroll, pan2, seq, tap, sweep, circleReveal, slideUp, slideX, fade, pan, focus, seg, ease, easeOut, easeOutBack, lerp, clamp, rr, yOf, get taps() { return TAPS; }, get shots() { return SHOTS; } };
 
 function sceneFor(t) {
   let s = SCENES.find(x => t >= x.t0 && t < x.t1 && x.device);
@@ -434,7 +455,7 @@ function drawOn(dev, s, u) {
   (P.screens[s.id] || (() => {}))(ctx, u, H);
 }
 let lastDevice = null;
-const CUT = .6, SWITCH_OUT = .35, SWITCH_IN = [.35, .8];
+const CUT = .6, SWITCH_OUT = .3, SWITCH_IN = [.26, .78];
 function holdFrame(dev, scn) {                          // the last frame of the scene we're leaving, kept to dissolve from
   if (dev.heldFor === scn.id) return dev.hold;
   if (!dev.hold) { dev.hold = document.createElement('canvas'); dev.hold.width = dev.scr.cvs.width; dev.hold.height = dev.scr.cvs.height; }
@@ -471,16 +492,18 @@ function drawDevices(t, globalOp) {
   if (switching) {
     const pd = DEVICES[prev.device];
     if (pd.shownFor !== prev.id) { pd.scr.ctx.drawImage(pd.hold, 0, 0); pd.scr.tex.needsUpdate = true; pd.shownFor = prev.id; }
-    setOpacity(pd, (1 - ease(clamp(sinceCut / SWITCH_OUT))) * globalOp);
-    setOpacity(dev, ease(seg(sinceCut, SWITCH_IN[0], SWITCH_IN[1])) * globalOp);
-  } else { setOpacity(dev, globalOp); Object.values(DEVICES).forEach(d => { if (d !== dev) d.shownFor = null; }); }
+    const ko = clamp(sinceCut / SWITCH_OUT), ki = seg(sinceCut, SWITCH_IN[0], SWITCH_IN[1]);
+    // one device after the other, never both half-faded on top of each other
+    setOpacity(pd, ko < 1 ? (1 - ease(ko)) * globalOp : 0); place(pd, -.35 * ease(ko), 1 - .05 * ease(ko));
+    setOpacity(dev, ki > 0 ? easeOut(ki) * globalOp : 0); place(dev, -.45 * (1 - easeOut(ki)), .96 + .04 * easeOut(ki));
+  } else { setOpacity(dev, globalOp); place(dev); Object.values(DEVICES).forEach(d => { if (d !== dev) { d.shownFor = null; place(d); } }); }
 }
 
 /* ------------------------------------------------------------ choreography */
-const devOpacity = (t) => seg(t, 1.7, 2.6) * (1 - seg(t, 27.3, 28.3));
+const devOpacity = (t) => seg(t, 1.7, 2.6) * (1 - seg(t, LOOP - 2.7, LOOP - 1.7));
 const LOGO_KEYS = [  // [t, x, y, z, scale, opacity]
   [0, 0, .5, 0, 1, 1], [1.75, 0, .56, 0, 1.02, 1], [2.6, 0, 3.4, -7, .7, 0],
-  [27.5, 0, 3.4, -7, .7, 0], [28.9, 0, .5, 0, 1, 1], [30, 0, .5, 0, 1, 1],
+  [LOOP - 2.5, 0, 3.4, -7, .7, 0], [LOOP - 1.1, 0, .5, 0, 1, 1], [LOOP, 0, .5, 0, 1, 1],
 ];
 function sample(keys, t) {
   let k = 0; while (k < keys.length - 2 && t >= keys[k + 1][0]) k++;
@@ -527,7 +550,7 @@ function updateCopy(t) {
 function frame(t) {
   t = mod(t, LOOP);
   bgMat.uniforms.uTime.value = t; dustMat.uniforms.uTime.value = t;
-  dustMat.uniforms.uBurst.value = Math.max(seg(t, 0, .4) * (1 - seg(t, 2, 2.6)), seg(t, 27.6, 28.8));
+  dustMat.uniforms.uBurst.value = Math.max(seg(t, 0, .4) * (1 - seg(t, 2, 2.6)), seg(t, LOOP - 2.4, LOOP - 1.2));
   const op = ease(devOpacity(t));
   if (op > 0) drawDevices(t, op); else Object.values(DEVICES).forEach(d => setOpacity(d, 0));
   const L = sample(LOGO_KEYS, t);

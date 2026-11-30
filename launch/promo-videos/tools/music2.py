@@ -1,3 +1,4 @@
+import os
 # Original 30 s seamless music loops for the product promos (96 BPM, 12 bars of 2.5 s).
 # Usage: python3 music2.py <preset> <out.wav>   presets: tenafi, tfe, najenga, reel
 import sys, wave
@@ -5,7 +6,7 @@ import numpy as np
 from scipy.signal import lfilter
 
 preset, out = sys.argv[1], sys.argv[2]
-SR = 44100; BPM = 96; BEAT = 60 / BPM; BAR = 4 * BEAT; NB = 12
+SR = 44100; BPM = 96; BEAT = 60 / BPM; BAR = 4 * BEAT; NB = int(os.environ.get('BARS', 12))
 L = int(round(NB * BAR * SR)); TAIL = int(3 * SR); N = L + TAIL
 rng = np.random.default_rng({'tenafi': 3, 'tfe': 5, 'najenga': 9, 'reel': 11}[preset])
 Lc = np.zeros(N); Rc = np.zeros(N)
