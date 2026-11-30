@@ -1,0 +1,17 @@
+# Made by tools/render.sh and tools/reel.sh; regenerated on each run.
+products/*/index.html
+products/*/fonts.css
+products/*/fonts/
+products/*/music.wav
+reel/fonts.css
+reel/fonts/
+reel/music.wav
+reel/music60.wav
+reel/frames_*/
+tools/node_modules/
+tools/prev/
+tools/frames_*/
+# The Najenga blueprint is a HyperFrames composition: its page and fonts are source, not generated.
+!products/najenga-blueprint/index.html
+!products/najenga-blueprint/fonts.css
+!products/najenga-blueprint/fonts/
