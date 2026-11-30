@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..', 'reel');
 (async () => {
   const b = await chromium.launch();
-  const p = await (await b.newContext({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 })).newPage();
+  const p = await (await b.newContext({ viewport: { width: 540, height: process.env.SQUARE ? 540 : 960 }, deviceScaleFactor: 2 })).newPage();
   await p.route('**/*', async (route) => {
     const u = new URL(route.request().url());
     if (u.host === 'fonts.googleapis.com') return route.fulfill({ path: path.join(R, 'fonts.css'), contentType: 'text/css' });
@@ -15,7 +15,7 @@ const R = path.join(__dirname, '..', 'reel');
     return route.abort();
   });
   for (const [card, dur] of [['intro', 2.6], ['outro', 3.6]]) {
-    await p.goto(`http://local.test/?card=${card}`); await p.waitForFunction(() => window.__ready === true);
+    await p.goto(`http://local.test/?card=${card}${process.env.SQUARE ? '&square' : ''}`); await p.waitForFunction(() => window.__ready === true);
     const dir = path.join(R, `frames_${card}`); fs.mkdirSync(dir, { recursive: true });
     for (let i = 0; i < Math.round(dur * 30); i++) { await p.evaluate((t) => window.__renderAt(t), i / 30); await p.screenshot({ path: `${dir}/f${String(i).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 93 }); }
   }

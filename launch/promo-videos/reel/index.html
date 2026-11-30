@@ -39,12 +39,14 @@ const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const COPY = card === 'intro'
   ? { top: 58, rows: [['eyebrow', 'OKJTechnologies presents'], ['big', 'Four products.'], ['accent', 'One team.']] }
   : { top: 66, rows: [['big', 'Built in Kenya,'], ['accent', 'for Africa.'], ['small', 'okjtech.co.ke']] };
+const SQUARE = new URLSearchParams(location.search).has('square');   // 1080x1080 for the Instagram feed
+if (SQUARE) COPY.top = card === 'intro' ? 60 : 63;
 const copy = document.getElementById('copy'); copy.style.top = COPY.top + 'cqh';
 const words = [];
 COPY.rows.forEach(([cls, text]) => { const p = document.createElement('p'); p.className = cls; text.split(' ').forEach((w, i, a) => { const s = document.createElement('span'); s.className = 'w'; s.textContent = w + (i < a.length - 1 ? ' ' : ''); p.appendChild(s); words.push(s); }); copy.appendChild(p); });
 const mark = document.getElementById('mark'), grid = document.getElementById('grid'), glows = [...document.querySelectorAll('.glow')];
 mark.style.display = card === 'intro' ? 'block' : 'none'; grid.style.display = card === 'intro' ? 'none' : 'grid';
-mark.style.top = '34cqh'; grid.style.top = '16cqh';
+mark.style.top = SQUARE ? '32cqh' : '34cqh'; grid.style.top = SQUARE ? '8cqh' : '16cqh';
 const logos = [...grid.children];
 window.__renderAt = (t) => {                       // t in seconds from the card's start
   const dur = card === 'intro' ? 2.6 : 3.6;

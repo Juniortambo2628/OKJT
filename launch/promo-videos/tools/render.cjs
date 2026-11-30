@@ -8,7 +8,7 @@ const times = (process.argv[3] || '1,3.4,6,8.6,11.6,14,16.2,18.8,21.5,24.2,26.2,
 (async () => {
   const html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>' + fs.readFileSync(path.join(BUILD, 'index.html'), 'utf8') + '</body></html>';
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const ctx = await b.newContext({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 });
+  const ctx = await b.newContext({ viewport: { width: 540, height: process.env.SQUARE ? 540 : 960 }, deviceScaleFactor: 2 });
   const p = await ctx.newPage();
   p.on('console', m => { if (['error', 'warning'].includes(m.type())) console.log('[page]', m.text().slice(0, 300)); });
   p.on('pageerror', e => console.log('[pageerror]', e.message));
@@ -29,7 +29,7 @@ const times = (process.argv[3] || '1,3.4,6,8.6,11.6,14,16.2,18.8,21.5,24.2,26.2,
     }
     return route.abort();
   });
-  await p.goto('http://local.test/?render');
+  await p.goto('http://local.test/?render' + (process.env.SQUARE ? '&square' : ''));
   await p.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
   await p.waitForTimeout(800);
   if (mode === 'preview') {

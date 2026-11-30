@@ -1,9 +1,11 @@
 #!/bin/bash
-# OKJTech launch reel (60 s) from the four product videos: intro card, 14.2 s of each product, outro card,
+# OKJTech launch reel (60 s; SQUARE=1 for the 1080x1080 version) from the four product videos: intro card, 14.2 s of each product, outro card,
 # 0.6 s crossfades between sections, reel music. Each product's 14.2 s is cut from its own 45 s promo:
 # its opening (logo + first feature), then the stretch that shows its newest features (CLIPS below).
 set -e
 T=$(cd "$(dirname "$0")" && pwd); ROOT=$(dirname "$T"); R="$ROOT/reel"; V="$ROOT/videos"
+# SQUARE=1 builds the 1080x1080 reel from videos/square/ into videos/square/okjtech-reel.mp4.
+[ -n "$SQUARE" ] && V="$ROOT/videos/square"
 [ -f "$R/fonts.css" ] || python3 "$T/fetchfonts.py" "https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" "$R"
 if [ ! -f "$R/music60.wav" ]; then BARS=24 python3 "$T/music2.py" reel "$R/music44.wav"; ffmpeg -y -loglevel error -i "$R/music44.wav" -ar 32000 "$R/music60.wav"; rm "$R/music44.wav"; fi
 rm -rf "$R/frames_intro" "$R/frames_outro"; node "$T/cards.cjs"
@@ -36,4 +38,4 @@ o1=$(echo "2.6-$X" | bc); o2=$(echo "$o1+$E-$X" | bc); o3=$(echo "$o2+$E-$X" | b
 ffmpeg -y -loglevel error -i "$W/intro.mp4" -i "$W/naoa.mp4" -i "$W/najenga.mp4" -i "$W/tfe.mp4" -i "$W/tenafi.mp4" -i "$W/outro.mp4" -i "$R/music60.wav" \
   -filter_complex "[0][1]xfade=transition=fade:duration=$X:offset=$o1[a];[a][2]xfade=transition=fade:duration=$X:offset=$o2[b];[b][3]xfade=transition=fade:duration=$X:offset=$o3[c];[c][4]xfade=transition=fade:duration=$X:offset=$o4[d];[d][5]xfade=transition=fade:duration=$X:offset=$o5,format=yuv420p[v];[6:a]afade=t=out:st=$(echo "$LEN-1.6" | bc):d=1.6[au]" \
   -map "[v]" -map "[au]" -c:v libx264 -preset slow -crf 20 -c:a aac -b:a 192k -t $LEN -movflags +faststart "$V/okjtech-reel.mp4"
-rm -rf "$W" "$R/frames_intro" "$R/frames_outro"; echo "Wrote videos/okjtech-reel.mp4"
+rm -rf "$W" "$R/frames_intro" "$R/frames_outro"; echo "Wrote $V/okjtech-reel.mp4"

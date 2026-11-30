@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Najenga · Chalk Blueprint</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* OpenMotion style recipe: Chalk Blueprint (library/skills/openmotion-chalk-blueprint),
+   in Najenga's brand: chalk lines sketch each real screen, then the screen fills in.
+   Accent: Najenga's crimson, lifted to read on blueprint blue. */
+:root { --bp: #1A0A0F; --chalk: #F2E4E7; --accent: #FF6F88; }
+html, body { margin: 0; background: #000; }
+#root { position: relative; width: 1080px; height: 1080px; overflow: hidden; background: radial-gradient(120% 80% at 50% 35%, #2A0F17 0%, var(--bp) 60%, #120609 100%); font-family: 'Figtree', sans-serif; color: var(--chalk); }
+#grid { position: absolute; inset: -200px; background-image:
+  linear-gradient(rgba(255,205,212,.075) 1px, transparent 1px), linear-gradient(90deg, rgba(255,205,212,.075) 1px, transparent 1px),
+  linear-gradient(rgba(255,205,212,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,205,212,.03) 1px, transparent 1px);
+  background-size: 200px 200px, 200px 200px, 40px 40px, 40px 40px; }
+#dust { position: absolute; inset: 0; opacity: .5; background-image: radial-gradient(rgba(242,228,231,.1) 1px, transparent 1.4px); background-size: 7px 9px; mix-blend-mode: screen; }
+.clip { position: absolute; inset: 0; }
+svg { position: absolute; inset: 0; overflow: visible; }
+.l { fill: none; stroke: var(--chalk); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.c { fill: none; stroke: var(--chalk); stroke-width: 1.5; stroke-dasharray: 6 10; opacity: .5; }
+.a { stroke: var(--accent); }
+.node { fill: var(--chalk); }
+.shot { position: absolute; object-fit: cover; object-position: top; opacity: 0; }
+.cap { position: absolute; left: 90px; right: 90px; font-weight: 300; letter-spacing: .04em; line-height: 1.12; }
+.cap .t { display: block; font-size: 82px; clip-path: inset(0 100% 0 0); }
+.cap .t.acc { color: var(--accent); font-weight: 400; }
+.eyebrow { font-size: 26px; letter-spacing: .4em; text-transform: uppercase; opacity: 0; margin-bottom: 26px; font-weight: 600; }
+.label { position: absolute; font-size: 24px; letter-spacing: .3em; text-transform: uppercase; opacity: 0; font-weight: 600; }
+#logo { position: absolute; left: 50%; top: 760px; width: 560px; transform: translateX(-50%); opacity: 0; }
+</style>
+<script src="gsap.min.js"></script>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1080" data-height="1080" data-duration="45" data-fps="30">
+  <div id="grid"></div><div id="dust"></div>
+  <audio id="music" src="music.wav" data-start="0" data-duration="45" data-volume="0.9" data-fade-out="1.5"></audio>
+  <div id="scenes"></div>
+</div>
+<script>
+const SCENES = [
+  { eyebrow: 'Construction project management', lines: ['Build it right.', 'Keep every shilling', 'in sight.'], accentFrom: 1, house: true },
+  { eyebrow: 'Your project', lines: ['Every build,', 'at a glance.'], img: 'overview', frame: 'laptop', label: 'Overview' },
+  { eyebrow: 'New · Floor plans', lines: ['Your floor plan,', 'room by room.'], img: 'floorplan', frame: 'laptop', label: 'Claude reads the rooms · Pins where it happened' },
+  { eyebrow: 'New · 3D', lines: ['Watch it rise,', 'in 3D.'], img: 'plan3d', frame: 'laptop', label: 'Slide through the dates' },
+  { eyebrow: 'New · Checkpoints', lines: ['Measured against', 'the drawing.'], img: 'checkpoints', frame: 'laptop', label: 'Drawn 450 mm · measured 452 mm' },
+  { eyebrow: 'New · Photo checks', lines: ['Claude checks', 'every photo.'], img: 'checks_m', frame: 'phone', from: '50% 11%', to: '50% 34%' },
+  { eyebrow: 'New · Weekly reports', lines: ['Your week,', 'written up.'], img: 'report', frame: 'laptop', label: 'By zone · Written by Claude' },
+  { eyebrow: 'Weekly reports', lines: ['Sent to the', 'whole team.'], img: 'report_m', frame: 'phone', from: '50% 15%', to: '50% 42%' },
+  { eyebrow: 'Money', lines: ['Every shilling,', 'accounted for.'], img: 'expenses', frame: 'laptop', label: 'Receipts · M-Pesa · Bank', flow: true },
+  { eyebrow: 'On site', lines: ['Record costs', 'from your phone.'], img: 'expenses_phone', frame: 'phone', from: '50% 0%', to: '50% 40%' },
+  { eyebrow: 'New · To-dos', lines: ['To-dos that', 'find themselves.'], img: 'todos', frame: 'laptop', label: 'Found in uploads · Suggested' },
+  { eyebrow: 'New · Reminders', lines: ['Reminders on', 'WhatsApp.'], img: 'todos_m', frame: 'phone', from: '50% 6%', to: '50% 30%' },
+  { eyebrow: 'Site photos', lines: ['Every photo,', 'dated for you.'], img: 'photos', frame: 'laptop', label: 'From the camera' },
+  { eyebrow: 'The site', lines: ['The site,', 'week by week.'], img: 'timeline', frame: 'laptop', label: 'Milestones · Stage payments' },
+  { eyebrow: 'Insight', lines: ['Know where the', 'project stands.'], img: 'analytics', frame: 'laptop', label: 'By category · Over time', bars: true },
+  { eyebrow: 'Team', lines: ['The right say', 'for everyone.'], team: true },
+  { close: true },
+];
+const BEAT = 2.5, NS = 'http://www.w3.org/2000/svg';
+const root = document.getElementById('scenes');
+const tl = gsap.timeline({ paused: true });
+const svgEl = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); parent.appendChild(e); return e; };
+// stroke-dash draw-on for every path in a group
+function drawOn(els, at, dur = .7, stagger = .08) {
+  els.forEach((p, i) => { const len = p.getTotalLength ? p.getTotalLength() : 2000; p.style.strokeDasharray = `${len} ${len}`; p.style.strokeDashoffset = len;
+    tl.to(p, { strokeDashoffset: 0, duration: dur, ease: 'power2.inOut' }, at + i * stagger); });
+}
+function typeOn(el, at, chars) { tl.to(el, { clipPath: 'inset(0 0% 0 0)', duration: Math.max(.35, chars / 32), ease: 'none' }, at); }
+
+SCENES.forEach((s, i) => {
+  const t0 = i * BEAT, dur = s.close ? 45 - t0 : BEAT;
+  const sc = document.createElement('div'); sc.className = 'clip'; sc.dataset.start = t0; sc.dataset.duration = dur; root.appendChild(sc);
+  const svg = svgEl('svg', { viewBox: '0 0 1080 1920', width: 1080, height: 1920 }, sc);
+  const lines = [];
+  if (s.close) {
+    const logo = document.createElement('img'); logo.id = 'logo'; logo.src = 'img/logo.webp'; sc.appendChild(logo);
+    const ul = svgEl('path', { d: 'M 300 1160 L 780 1160', class: 'l a' }, svg);
+    const cap = document.createElement('div'); cap.className = 'cap'; cap.style.top = '1230px'; cap.style.textAlign = 'center';
+    cap.innerHTML = '<span class="t" style="font-size:64px">Start your first project</span><span class="t" style="font-size:34px;letter-spacing:.18em;margin-top:26px;opacity:.75">najenga.okjtech.co.ke</span>';
+    sc.appendChild(cap);
+    tl.fromTo(logo, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out' }, t0 + .2);
+    drawOn([ul], t0 + .7, .6);
+    cap.querySelectorAll('.t').forEach((el, k) => typeOn(el, t0 + .8 + k * .35, el.textContent.length));
+    return;
+  }
+  // caption, typed on
+  const cap = document.createElement('div'); cap.className = 'cap'; cap.style.top = s.house ? '1180px' : '150px';
+  cap.innerHTML = `<div class="eyebrow">${s.eyebrow}</div>` + s.lines.map((l, k) => `<span class="t${(s.accentFrom != null ? k >= s.accentFrom : k === s.lines.length - 1) ? ' acc' : ''}">${l}</span>`).join('');
+  sc.appendChild(cap);
+  tl.to(cap.querySelector('.eyebrow'), { opacity: .7, duration: .3 }, t0 + .1);
+  cap.querySelectorAll('.t').forEach((el, k) => typeOn(el, t0 + .25 + k * .45, el.textContent.length));
+  tl.to(cap, { opacity: 0, duration: .25 }, t0 + dur - .28);
+
+  if (s.house) {           // the logo's house, sketched with construction lines first
+    lines.push(svgEl('path', { d: 'M 140 900 L 940 900', class: 'c' }, svg), svgEl('path', { d: 'M 540 260 L 540 960', class: 'c' }, svg),
+      svgEl('circle', { cx: 540, cy: 620, r: 330, class: 'c' }, svg));
+    const shape = [svgEl('path', { d: 'M 220 640 L 540 360 L 860 640', class: 'l' }, svg), svgEl('path', { d: 'M 290 600 L 290 900 L 790 900 L 790 600', class: 'l' }, svg),
+      svgEl('path', { d: 'M 480 900 L 480 740 L 600 740 L 600 900', class: 'l a' }, svg), svgEl('path', { d: 'M 650 470 L 650 400 L 710 400 L 710 520', class: 'l' }, svg),
+      svgEl('path', { d: 'M 360 680 L 440 680 L 440 760 L 360 760 Z M 640 680 L 720 680 L 720 760 L 640 760 Z', class: 'l' }, svg)];
+    drawOn(lines, t0 + .05, .5, .1); drawOn(shape, t0 + .35, .7, .12);
+    [[540, 360], [220, 640], [860, 640], [290, 900], [790, 900]].forEach(([x, y], k) => { const n = svgEl('circle', { cx: x, cy: y, r: 7, class: 'node' }, svg); tl.from(n, { scale: 0, transformOrigin: 'center', duration: .12 }, t0 + .9 + k * .06); });
+  }
+  if (s.img) {             // sketch the device, then fill it with the real screen
+    const phone = s.frame === 'phone';
+    const box = phone ? { x: 300, y: 560, w: 480, h: 1040, r: 64 } : { x: 70, y: 640, w: 940, h: 588, r: 18 };
+    const scr = phone ? { x: box.x + 22, y: box.y + 22, w: box.w - 44, h: box.h - 44 } : { x: box.x + 22, y: box.y + 22, w: box.w - 44, h: box.h - 44 };
+    lines.push(svgEl('path', { d: `M ${box.x - 60} ${box.y} L ${box.x + box.w + 60} ${box.y}`, class: 'c' }, svg), svgEl('path', { d: `M ${box.x} ${box.y - 60} L ${box.x} ${box.y + box.h + 60}`, class: 'c' }, svg),
+      svgEl('path', { d: `M ${box.x + box.w} ${box.y - 60} L ${box.x + box.w} ${box.y + box.h + 60}`, class: 'c' }, svg));
+    const shape = [svgEl('rect', { x: box.x, y: box.y, width: box.w, height: box.h, rx: box.r, class: 'l' }, svg), svgEl('rect', { x: scr.x, y: scr.y, width: scr.w, height: scr.h, rx: phone ? 46 : 6, class: 'l' }, svg)];
+    if (!phone) shape.push(svgEl('path', { d: `M ${box.x - 40} ${box.y + box.h + 30} L ${box.x + box.w + 40} ${box.y + box.h + 30}`, class: 'l' }, svg));
+    else shape.push(svgEl('path', { d: `M ${box.x + box.w / 2 - 60} ${box.y + 44} L ${box.x + box.w / 2 + 60} ${box.y + 44}`, class: 'l' }, svg));
+    drawOn(lines, t0 + .05, .45, .08); drawOn(shape, t0 + .2, .7, .15);
+    const img = document.createElement('img'); img.className = 'shot'; img.src = `img/${s.img}.jpg`;
+    Object.assign(img.style, { left: scr.x + 'px', top: scr.y + 'px', width: scr.w + 'px', height: scr.h + 'px', borderRadius: (phone ? 46 : 6) + 'px' }); sc.appendChild(img);
+    tl.to(img, { opacity: 1, duration: .55, ease: 'power1.out' }, t0 + 1.0);
+    if (phone) { img.style.objectPosition = s.from || '50% 0%'; tl.to(img, { objectPosition: s.to || '50% 40%', duration: 1.25, ease: 'power1.inOut' }, t0 + 1.15); }
+    if (s.label) { const lb = document.createElement('div'); lb.className = 'label'; lb.textContent = s.label; Object.assign(lb.style, { left: box.x + 'px', top: (box.y + box.h + 70) + 'px' }); sc.appendChild(lb); tl.to(lb, { opacity: .75, duration: .3 }, t0 + 1.2); }
+    if (s.flow) { const p = svgEl('path', { d: `M ${box.x + 60} ${box.y + box.h + 150} C 300 1500, 700 1380, ${box.x + box.w - 60} ${box.y + box.h + 150}`, class: 'l a' }, svg); drawOn([p], t0 + 1.3, .6); }
+    if (s.bars) { const g = [0, 1, 2, 3, 4].map(k => svgEl('path', { d: `M ${180 + k * 170} 1560 L ${180 + k * 170} ${1560 - [90, 160, 120, 210, 150][k]}`, class: 'l' + (k === 3 ? ' a' : '') }, svg)); drawOn(g, t0 + 1.2, .4, .07); }
+  }
+  if (s.team) {            // three roles as connected nodes
+    const pts = [[540, 760, 'Owner'], [300, 1180, 'Editor'], [780, 1180, 'Viewer']];
+    const edges = [svgEl('path', { d: 'M 540 760 L 300 1180', class: 'l' }, svg), svgEl('path', { d: 'M 540 760 L 780 1180', class: 'l a' }, svg), svgEl('path', { d: 'M 300 1180 L 780 1180', class: 'c' }, svg)];
+    const rings = pts.map(([x, y]) => svgEl('circle', { cx: x, cy: y, r: 90, class: 'l' }, svg));
+    drawOn(rings, t0 + .2, .6, .15); drawOn(edges, t0 + .7, .5, .12);
+    pts.forEach(([x, y, n], k) => { const lb = document.createElement('div'); lb.className = 'label'; lb.textContent = n; Object.assign(lb.style, { left: (x - 150) + 'px', width: '300px', textAlign: 'center', top: (y + 120) + 'px', fontSize: '30px' }); sc.appendChild(lb); tl.to(lb, { opacity: .9, duration: .3 }, t0 + 1 + k * .12); });
+  }
+  tl.to(sc.querySelectorAll('svg, .shot, .label'), { opacity: 0, duration: .3 }, t0 + dur - .32);
+});
+// the camera drifts slowly across the grid (under 20 px/s)
+tl.fromTo('#grid', { x: 0, y: 0 }, { x: -160, y: -220, duration: 20, ease: 'none' }, 0);
+// Square (1080x1080, Instagram feed): the caption moves to the top, smaller; the sketched device, its
+// construction lines and labels are moved and scaled into the space below it, as one group per scene.
+document.querySelectorAll('#scenes > .clip').forEach((sc, i) => {
+  const s = SCENES[i];
+  const cap = sc.querySelector(':scope > .cap');
+  const [oy, k, ty] = s.close ? [700, 1, -430] : s.house ? [260, .86, -220] : s.team ? [640, 1, -340] : [520, .633, -220];
+  const g = document.createElement('div');
+  g.style.cssText = `position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px ${oy}px;transform:translateY(${ty}px) scale(${k})`;
+  [...sc.children].forEach((el) => { if (s.close || el !== cap) g.appendChild(el); });
+  sc.appendChild(g);
+  if (cap && !s.close) { cap.style.top = s.house ? '700px' : '46px'; cap.querySelectorAll('.t').forEach((t) => { t.style.fontSize = '68px'; }); }
+});
+window.__timelines = window.__timelines || {}; window.__timelines.root = tl;
+</script>
+</body>
+</html>

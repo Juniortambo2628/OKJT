@@ -41,6 +41,13 @@ body {
   background: var(--bg); overflow: hidden; touch-action: pan-y;
   box-shadow: 0 30px 120px rgba(0,0,0,.45);
 }
+body.square #stage { height: min(100%, 100vw); aspect-ratio: 1 / 1; }
+body.square .copy.top { top: 4.2cqh; }
+body.square .copy.top .line { font-size: calc(var(--display-size) * .82); }
+body.square .copy.top .line.script { font-size: calc(var(--accent-size) * .82); }
+body.square .copy.bottom { top: 64cqh; }
+body.square .copy.note { top: auto; bottom: 3.2cqh; }
+body.square .chip { font-size: 2.1cqw; }
 #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #logo { position: absolute; width: auto; max-width: 84cqw; transform: translate(-50%, -50%); pointer-events: none; object-fit: contain; }
 
@@ -122,6 +129,9 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const P = window.PROMO;
 const T = P.theme;
 const RENDER = new URLSearchParams(location.search).has('render');
+const SQUARE = new URLSearchParams(location.search).has('square');
+if (SQUARE) document.body.classList.add('square');
+const ASPECT = SQUARE ? 1 : 9 / 16;
 if (RENDER) document.body.classList.add('render');
 const LOOP = P.loop || 30, BAR = 2.5;
 
@@ -161,8 +171,8 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(30, 9 / 16, 0.1, 100);
-camera.position.set(0, 0, 16); camera.updateMatrixWorld();
+const camera = new THREE.PerspectiveCamera(SQUARE ? 33 : 30, ASPECT, 0.1, 100);
+camera.position.set(0, SQUARE ? .2 : 0, SQUARE ? 17.6 : 16); camera.updateMatrixWorld();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.add(new THREE.AmbientLight(0xffffff, 0.5));
@@ -173,7 +183,7 @@ const rim = new THREE.DirectionalLight(new THREE.Color(T.rim || '#ffffff'), 0.9)
 const PATTERNS = { diamond: 0, grid: 1, dots: 2, pitch: 3, waves: 4 };
 const bgMat = new THREE.ShaderMaterial({
   uniforms: {
-    uTime: { value: 0 }, uAspect: { value: 9 / 16 },
+    uTime: { value: 0 }, uAspect: { value: ASPECT },
     uTop: { value: hex(T.bg[0]) }, uBottom: { value: hex(T.bg[1]) },
     uGlowA: { value: hex(T.glow[0]) }, uGlowB: { value: hex(T.glow[1]) }, uGlowAmt: { value: T.glowAmt ?? .1 },
     uPat: { value: PATTERNS[T.pattern] ?? 0 }, uPatColor: { value: hex(T.patternColor) }, uPatAmt: { value: T.patternAmt ?? .1 },
@@ -208,7 +218,7 @@ const bgMat = new THREE.ShaderMaterial({
 });
 const bg = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), bgMat);
 bg.position.z = -12; bg.renderOrder = -1; scene.add(bg);
-{ const d = camera.position.z - bg.position.z, h = 2 * d * Math.tan(THREE.MathUtils.degToRad(15)); bg.scale.set(h * 9 / 16 * 1.02, h * 1.02, 1); }
+{ const d = camera.position.z - bg.position.z, h = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); bg.scale.set(h * ASPECT * 1.02, h * 1.02, 1); }
 
 // Dust in the product's accent colour
 const DUST = 220;
@@ -557,7 +567,7 @@ function frame(t) {
   logoAnchor.position.set(L[1], L[2] + Math.sin(t * 2 * Math.PI / 7.5) * .04, L[3]);
   const v = logoAnchor.position.clone().project(camera);
   const depth = camera.position.z - logoAnchor.position.z;
-  const hFrac = (P.brand.logoH || 2.2) * L[4] / (2 * depth * Math.tan(THREE.MathUtils.degToRad(15)));
+  const hFrac = (P.brand.logoH || 2.2) * L[4] / (2 * depth * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   logoEl.style.visibility = L[5] > 0.01 ? 'visible' : 'hidden';
   logoEl.style.opacity = L[5].toFixed(3);
   logoEl.style.left = `${((v.x + 1) / 2 * 100).toFixed(3)}%`;

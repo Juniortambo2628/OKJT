@@ -22,3 +22,8 @@ ffmpeg -y -i m44.wav -t 45 -af "afade=t=out:st=43.3:d=1.7" -ar 44100 music.wav &
 ```bash
 npx hyperframes@0.9.7 render -q looks -o ../../videos/najenga.mp4
 ```
+
+Square (1080x1080, Instagram feed): `index-square.html` is the same composition with each scene's caption
+at the top and its sketch scaled into the space below. Render it with
+`npx hyperframes@0.9.7 render -q looks -o ../../videos/square/najenga.mp4` after copying it over
+`index.html` (HyperFrames renders `index.html`), or from a copy of this folder.
