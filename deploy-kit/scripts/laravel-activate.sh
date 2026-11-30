@@ -77,8 +77,10 @@ if command -v pm2 >/dev/null 2>&1; then
   pm2 delete "$PM2_PREFIX-queue" >/dev/null 2>&1 || true
   pm2 delete "$PM2_PREFIX-scheduler" >/dev/null 2>&1 || true
   if [[ "${QUEUE:-1}" == 1 ]]; then
+    # --queue=default,images: default queue plus the 'images' queue that
+    # OptimizeImageJob dispatches to — without it those jobs never run.
     pm2 start "$PHP_BIN" --name "$PM2_PREFIX-queue" --interpreter none --cwd "$REL" --kill-timeout 60000 \
-      -- -d disable_functions= "$REL/artisan" queue:work --sleep=3 --tries=3 --max-time=3600
+      -- -d disable_functions= "$REL/artisan" queue:work --queue=default,images --sleep=3 --tries=3 --max-time=3600
   fi
   if [[ "${SCHEDULER:-1}" == 1 ]]; then
     pm2 start "$PHP_BIN" --name "$PM2_PREFIX-scheduler" --interpreter none --cwd "$REL" \
