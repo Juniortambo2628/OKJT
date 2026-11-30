@@ -10,3 +10,7 @@ reel/frames_*/
 tools/node_modules/
 tools/prev/
 tools/frames_*/
+# The Najenga blueprint is a HyperFrames composition: its page and fonts are source, not generated.
+!products/najenga-blueprint/index.html
+!products/najenga-blueprint/fonts.css
+!products/najenga-blueprint/fonts/
