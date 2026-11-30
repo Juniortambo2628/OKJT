@@ -15,7 +15,7 @@ ffmpeg -y -loglevel error -framerate 30 -i "$R/frames_outro/f%04d.jpg" -c:v libx
 
 # start:length pairs per product; the pieces of one product are joined with 0.4 s crossfades and sum to E
 declare -A CLIPS=(
-  [naoa]="0.3:4.1 17.3:10.5"
+  [naoa]="0.3:14.2"
   [najenga]="0.3:14.2"
   [tfe]="0.3:4.1 9.8:5.6 24.8:5.3"
   [tenafi]="0.3:4.1 4.8:5.4 37.3:5.5"

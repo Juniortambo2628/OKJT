@@ -6,7 +6,7 @@
 Najenga screen fills it.
 
 - `index.html`: the composition (scenes, timings and copy are in `SCENES`).
-- `img/`: Najenga's screens. The floor plan, 3D plan, checkpoints, weekly report, to-dos and photos
+- `img/`: Najenga's screens. The receipt checks, WhatsApp filing, documents, photos, weekly report, floor plan, 3D plan, checkpoints and to-dos
   were captured from Najenga's own frontend with demo data (a made-up "Karen house" project).
 
 Render:
