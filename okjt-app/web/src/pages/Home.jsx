@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { ArrowUpRight, Building2, Gauge, Rocket } from 'lucide-react';
 import {
-  Container, Eyebrow, FeatureExplorer, ImageCard, PillLink, RollingWord, SECTION_OFFSET, SectionHeading, SectionNav, SiteLayout, useRolling,
+  Container, Eyebrow, FeatureExplorer, HoverMark, ImageCard, PillLink, RollingWord, SECTION_OFFSET, SectionHeading, SectionNav, SiteLayout, useRolling,
 } from '@okjt/site';
 import PageHero, { lines } from '../components/PageHero';
 import LogoCarousel from '../components/LogoCarousel';
@@ -111,9 +111,9 @@ function LinkList({ items, more }) {
       <ul className="mt-4 space-y-1.5">
         {items.slice(0, 5).map((item) => (
           <li key={item.to}>
-            <Link to={item.to} className="group/link flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm text-ink transition-colors hover:bg-fill hover:text-paper">
-              <span className="truncate">{item.label}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-accent opacity-60 transition-colors group-hover/link:text-paper group-hover/link:opacity-100" aria-hidden="true" />
+            <Link to={item.to} className="group/mark relative flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm text-ink">
+              <HoverMark on inner="min-w-0 truncate">{item.label}</HoverMark>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-accent opacity-60 transition duration-300 group-hover/mark:opacity-100 group-focus-visible/mark:opacity-100 motion-safe:group-hover/mark:-translate-y-0.5 motion-safe:group-hover/mark:translate-x-0.5" aria-hidden="true" />
             </Link>
           </li>
         ))}
