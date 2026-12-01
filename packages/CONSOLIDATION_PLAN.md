@@ -539,6 +539,11 @@ separately from the kit.
 - [ ] F10, S9, S10 as demand appears; each is P3 and can wait (F5, F7, F8, F9 and F11 landed in 0.11)
 - [ ] A short `packages/CLAUDE.md` ("kit rules"), copied into each project's CLAUDE.md, so Claude Code sessions in any project know a kit piece exists before writing its own
 
+Asked for by a project between releases:
+
+- [x] Kit 0.24 (site 0.6.0): `site.linkHover: 'dot'`, asked for by okjt-app. Its projects page tinted a linked row's background on hover, which drew a square inside a rounded card; okjt-app replaced that with a slide and a dot (OKJT#86) and wanted the same on its other links and tabs. Option, off by default: the nav and phone menu, `SectionNav`, footer links, `LegalPage`, `FeatureExplorer` and `ShowcaseCarousel` slide their label a few pixels with an accent dot on hover or keyboard focus, and drop their background hovers (phone menu, legal documents). The current page or tab is never marked; the slide is skipped under reduced motion. Buttons (`PillLink`) are unchanged. Proved with `style-snapshot.mjs`: okjt-app built with the kit before and after, `/`, `/projects`, `/about` and `/privacy` at 1280 and 390 px, at rest and with a nav link, a section chip and a footer link hovered (32 captures): no differences, except on `/` at 1280 px in the hero's logo strip and an animated section, which differ just as much between two runs of the same build. Calibrated by turning the option on: every capture reports the new dot and label elements. Found: `SiteContext` is now exported from `SiteProvider.jsx` (not from the package) so a component can read an optional setting without throwing outside a provider.
+- [ ] Consumers: okjt-app turns it on (with this release, linked from `packages/`); Naoa, Najenga and Tena-host may, nothing to do otherwise
+
 ---
 
 ## 6. Stopping the drift from starting again
