@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { MediaFill } from './MediaFrame.js';
 import { useSite } from './SiteProvider.js';
 import { Chip, SectionHeading } from './ui.js';
+import { HoverMark, MARK_HOST, useLinkHover } from './HoverMark.js';
 
 /**
  * Heading and arrows on the left; a stack of media cards on the right,
@@ -11,6 +12,7 @@ import { Chip, SectionHeading } from './ui.js';
  */
 export default function ShowcaseCarousel({ eyebrow, title, text, items }) {
   const { media: MEDIA = {} } = useSite();
+  const mark = useLinkHover();
   const [index, setIndex] = useState(0);
   const go = (step) => setIndex((i) => (i + step + items.length) % items.length);
   const item = items[index];
@@ -34,8 +36,10 @@ export default function ShowcaseCarousel({ eyebrow, title, text, items }) {
         <ol className="mt-8 hidden space-y-2 text-sm lg:block">
           {items.map((it, i) => (
             <li key={it.title}>
-              <button type="button" onClick={() => setIndex(i)} className={`text-left transition-colors ${i === index ? 'font-semibold text-ink' : 'text-muted hover:text-body'}`}>
-                {String(i + 1).padStart(2, '0')} · {it.title}
+              <button type="button" onClick={() => setIndex(i)} className={`text-left transition-colors ${i === index ? 'font-semibold text-ink' : `text-muted hover:text-body${mark ? ` ${MARK_HOST}` : ''}`}`}>
+                <HoverMark on={mark && i !== index} place="flush">
+                  {String(i + 1).padStart(2, '0')} · {it.title}
+                </HoverMark>
               </button>
             </li>
           ))}

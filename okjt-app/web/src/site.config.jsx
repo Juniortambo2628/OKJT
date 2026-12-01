@@ -68,6 +68,9 @@ export function useSiteConfig() {
     const serviceLinks = live(services).slice(0, 6).map((s) => ({ to: `/services/${s.slug}`, label: s.title }));
     return {
       brand: { name: 'OKJTech', logo: { light: logo, dark: logoOnCream } },
+      // Links and tabs slide a touch sideways with a dot on hover, instead of a
+      // background that ignores the rounded shapes around them.
+      linkHover: 'dot',
 
       nav: [
         { to: '/services', label: 'Services', mega: { Menu: ServicesMega, MobileList: ServicesMega.MobileList, id: 'services-menu', buttonLabel: 'show all services' } },

@@ -1,5 +1,28 @@
 # Upgrading
 
+## 0.23 → 0.24 (site 0.6.0, create-okjt-app 0.1.23)
+
+A hover for links and tabs that suits rounded shapes, asked for by okjt-app.
+`npm i @okjt/site@^0.6.0`. Nothing changes on screen until you turn it on;
+`@okjt/ui`, `@okjt/dashboard` and `laravel-kit` are unchanged.
+
+- **`site.linkHover: 'dot'`** in your `site` settings: on hover or keyboard
+  focus, a link or tab slides a few pixels sideways and a small accent dot
+  fades in on its left. Covered: the top nav and the phone menu,
+  `SectionNav` chips, footer link columns, `LegalPage` (documents and
+  contents), `FeatureExplorer` tabs and `ShowcaseCarousel`'s list. The
+  current page or tab is never marked. The phone menu and the legal
+  documents lose their background hover, the rest keep their colour change.
+  Visitors who ask for reduced motion get the dot without the slide.
+  Buttons (`PillLink`) are unchanged.
+- **Your own links** (a `mega.Menu`, `mega.MobileList`, a list on a page)
+  can match: `const mark = useLinkHover()`, add `MARK_HOST` to the link's
+  classes when `mark` is true, and wrap its label in
+  `<HoverMark on={mark}>…</HoverMark>`. Props: `place` (`'pill'` for padded
+  pills and rows, `'flush'` for bare text links), `tone` (`'accent'`, or
+  `'soft'` on dark backgrounds), `inner` (the label wrapper's layout,
+  default `inline-block`).
+
 ## 0.22 → 0.23 (laravel-kit 0.23.0, create-okjt-app 0.1.22)
 
 M-Pesa can pay more than one place (R5, found moving Naoa onto the kit:

@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import Photo from './Photo.js';
 import { Container, Eyebrow, Logo, PillLink } from './ui.js';
 import { usePlaces, useSignedIn, useSite } from './SiteProvider.js';
+import { HoverMark, MARK_HOST, useLinkHover } from './HoverMark.js';
 
 /** The closing call to action above the footer (`site.footer.cta`). */
 function FooterCta({ cta }) {
@@ -37,6 +38,7 @@ function FooterCta({ cta }) {
 export default function SiteFooter({ cta = true }) {
   const { footer, accountLinks: links } = useSite();
   const isAuthenticated = useSignedIn();
+  const mark = useLinkHover();
   const year = new Date().getFullYear();
   const shown = (link) => link.signedIn === undefined || link.signedIn === Boolean(isAuthenticated);
   return (
@@ -72,7 +74,7 @@ export default function SiteFooter({ cta = true }) {
                     <div className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-soft">{column.title}</div>
                     <ul className="mt-4 space-y-3 text-sm">
                       {column.links.filter(shown).map((link) => (
-                        <li key={link.to}><Link to={link.to} className="text-white/70 transition-colors hover:text-white">{link.label}</Link></li>
+                        <li key={link.to}><Link to={link.to} className={`text-white/70 transition-colors hover:text-white${mark ? ` ${MARK_HOST} inline-block` : ''}`}><HoverMark on={mark} place="flush" tone="soft">{link.label}</HoverMark></Link></li>
                       ))}
                     </ul>
                   </div>
