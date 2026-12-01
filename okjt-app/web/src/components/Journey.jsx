@@ -85,17 +85,20 @@ export function JourneyChapter({ chapter, index, detailsLabel = 'The nitty-gritt
               const inner = (
                 <>
                   <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-fill text-xs font-semibold text-on-ink">{i + 1}</span>
-                  <div className="min-w-0 flex-1">
+                  {/* A linked step slides a touch to the right on hover or focus,
+                      with an accent dot fading in where it was. */}
+                  <div className={`relative min-w-0 flex-1 ${step.to ? 'transition-transform duration-300 ease-out motion-safe:group-hover:translate-x-2 motion-safe:group-focus-visible:translate-x-2' : ''}`}>
+                    {step.to && <span className="pointer-events-none absolute -left-3 top-[0.55rem] h-1.5 w-1.5 scale-0 rounded-full bg-accent opacity-0 transition duration-300 ease-out group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100" aria-hidden="true" />}
                     <h3 className="!font-sans text-base !font-semibold !text-ink">{step.title}</h3>
                     {step.text && <div className="mt-1 text-sm leading-relaxed text-soft">{step.text}</div>}
                   </div>
-                  {step.to && <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-accent opacity-60 transition-opacity group-hover:opacity-100" aria-hidden="true" />}
+                  {step.to && <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-accent opacity-60 transition duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" aria-hidden="true" />}
                 </>
               );
               return (
                 <li key={`${step.title}-${i}`}>
                   {step.to
-                    ? <Link to={step.to} className="group flex gap-3 p-4 transition-colors sm:gap-4 sm:p-5 hover:bg-paper/40">{inner}</Link>
+                    ? <Link to={step.to} className="group flex gap-3 rounded-3xl p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:gap-4 sm:p-5">{inner}</Link>
                     : <div className="flex gap-3 p-4 sm:gap-4 sm:p-5">{inner}</div>}
                 </li>
               );
