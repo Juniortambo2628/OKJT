@@ -6,10 +6,12 @@ import { Container, Eyebrow } from './ui.js';
 import useScrollSpy from './useScrollSpy.js';
 import SectionNav, { SECTION_OFFSET } from './SectionNav.js';
 import { useSite } from './SiteProvider.js';
+import { HoverMark, MARK_HOST, useLinkHover } from './HoverMark.js';
 
 /** The sidebar: the documents, then this one's sections with "you are here". */
 function Sidebar({ sections, active }) {
   const { legal } = useSite();
+  const mark = useLinkHover();
   return (
     <nav aria-label="Legal" className="space-y-8 lg:sticky lg:top-28">
       <div className="flex flex-wrap gap-2 lg:flex-col">
@@ -19,9 +21,13 @@ function Sidebar({ sections, active }) {
             <NavLink
               key={doc.to}
               to={doc.to}
-              className={({ isActive }) => `flex min-w-[10rem] flex-1 items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-colors ${isActive ? 'bg-fill text-on-ink' : 'bg-surface text-body hover:bg-tint'}`}
+              className={({ isActive }) => `flex min-w-[10rem] flex-1 items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-colors ${isActive ? 'bg-fill text-on-ink' : `bg-surface text-body ${mark ? MARK_HOST : 'hover:bg-tint'}`}`}
             >
-              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />{doc.label}
+              {({ isActive }) => (
+                <HoverMark on={mark && !isActive} inner="flex items-center gap-3">
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />{doc.label}
+                </HoverMark>
+              )}
             </NavLink>
           );
         })}
@@ -34,9 +40,11 @@ function Sidebar({ sections, active }) {
               <a
                 href={`#${s.id}`}
                 aria-current={active === s.id ? 'location' : undefined}
-                className={`-ml-px flex gap-3 border-l-2 py-1.5 pl-4 text-sm transition-colors ${active === s.id ? 'border-ink font-medium text-ink' : 'border-transparent text-muted hover:text-body'}`}
+                className={`-ml-px flex gap-3 border-l-2 py-1.5 pl-4 text-sm transition-colors ${active === s.id ? 'border-ink font-medium text-ink' : `border-transparent text-muted hover:text-body${mark ? ` ${MARK_HOST}` : ''}`}`}
               >
-                <span className="w-5 shrink-0 tabular-nums text-accent-soft">{i + 1}.</span>{s.title}
+                <HoverMark on={mark && active !== s.id} inner="flex gap-3">
+                  <span className="w-5 shrink-0 tabular-nums text-accent-soft">{i + 1}.</span>{s.title}
+                </HoverMark>
               </a>
             </li>
           ))}

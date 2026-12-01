@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-const SiteContext = createContext(null);
+export const SiteContext = createContext(null);
 
 /**
  * The project's settings for its public pages: brand, navigation, footer,

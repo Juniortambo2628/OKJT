@@ -5,6 +5,7 @@ import { ArrowUpRight } from 'lucide-react';
 import Photo from './Photo.js';
 import MediaFrame from './MediaFrame.js';
 import { usePlaces, useSite } from './SiteProvider.js';
+import { HoverMark, MARK_HOST, useLinkHover } from './HoverMark.js';
 
 /**
  * A list of feature groups on the left; the chosen one as a large photo card
@@ -17,6 +18,7 @@ export default function FeatureExplorer({
 }) {
   const place = usePlaces();
   const { media: MEDIA = {} } = useSite();
+  const mark = useLinkHover();
   const [activeId, setActiveId] = useState(groups[0].id);
   const active = groups.find((g) => g.id === activeId) || groups[0];
 
@@ -32,11 +34,13 @@ export default function FeatureExplorer({
               role="tab"
               aria-selected={selected}
               onClick={() => setActiveId(group.id)}
-              className={`relative shrink-0 rounded-full px-4 py-2 text-left transition-colors lg:block lg:w-full lg:rounded-none lg:px-6 lg:py-3 ${selected ? 'bg-fill text-on-ink lg:bg-transparent lg:text-ink' : 'bg-surface/60 text-muted hover:text-ink lg:bg-transparent'}`}
+              className={`relative shrink-0 rounded-full px-4 py-2 text-left transition-colors lg:block lg:w-full lg:rounded-none lg:px-6 lg:py-3 ${selected ? 'bg-fill text-on-ink lg:bg-transparent lg:text-ink' : `bg-surface/60 text-muted hover:text-ink lg:bg-transparent${mark ? ` ${MARK_HOST}` : ''}`}`}
             >
               {selected && <motion.span layoutId="explorer-bar" className="absolute -left-px top-0 hidden h-full w-0.5 bg-ink lg:block" />}
-              <span className="block whitespace-nowrap text-sm font-semibold lg:text-base lg:font-medium">{group.eyebrow}</span>
-              {group.features?.length > 0 && <span className="hidden text-xs text-faint lg:block">{group.features.length} {typeof countLabel === 'function' ? countLabel(group.features.length) : countLabel}</span>}
+              <HoverMark on={mark && !selected} inner="block">
+                <span className="block whitespace-nowrap text-sm font-semibold lg:text-base lg:font-medium">{group.eyebrow}</span>
+                {group.features?.length > 0 && <span className="hidden text-xs text-faint lg:block">{group.features.length} {typeof countLabel === 'function' ? countLabel(group.features.length) : countLabel}</span>}
+              </HoverMark>
             </button>
           );
         })}

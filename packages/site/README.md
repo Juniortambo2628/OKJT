@@ -49,6 +49,14 @@ export const site = {
     { to: '/#pricing', label: 'Pricing' },
   ],
 
+  // Optional. 'dot': on hover or keyboard focus, links and tabs (the nav, the
+  // phone menu, SectionNav, footer links, LegalPage, FeatureExplorer,
+  // ShowcaseCarousel) slide a few pixels sideways with a small accent dot on
+  // their left, in place of a background that ignores rounded shapes around
+  // them. Left out, they look as they always have. Buttons are unchanged.
+  // Your own links can match with HoverMark, MARK_HOST and useLinkHover().
+  linkHover: 'dot',
+
   useAccount: () => ({ signedIn: useAuth().isAuthenticated }),
   accountLinks: {
     signIn: { to: '/sign-in', label: 'Sign in' },

@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { useSignedIn, useSite } from './SiteProvider.js';
 import { Container, Logo, PillLink } from './ui.js';
+import { HoverMark, MARK_HOST, useLinkHover } from './HoverMark.js';
 
 /**
  * The marketing pages' top bar: logo, a pill of page links, and the account
@@ -15,6 +16,7 @@ import { Container, Logo, PillLink } from './ui.js';
 export default function SiteNav({ overlay = false }) {
   const { nav, accountLinks: links } = useSite();
   const isAuthenticated = useSignedIn();
+  const mark = useLinkHover();
   const megaItem = nav.find((item) => item.mega);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -53,8 +55,10 @@ export default function SiteNav({ overlay = false }) {
   const pillLink = ({ isActive }) => `rounded-full px-4 py-2 text-[length:max(11px,var(--okjt-min-text,0px))] font-semibold uppercase tracking-[0.12em] transition-colors ${
     isActive
       ? 'bg-surface text-ink shadow-sm'
-      : light ? 'text-white/85 hover:text-white' : 'text-soft hover:text-ink'
+      : `${light ? 'text-white/85 hover:text-white' : 'text-soft hover:text-ink'}${mark ? ` ${MARK_HOST}` : ''}`
   }`;
+  // The label, with the hover dot when it is on (never on the current page).
+  const label = (item, active = false) => <HoverMark on={mark && !active} tone={light ? 'soft' : 'accent'}>{item.label}</HoverMark>;
   // "/#pricing" is a place on the home page, not a page of its own.
   const isPage = (to) => !to.includes('#');
 
@@ -68,7 +72,7 @@ export default function SiteNav({ overlay = false }) {
             if (item.mega) {
               return (
                 <span key={item.to} className="flex items-center" onMouseEnter={() => setMega(true)}>
-                  <NavLink to={item.to} onClick={closeAll} className={(state) => `${pillLink({ isActive: state.isActive || mega })} pr-2`}>{item.label}</NavLink>
+                  <NavLink to={item.to} onClick={closeAll} className={(state) => `${pillLink({ isActive: state.isActive || mega })} pr-2`}>{(state) => label(item, state.isActive || mega)}</NavLink>
                   <button
                     type="button"
                     aria-label={`${item.label}: ${item.mega.buttonLabel}`}
@@ -84,8 +88,8 @@ export default function SiteNav({ overlay = false }) {
               );
             }
             return isPage(item.to)
-              ? <NavLink key={item.to} to={item.to} end className={pillLink} onMouseEnter={() => setMega(false)}>{item.label}</NavLink>
-              : <Link key={item.to} to={item.to} className={pillLink({ isActive: false })} onMouseEnter={() => setMega(false)}>{item.label}</Link>;
+              ? <NavLink key={item.to} to={item.to} end className={pillLink} onMouseEnter={() => setMega(false)}>{({ isActive }) => label(item, isActive)}</NavLink>
+              : <Link key={item.to} to={item.to} className={pillLink({ isActive: false })} onMouseEnter={() => setMega(false)}>{label(item)}</Link>;
           })}
         </nav>
 
@@ -118,7 +122,7 @@ export default function SiteNav({ overlay = false }) {
           <nav aria-label="Main" className="mt-3 max-h-[calc(100svh-6rem)] overflow-y-auto rounded-3xl border border-line bg-surface p-3 shadow-xl">
             {nav.map((item) => (item.mega
               ? <item.mega.MobileList key={item.to} onNavigate={closeAll} />
-              : <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 text-body hover:bg-tint">{item.label}</Link>))}
+              : <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className={`block rounded-2xl px-4 py-3 text-body ${mark ? MARK_HOST : 'hover:bg-tint'}`}>{label(item)}</Link>))}
             <div className="mt-2 flex gap-3 border-t border-line pt-3">
               <PillLink to={isAuthenticated ? links.home.to : links.signIn.to} variant="outline" size="sm" className="flex-1">
                 {isAuthenticated ? links.home.label : links.signIn.label}
