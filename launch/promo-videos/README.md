@@ -8,7 +8,7 @@
 | `videos/najenga.mp4` | Homeowners, managers, contractors | Chalk Blueprint (OpenMotion style): chalk lines sketch each device on a maroon-black grid, then the screen fills in; Figtree; steady build. Source: `products/najenga-blueprint` |
 | `videos/tfe.mp4` | Football fans and travel partners | Pitch-black and TFE red, Figtree, pitch markings; stadium beat |
 | `videos/tenafi.mp4` | Hosts, hotels and local businesses | Ink and TenaFi yellow, Figtree, signal waves; afro-house groove |
-| `videos/okjtech-reel.mp4` | The launch overview | "Four products. One team." then 14.2 s of each (its opening and its newest features, `CLIPS` in `tools/reel.sh`), ending on all four logos |
+| `videos/okjtech-reel.mp4` | The launch overview | The platform first: "One platform for" weddings, construction, sports travel and hospitality, then "Just built different." Then 13.85 s of each product (its opening and its strongest features, `CLIPS` in `tools/reel.sh`), ending on all four logos. Square versions of every video are in `videos/square/` |
 
 Every promo has the same build: the product's logo and tagline, sixteen features at 2.5 s each (one bar of music, so every cut lands on a downbeat), then the logo again with a call to action. Devices stay still and only the screens move: an iPhone for phone screens, a laptop for dashboards. Between devices, the old one leaves before the new one rises in; on the phone, the next page pushes the last one out.
 

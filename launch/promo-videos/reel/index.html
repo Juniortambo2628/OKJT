@@ -1,8 +1,9 @@
 <title>OKJTech Reel Cards</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;0,800;0,900;1,800;1,900&display=swap">
 <style>
-/* The reel's opening and closing cards: OKJTech's mark, then the four products,
-   on a dark ground lit in each product's own colour. Rendered frame by frame. */
+/* The reel's opening and closing cards, on a dark ground lit in each product's own colour. The opening is about
+   the platform: OKJTech's mark, the four sectors it serves (each with its product), then "Just built different."
+   The closing card shows the four products. Rendered frame by frame. */
 :root { --bg: #0b0b0d; --ink: #fff; --muted: #a3a3a3; --font: 'Figtree', system-ui, sans-serif; }
 html, body { margin: 0; height: 100%; background: var(--bg); }
 #stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; container-type: size; background: var(--bg); font-family: var(--font); color: var(--ink); }
@@ -17,6 +18,11 @@ html, body { margin: 0; height: 100%; background: var(--bg); }
 #mark { position: absolute; left: 50%; transform: translate(-50%, -50%); width: 34cqw; }
 #grid { position: absolute; left: 8cqw; right: 8cqw; display: grid; grid-template-columns: 1fr 1fr; gap: 6cqw 6cqw; align-items: center; justify-items: center; }
 #grid img { max-width: 38cqw; max-height: 21cqw; object-fit: contain; }
+#sectors { position: absolute; left: 0; right: 0; text-align: center; }
+#sectors .row { display: block; white-space: nowrap; font: 800 10.5cqw/1.12 var(--font); letter-spacing: -.025em; }
+#sectors .prod { font: 700 3.1cqw/1 var(--font); letter-spacing: .18em; text-transform: uppercase; margin-left: 2.2cqw; vertical-align: .9em; }
+#tag { position: absolute; left: 0; right: 0; text-align: center; font: 900 italic 11cqw/1.05 var(--font); letter-spacing: -.025em; }
+#tag span { background: linear-gradient(90deg, #E0B48A, #ff3b44 55%, #FFD300); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
 </style>
 <div id="stage">
   <div class="glow" style="left:-30cqw;top:-10cqh;background:#9B4621"></div>
@@ -29,6 +35,13 @@ html, body { margin: 0; height: 100%; background: var(--bg); }
     <img src="img/tfe.png" alt=""><img src="img/tenafi.png" alt="">
   </div>
   <div id="copy"></div>
+  <div id="sectors">
+    <span class="row">Weddings<span class="prod" style="color:#E0B48A">Naoa</span></span>
+    <span class="row">Construction<span class="prod" style="color:#FF6B86">Najenga</span></span>
+    <span class="row">Sports travel<span class="prod" style="color:#ff5a61">TFE</span></span>
+    <span class="row">Hospitality<span class="prod" style="color:#FFD300">TenaFi</span></span>
+  </div>
+  <div id="tag"><span>Just built different.</span></div>
 </div>
 <script>
 const card = new URLSearchParams(location.search).get('card') || 'intro';
@@ -37,25 +50,34 @@ const seg = (t, a, b) => clamp((t - a) / (b - a));
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const COPY = card === 'intro'
-  ? { top: 58, rows: [['eyebrow', 'OKJTechnologies presents'], ['big', 'Four products.'], ['accent', 'One team.']] }
+  ? { top: 34, rows: [['eyebrow', 'One platform for']] }
   : { top: 66, rows: [['big', 'Built in Kenya,'], ['accent', 'for Africa.'], ['small', 'okjtech.co.ke']] };
 const SQUARE = new URLSearchParams(location.search).has('square');   // 1080x1080 for the Instagram feed
-if (SQUARE) COPY.top = card === 'intro' ? 60 : 63;
+if (SQUARE) COPY.top = card === 'intro' ? 23 : 63;
+const DUR = card === 'intro' ? 4.0 : 3.6;
+const sectors = document.getElementById('sectors'), tag = document.getElementById('tag'), rows = [...sectors.children];
+sectors.style.display = tag.style.display = card === 'intro' ? 'block' : 'none';
+sectors.style.top = SQUARE ? '29cqh' : '38cqh'; tag.style.top = SQUARE ? '75cqh' : '68cqh';
+if (SQUARE) rows.forEach((r) => { r.style.fontSize = '9.2cqw'; });
+if (SQUARE) tag.style.fontSize = '9.6cqw';
 const copy = document.getElementById('copy'); copy.style.top = COPY.top + 'cqh';
 const words = [];
 COPY.rows.forEach(([cls, text]) => { const p = document.createElement('p'); p.className = cls; text.split(' ').forEach((w, i, a) => { const s = document.createElement('span'); s.className = 'w'; s.textContent = w + (i < a.length - 1 ? ' ' : ''); p.appendChild(s); words.push(s); }); copy.appendChild(p); });
 const mark = document.getElementById('mark'), grid = document.getElementById('grid'), glows = [...document.querySelectorAll('.glow')];
 mark.style.display = card === 'intro' ? 'block' : 'none'; grid.style.display = card === 'intro' ? 'none' : 'grid';
-mark.style.top = SQUARE ? '32cqh' : '34cqh'; grid.style.top = SQUARE ? '8cqh' : '16cqh';
+mark.style.top = SQUARE ? '12cqh' : '22cqh'; mark.style.width = SQUARE ? '17cqw' : '26cqw'; grid.style.top = SQUARE ? '8cqh' : '16cqh';
 const logos = [...grid.children];
 window.__renderAt = (t) => {                       // t in seconds from the card's start
-  const dur = card === 'intro' ? 2.6 : 3.6;
+  const dur = DUR;
   const out = card === 'intro' ? ease(seg(t, dur - .4, dur)) : 0;
   glows.forEach((g, i) => { g.style.transform = `translate(${Math.sin(t * .8 + i) * 4}cqw, ${Math.cos(t * .7 + i) * 3}cqw)`; });
   const m = easeOut(seg(t, 0, .7));
   mark.style.opacity = (m * (1 - out)).toFixed(3); mark.style.transform = `translate(-50%, -50%) scale(${(.9 + .1 * m).toFixed(3)})`;
+  // the sectors arrive one by one, then the tagline lands
+  rows.forEach((r, i) => { const k = easeOut(seg(t, .55 + i * .28, 1.05 + i * .28)); r.style.opacity = (k * (1 - out)).toFixed(3); r.style.transform = `translateY(${((1 - k) * 30 - out * 20).toFixed(1)}%)`; r.style.filter = `blur(${((1 - k) * 6 + out * 4).toFixed(1)}px)`; });
+  { const k = easeOut(seg(t, 1.95, 2.55)); tag.style.opacity = (k * (1 - out)).toFixed(3); tag.style.transform = `scale(${(1.08 - .08 * k).toFixed(3)})`; tag.style.filter = `blur(${((1 - k) * 8 + out * 4).toFixed(1)}px)`; }
   logos.forEach((l, i) => { const k = easeOut(seg(t, .1 + i * .15, .7 + i * .15)); l.style.opacity = k.toFixed(3); l.style.transform = `translateY(${((1 - k) * 4).toFixed(2)}cqw)`; });
-  words.forEach((w, i) => { const p = easeOut(seg(t, .35 + i * .07, .85 + i * .07)); w.style.opacity = (p * (1 - out)).toFixed(3); w.style.transform = `translateY(${((1 - p) * 55 - out * 30).toFixed(1)}%)`; w.style.filter = `blur(${((1 - p) * 6 + out * 4).toFixed(1)}px)`; });
+  words.forEach((w, i) => { const p = easeOut(seg(t, (card === 'intro' ? .3 : .35) + i * .07, (card === 'intro' ? .8 : .85) + i * .07)); w.style.opacity = (p * (1 - out)).toFixed(3); w.style.transform = `translateY(${((1 - p) * 55 - out * 30).toFixed(1)}%)`; w.style.filter = `blur(${((1 - p) * 6 + out * 4).toFixed(1)}px)`; });
 };
 window.__ready = false;
 Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))]).then(() => { window.__renderAt(0); window.__ready = true; });

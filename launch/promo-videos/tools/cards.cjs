@@ -1,4 +1,4 @@
-// Renders the reel's intro (2.6 s) and outro (3.6 s) cards to frames at 1080x1920.
+// Renders the reel's intro (4 s) and outro (3.6 s) cards to frames at 1080x1920.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..', 'reel');
@@ -14,7 +14,7 @@ const R = path.join(__dirname, '..', 'reel');
     }
     return route.abort();
   });
-  for (const [card, dur] of [['intro', 2.6], ['outro', 3.6]]) {
+  for (const [card, dur] of [['intro', 4.0], ['outro', 3.6]]) {
     await p.goto(`http://local.test/?card=${card}${process.env.SQUARE ? '&square' : ''}`); await p.waitForFunction(() => window.__ready === true);
     const dir = path.join(R, `frames_${card}`); fs.mkdirSync(dir, { recursive: true });
     for (let i = 0; i < Math.round(dur * 30); i++) { await p.evaluate((t) => window.__renderAt(t), i / 30); await p.screenshot({ path: `${dir}/f${String(i).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 93 }); }
