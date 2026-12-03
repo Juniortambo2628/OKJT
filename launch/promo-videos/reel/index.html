@@ -9,19 +9,19 @@ html, body { margin: 0; height: 100%; background: var(--bg); }
 #stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; container-type: size; background: var(--bg); font-family: var(--font); color: var(--ink); }
 .glow { position: absolute; width: 90cqw; height: 90cqw; border-radius: 50%; filter: blur(16cqw); opacity: .28; }
 #copy { position: absolute; left: 0; right: 0; text-align: center; padding: 0 7cqw; }
-.eyebrow { font: 700 2.6cqw/1 var(--font); letter-spacing: .34em; text-transform: uppercase; color: var(--muted); margin: 0 0 2.6cqw; }
-.big { font: 800 10cqw/1.02 var(--font); margin: 0; letter-spacing: -.02em; }
-.accent { font: 900 italic 10cqw/1.02 var(--font); margin: 0; letter-spacing: -.02em; }
+.eyebrow { font: 700 2.1cqw/1 var(--font); letter-spacing: .34em; text-transform: uppercase; color: var(--muted); margin: 0 0 2.2cqw; }
+.big { font: 800 7.2cqw/1.06 var(--font); margin: 0; letter-spacing: -.02em; }
+.accent { font: 900 italic 7.2cqw/1.06 var(--font); margin: 0; letter-spacing: -.02em; }
 .accent .w { background: linear-gradient(90deg, #E0B48A, #ff3b44 55%, #FFD300); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
-.small { font: 400 3.2cqw/1.4 var(--font); color: var(--muted); margin-top: 3cqw; letter-spacing: .05em; }
+.small { font: 400 2.7cqw/1.4 var(--font); color: var(--muted); margin-top: 2.6cqw; letter-spacing: .05em; }
 .w { display: inline-block; white-space: pre; }
 #mark { position: absolute; left: 50%; transform: translate(-50%, -50%); width: 34cqw; }
-#grid { position: absolute; left: 8cqw; right: 8cqw; display: grid; grid-template-columns: 1fr 1fr; gap: 6cqw 6cqw; align-items: center; justify-items: center; }
-#grid img { max-width: 38cqw; max-height: 21cqw; object-fit: contain; }
+#grid { position: absolute; left: 7cqw; right: 7cqw; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3cqw; align-items: center; justify-items: center; }
+#grid img { max-width: 18cqw; max-height: 10cqw; object-fit: contain; }
 #sectors { position: absolute; left: 0; right: 0; text-align: center; }
-#sectors .row { display: block; white-space: nowrap; font: 800 10.5cqw/1.12 var(--font); letter-spacing: -.025em; }
-#sectors .prod { font: 700 3.1cqw/1 var(--font); letter-spacing: .18em; text-transform: uppercase; margin-left: 2.2cqw; vertical-align: .9em; }
-#tag { position: absolute; left: 0; right: 0; text-align: center; font: 900 italic 11cqw/1.05 var(--font); letter-spacing: -.025em; }
+#sectors .row { display: block; white-space: nowrap; font: 800 7.6cqw/1.14 var(--font); letter-spacing: -.025em; }
+#sectors .prod { font: 700 2.3cqw/1 var(--font); letter-spacing: .18em; text-transform: uppercase; margin-left: 2.2cqw; vertical-align: .9em; }
+#tag { position: absolute; left: 0; right: 0; text-align: center; font: 900 italic 8cqw/1.05 var(--font); letter-spacing: -.025em; }
 #tag span { background: linear-gradient(90deg, #E0B48A, #ff3b44 55%, #FFD300); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
 </style>
 <div id="stage">
@@ -51,21 +51,22 @@ const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const COPY = card === 'intro'
   ? { top: 34, rows: [['eyebrow', 'One platform for']] }
-  : { top: 66, rows: [['big', 'Built in Kenya,'], ['accent', 'for Africa.'], ['small', 'okjtech.co.ke']] };
+  : { top: 51, rows: [['big', 'Built for Africa,'], ['accent', 'Built Different.'], ['small', 'okjtech.co.ke']] };
 const SQUARE = new URLSearchParams(location.search).has('square');   // 1080x1080 for the Instagram feed
-if (SQUARE) COPY.top = card === 'intro' ? 23 : 63;
+if (SQUARE) COPY.top = card === 'intro' ? 27 : 54;
+if (!SQUARE && card === 'intro') COPY.top = 37;
 const DUR = card === 'intro' ? 4.0 : 3.6;
 const sectors = document.getElementById('sectors'), tag = document.getElementById('tag'), rows = [...sectors.children];
 sectors.style.display = tag.style.display = card === 'intro' ? 'block' : 'none';
-sectors.style.top = SQUARE ? '29cqh' : '38cqh'; tag.style.top = SQUARE ? '75cqh' : '68cqh';
-if (SQUARE) rows.forEach((r) => { r.style.fontSize = '9.2cqw'; });
-if (SQUARE) tag.style.fontSize = '9.6cqw';
+sectors.style.top = SQUARE ? '32cqh' : '40cqh'; tag.style.top = SQUARE ? '67cqh' : '62cqh';
+if (SQUARE) rows.forEach((r) => { r.style.fontSize = '6.6cqw'; });
+if (SQUARE) tag.style.fontSize = '7cqw';
 const copy = document.getElementById('copy'); copy.style.top = COPY.top + 'cqh';
 const words = [];
 COPY.rows.forEach(([cls, text]) => { const p = document.createElement('p'); p.className = cls; text.split(' ').forEach((w, i, a) => { const s = document.createElement('span'); s.className = 'w'; s.textContent = w + (i < a.length - 1 ? ' ' : ''); p.appendChild(s); words.push(s); }); copy.appendChild(p); });
 const mark = document.getElementById('mark'), grid = document.getElementById('grid'), glows = [...document.querySelectorAll('.glow')];
 mark.style.display = card === 'intro' ? 'block' : 'none'; grid.style.display = card === 'intro' ? 'none' : 'grid';
-mark.style.top = SQUARE ? '12cqh' : '22cqh'; mark.style.width = SQUARE ? '17cqw' : '26cqw'; grid.style.top = SQUARE ? '8cqh' : '16cqh';
+mark.style.top = SQUARE ? '17cqh' : '29cqh'; mark.style.width = SQUARE ? '12cqw' : '17cqw'; grid.style.top = SQUARE ? '34cqh' : '42cqh';
 const logos = [...grid.children];
 window.__renderAt = (t) => {                       // t in seconds from the card's start
   const dur = DUR;
