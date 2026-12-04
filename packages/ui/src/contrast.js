@@ -132,11 +132,11 @@ function colorOf(colors, spec, under) {
   return over(toHex([r, g, b]), alpha, under);
 }
 
-function checkSet(colors, pairs, where) {
+function checkSet(colors, pairs, where, scope = where) {
   // Cards sit on the page; a see-through background is seen over the card.
   const paper = colorOf(colors, 'paper');
   const surface = colorOf(colors, 'surface', paper);
-  return pairs.filter(([, , , , scope]) => !scope || scope === where).map(([what, text, background, min]) => {
+  return pairs.filter(([, , , , only]) => !only || only === scope).map(([what, text, background, min]) => {
     const bg = colorOf(colors, background, background === 'surface' ? paper : surface);
     const fg = colorOf(colors, text, bg);
     const ratio = contrastRatio(fg, bg);
@@ -147,13 +147,20 @@ function checkSet(colors, pairs, where) {
 /**
  * Every pair checked against the project's theme: the kit's pairs and the
  * project's own (`theme.contrastPairs`), on the public pages and, when the theme
- * has `theme.dashboard`, on the dashboard too (its colours over the site's).
+ * has `theme.dashboard`, on the dashboard too (its colours over the site's),
+ * and with `theme.dark` or `theme.light`, in that mode too (its colours over
+ * the site's, with its own `contrastPairs` added), where 'dark' or 'light'.
  *
- * @returns {{ where: 'site'|'dashboard', what: string, fg: string, bg: string, ratio: number, min: number, ok: boolean }[]}
+ * @returns {{ where: 'site'|'dashboard'|'dark'|'light', what: string, fg: string, bg: string, ratio: number, min: number, ok: boolean }[]}
  */
 export function checkContrast(config) {
-  const { theme } = defineConfig(config);
+  const { theme, colorMode } = defineConfig(config);
   const results = checkSet(theme.colors, [...KIT_PAIRS, ...(theme.contrastPairs ?? [])], 'site');
+  if (colorMode) {
+    const { other } = colorMode;
+    const colors = { ...theme.colors, ...colorMode.colors };
+    results.push(...checkSet(colors, [...KIT_PAIRS, ...(theme.contrastPairs ?? []), ...(theme[other].contrastPairs ?? [])], other, 'site'));
+  }
   if (theme.dashboard) {
     const colors = { ...theme.colors, ...theme.dashboard.colors };
     results.push(...checkSet(colors, [...KIT_PAIRS, ...(theme.contrastPairs ?? []), ...(theme.dashboard.contrastPairs ?? [])], 'dashboard'));

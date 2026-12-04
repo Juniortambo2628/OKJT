@@ -79,3 +79,25 @@ test('reads oklch, as the kit writes its grey ramps', () => {
   const results = checkContrast({ theme: { colors: readable, contrastPairs: [['x', 'oklch(55.3% 0.013 58.071)', '#79716b', 1]] } });
   assert.ok(results.at(-1).ratio < 1.03, `stone-500 read as ${results.at(-1).fg}`);
 });
+
+test('theme.dark is checked in dark mode, with the site pairs and its own', () => {
+  const dark = { paper: '#111111', surface: '#1c1c1c', tint: '#161616', ink: '#ffffff', body: '#e5e5e5', soft: '#bbbbbb', accent: '#e0a878', onInk: '#111111', fill: '#f5f5f5', panel: '#000000' };
+  const results = checkContrast({ theme: { colors: readable, dark: { colors: dark, contrastPairs: [['Hints in dark mode', 'faint', 'paper', 4.5]] } } });
+  const inDark = results.filter((r) => r.where === 'dark');
+  assert.equal(inDark.find((r) => r.what === 'Body text on the page').bg, '#111111');
+  assert.ok(inDark.some((r) => r.what.startsWith('Text on the dark footer')), 'site pairs are checked');
+  assert.equal(inDark.some((r) => r.what.startsWith('Action button')), false, 'dashboard-only pairs are not');
+  // faint (#777777) stays the light value, and on #111111 it is 4.0:1.
+  assert.equal(inDark.find((r) => r.what === 'Hints in dark mode').ok, false);
+  // White on the light accent is the kit's own pair: the dark accent needs dark button text.
+  assert.equal(inDark.find((r) => r.what.startsWith('Accent button text')).ok, false);
+  assert.equal(results.some((r) => r.where === 'site' && r.what === 'Hints in dark mode'), false);
+});
+
+test('okjt-theme --head prints the head lines', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'okjt-head-'));
+  writeFileSync(join(dir, 'okjt.config.js'), `export default ${JSON.stringify({ theme: { colors: readable, dark: { colors: { paper: '#000000' } } } })};`);
+  const bin = fileURLToPath(new URL('../bin/okjt-theme.mjs', import.meta.url));
+  const out = execFileSync(process.execPath, [bin, '--head'], { cwd: dir, encoding: 'utf8' });
+  assert.match(out, /^<meta name="color-scheme" content="light dark">\n<script>.*okjt-color-mode.*<\/script>\n$/);
+});
