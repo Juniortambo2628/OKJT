@@ -60,6 +60,68 @@ rendering as no colour at all.
 Status colours (errors, warnings, success badges) stay Tailwind's red, amber
 and green.
 
+## Dark mode and light mode
+
+Browsers have started repainting pages in colours of their own: Safari's
+Adaptive Dark Mode (iOS 27) and Chrome's Auto Dark Mode darken a light page
+whose owner hasn't said what its colours are for. The kit lets a project say
+so, and give its own colours for the other mode.
+
+**Keep the page as it is** (a light site that should stay light):
+
+```js
+theme: { colors: { … }, colorScheme: 'only light' }   // or 'only dark'
+```
+
+`colorScheme` is written as CSS `color-scheme` on `:root`; `only` tells the
+browser not to recolour the page. (`'light'` and `'dark'` are accepted too:
+native controls follow them, but the browser may still recolour.)
+
+**Give the page a second mode**: the same tokens again, for the other mode.
+A light theme sets `dark`, a dark theme sets `light` (and `colorScheme: 'dark'`):
+
+```js
+theme: {
+  colors: { … },                 // the light page
+  dark: {
+    colors: { paper: '#14110d', surface: '#1f1a14', ink: '#faf5e8', body: '#dcc89a', … },
+    contrastPairs: [],           // optional: pairs only this mode draws
+  },
+  followSystem: true,            // default: dark on devices set to dark
+}
+```
+
+Tokens the mode leaves out keep their value. The mode shows on devices set to
+it (`followSystem: false`: only when the visitor asks), and a visitor's choice
+wins either way. Each mode declares `color-scheme: only <mode>`, so the
+browser shows the project's colours and adds none of its own. A
+`theme.dashboard` keeps its own colours in both modes.
+
+Put the head lines in the page's `<head>`, before the stylesheets (in
+`index.html`, or the Blade layout for Inertia):
+
+```bash
+npx okjt-theme --head   # prints a color-scheme meta tag and a one-line script
+```
+
+The script puts a visitor's saved choice on `<html>` before the first paint,
+so the page never flashes the other mode. Then let visitors switch:
+
+```jsx
+import { ThemeToggle, useColorMode } from '@okjt/ui';
+
+<ThemeToggle />                      // a moon in light mode, a sun in dark
+const { mode, choice, setMode, toggle } = useColorMode();
+setMode(null);                       // forget the choice: back to the default
+```
+
+On the public pages, give both to `site` (`themeToggle: ThemeToggle,
+useColorMode`) and the top bar shows the toggle (see @okjt/site).
+
+`npx okjt-theme --check-contrast` checks the second mode too. Colours a
+project writes in its own CSS (`#hex` rather than a token) don't change with
+the mode: move them to tokens, or give them a `[data-theme="dark"]` rule.
+
 ## Proving a styling change changed nothing
 
 `tools/style-snapshot.mjs` records the computed colours and fonts of every
@@ -83,6 +145,7 @@ node node_modules/@okjt/ui/tools/style-snapshot.mjs compare before/ after/
 | `Button`, `buttonClass` | The one button: `primary`, `secondary`, `danger`; `edit` or `action` hide it for viewers |
 | `Modal`, `Overlay`, `PortalWhen` | Dialogs and the layer under them. `Modal` takes `tabs`, a `footer` per tab, `fixedHeight` and `sheet` (a bottom sheet on phones) |
 | `SegmentedControl` | A row of options, one chosen |
+| `ThemeToggle`, `useColorMode` | Switch between the theme's light and dark colours (see Dark mode and light mode) |
 | `ContextMenu`, `useDismiss` | A right-click or "more" menu; close on outside click or Escape |
 | `Skeleton`, `CardSkeleton`, `TimelineSkeleton`, `MessageSkeleton`, `Loader`, `Spinner` | Loading states |
 | `confirmAction`, `promptAction`, `notifySuccess`, `notifyError`, `notifyUndo`, `ConfirmHost` | Styled confirm and prompt dialogs (mount `ConfirmHost` once) and toasts |

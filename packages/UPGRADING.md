@@ -1,5 +1,41 @@
 # Upgrading
 
+## 0.24 → 0.25 (ui 0.9.0, site 0.7.0, dashboard 0.21.1, create-okjt-app 0.1.24)
+
+Dark mode and light mode, asked for by Kevin ahead of Safari's Adaptive Dark
+Mode (iOS 27 beta), which repaints light pages in colours of its own unless
+the page says what its colours are. `npm i @okjt/ui@^0.9.0 @okjt/site@^0.7.0`
+(and `@okjt/dashboard@^0.21.1` if you use it: it now accepts ui 0.8 or 0.9,
+so there's one copy of ui). Nothing changes on screen until you set an option;
+`laravel-kit` is unchanged.
+
+- **`theme.colorScheme`** in `okjt.config.js`: `'only light'` keeps a light
+  site light in browsers that would darken it (`'only dark'`, `'light'`,
+  `'dark'` also accepted). Run `npx okjt-theme`, then put the line
+  `npx okjt-theme --head` prints in your `<head>`.
+- **`theme.dark: { colors }`** (light themes) or **`theme.light: { colors }`**
+  (dark themes, with `colorScheme: 'dark'`): your own colours for the other
+  mode, any tokens you want to change. It shows on devices set to that mode
+  (`theme.followSystem: false` to show it only when asked), and a visitor's
+  choice wins. Then:
+  1. `npx okjt-theme`, and put the lines `npx okjt-theme --head` prints at the
+     top of `<head>` (index.html, or the Blade layout for Inertia), before
+     the stylesheets. They apply a saved choice before the first paint.
+  2. `npx okjt-theme --check-contrast`: the new mode is checked too, as rows
+     marked `dark` (or `light`). `theme.dark.contrastPairs` adds pairs only
+     that mode draws. The kit's accent buttons have white text, so a light
+     accent in dark mode fails until you darken it or set `action`.
+  3. Colours in your own CSS that aren't tokens (a `#hex` in index.css)
+     stay the same in both modes: move them to tokens, or add a
+     `:root[data-theme="dark"] …` rule and the same inside
+     `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) … }`.
+- **`ThemeToggle`** and **`useColorMode()`** from `@okjt/ui`: a button that
+  switches modes and remembers the choice; `{ mode, choice, setMode, toggle }`
+  for your own controls (`setMode(null)` forgets the choice).
+- **`site.themeToggle: ThemeToggle`** and **`site.useColorMode: useColorMode`**
+  in your `site` settings: the top bar shows the toggle beside the account
+  links and the phone menu button, and uses `brand.logo.light` in dark mode.
+
 ## 0.23 → 0.24 (site 0.6.0, create-okjt-app 0.1.23)
 
 A hover for links and tabs that suits rounded shapes, asked for by okjt-app.
