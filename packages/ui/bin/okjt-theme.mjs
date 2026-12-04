@@ -3,18 +3,21 @@
  * Writes the project's theme (okjt.config.js → theme) as a Tailwind 4 @theme
  * block. Run from the app's root, before `vite` and `vite build`:
  *
- *   okjt-theme [--config okjt.config.js] [--out src/okjt-theme.css] [--check] [--check-contrast]
+ *   okjt-theme [--config okjt.config.js] [--out src/okjt-theme.css] [--check] [--check-contrast] [--head]
  *
  * --check writes nothing and fails if the file is out of date (for CI).
  * --check-contrast writes nothing; it checks every text/background pair the
  * kit draws (and the project's own, theme.contrastPairs) against WCAG AA and
- * fails if one is too faint to read.
+ * fails if one is too faint to read, in each colour mode the theme has.
+ * --head writes nothing; it prints the lines for the page's <head> (a
+ * color-scheme meta tag and, with theme.dark or theme.light, the script that
+ * applies a visitor's saved choice before the first paint).
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { compileTheme } from '../src/theme.js';
+import { compileTheme, themeHead } from '../src/theme.js';
 import { checkContrast } from '../src/contrast.js';
 
 const { values } = parseArgs({
@@ -23,12 +26,18 @@ const { values } = parseArgs({
     out: { type: 'string', default: 'src/okjt-theme.css' },
     check: { type: 'boolean', default: false },
     'check-contrast': { type: 'boolean', default: false },
+    head: { type: 'boolean', default: false },
   },
 });
 
 const configPath = resolve(values.config);
 const outPath = resolve(values.out);
 const { default: config } = await import(pathToFileURL(configPath).href);
+
+if (values.head) {
+  process.stdout.write(themeHead(config) || '<!-- okjt-theme: the theme sets no colorScheme, dark or light; nothing to add -->\n');
+  process.exit(0);
+}
 
 if (values['check-contrast']) {
   const results = checkContrast(config);

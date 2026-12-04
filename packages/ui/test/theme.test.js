@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compileTheme, defineConfig, COLOR_TOKENS } from '../src/theme.js';
+import { compileTheme, defineConfig, themeHead, COLOR_TOKENS } from '../src/theme.js';
 import { RAMPS } from '../src/ramps.js';
 
 const colors = Object.fromEntries(Object.keys(COLOR_TOKENS).map((name, i) => [name, `#00000${i % 10}`]));
@@ -74,4 +74,69 @@ test('type.minText sets the smallest text the kit draws; left out, nothing is wr
   assert.doesNotMatch(compileTheme({ theme: { colors } }), /--okjt-min-text/);
   assert.match(compileTheme({ theme: { colors, type: { minText: '12px' } } }), /:root \{\n  --okjt-min-text: 12px;\n\}/);
   assert.throws(() => compileTheme({ theme: { colors, type: { minText: 'big' } } }), /minText/);
+});
+
+test('without colorScheme, dark or light, nothing about colour modes is written', () => {
+  const css = compileTheme({ theme: { colors } });
+  assert.doesNotMatch(css, /color-scheme|data-theme|prefers-color-scheme|--okjt-color-mode/);
+  assert.equal(themeHead({ theme: { colors } }), '');
+});
+
+test('colorScheme alone is written on :root, and as the head meta tag', () => {
+  assert.match(compileTheme({ theme: { colors, colorScheme: 'only light' } }), /:root \{\n  color-scheme: only light;\n\}/);
+  assert.equal(themeHead({ theme: { colors, colorScheme: 'dark' } }), '<meta name="color-scheme" content="dark">\n');
+  assert.throws(() => defineConfig({ theme: { colors, colorScheme: 'auto' } }), /colorScheme must be one of/);
+});
+
+test('theme.dark follows the device, and a visitor choice (data-theme) wins either way', () => {
+  const css = compileTheme({ theme: { colors, dark: { colors: { paper: '#0b0b0b', tone: 'zinc' } } } });
+  const [, root] = css.split('}\n\n:root {');
+  assert.match(root, /^\n  color-scheme: only light;\n  --okjt-color-mode: light;\n\}/, 'the light colours say only light, so the browser keeps them');
+  const system = /@media \(prefers-color-scheme: dark\) \{\n {2}:root:not\(\[data-theme="light"\]\) \{([^}]*)\}/.exec(css);
+  assert.ok(system, 'dark on dark devices, unless the visitor chose light');
+  assert.match(system[1], /--color-paper: #0b0b0b;/);
+  assert.match(system[1], /--color-tone-500: /);
+  assert.match(system[1], /color-scheme: only dark;/);
+  assert.doesNotMatch(system[1], /--color-ink:/, 'tokens it leaves out keep their light value');
+  const chosen = /:root\[data-theme="dark"\] \{([^}]*)\}/.exec(css)[1];
+  assert.match(chosen, /--color-paper: #0b0b0b;[\s\S]*color-scheme: only dark;\n {2}--okjt-color-mode: dark;/);
+  assert.match(css, /:root\[data-theme="light"\] \{\n {2}color-scheme: only light;/);
+});
+
+test('theme.light is the other mode of dark colours; followSystem: false waits for the visitor', () => {
+  const css = compileTheme({ theme: { colors, colorScheme: 'dark', followSystem: false, light: { colors: { paper: '#faf5e8' } } } });
+  assert.doesNotMatch(css, /prefers-color-scheme/);
+  assert.match(css, /:root \{\n {2}color-scheme: only dark;\n {2}--okjt-color-mode: dark;\n\}/);
+  assert.match(css, /:root\[data-theme="light"\] \{\n {2}--color-paper: #faf5e8;/);
+  assert.match(themeHead({ theme: { colors, light: { colors: { paper: '#fff' } }, followSystem: false } }), /content="only dark"/);
+});
+
+test('the modes come before the dashboard, so the dashboard keeps its own colours', () => {
+  const css = compileTheme({ theme: { colors, dark: { colors: { paper: '#000000' } }, dashboard: { colors: { paper: '#222222' } } } });
+  assert.ok(css.indexOf(':root.admin-theme') > css.indexOf(':root[data-theme="light"]'));
+});
+
+test('the head script applies a saved choice before the first paint', () => {
+  const head = themeHead({ theme: { colors, dark: { colors: { paper: '#000' } } } });
+  assert.match(head, /^<meta name="color-scheme" content="light dark">\n<script>/);
+  const script = /<script>(.*)<\/script>/.exec(head)[1];
+  const attrs = {};
+  const run = (saved) => new Function('localStorage', 'document', script)(
+    { getItem: () => saved },
+    { documentElement: { setAttribute: (k, v) => { attrs[k] = v; } } },
+  );
+  run('dark');
+  assert.equal(attrs['data-theme'], 'dark');
+  delete attrs['data-theme'];
+  run('purple');
+  assert.equal(attrs['data-theme'], undefined, 'anything else is ignored');
+  assert.doesNotThrow(() => new Function('localStorage', 'document', script)({ getItem: () => { throw new Error('blocked'); } }, {}), 'storage that is switched off is not an error');
+});
+
+test('a mode that contradicts colorScheme, both modes, or an unknown token fail the build', () => {
+  assert.throws(() => defineConfig({ theme: { colors, colorScheme: 'dark', dark: { colors: { paper: '#000' } } } }), /other mode of light colours/);
+  assert.throws(() => defineConfig({ theme: { colors, dark: { colors: {} }, light: { colors: {} } } }), /not both/);
+  assert.throws(() => defineConfig({ theme: { colors, dark: {} } }), /theme.dark needs colors/);
+  assert.throws(() => defineConfig({ theme: { colors, dark: { colors: { brand: '#000' } } } }), /theme.dark.colors has unknown brand/);
+  assert.throws(() => defineConfig({ theme: { colors, followSystem: false } }), /followSystem needs theme.dark or theme.light/);
 });

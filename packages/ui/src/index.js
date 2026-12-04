@@ -1,4 +1,4 @@
-export { defineConfig, compileTheme, COLOR_TOKENS, FONT_TOKENS, TONE_STEPS } from './theme.js';
+export { defineConfig, compileTheme, themeHead, COLOR_TOKENS, FONT_TOKENS, TONE_STEPS, COLOR_SCHEMES, COLOR_MODE_KEY, COLOR_MODE_ATTRIBUTE } from './theme.js';
 export { RAMPS } from './ramps.js';
 
 // React components (peer dependencies: react, react-dom, framer-motion, lucide-react, react-hot-toast)
@@ -8,6 +8,8 @@ export { buttonClass, BUTTON_BASE, BUTTON_VARIANTS, BUTTON_SIZES, BUTTON_FONTS }
 export { default as Overlay, PortalWhen } from './Overlay.js';
 export { default as Modal } from './Modal.js';
 export { default as SegmentedControl } from './SegmentedControl.js';
+export { default as ThemeToggle } from './ThemeToggle.js';
+export { default as useColorMode, setColorMode } from './colorMode.js';
 export { default as StepFlow } from './StepFlow.js';
 export { normalizeSteps, stepsWithCursor, primaryStep, completionPct, hasProgress, STEP_STATES } from './stepProgress.js';
 export { Skeleton, CardSkeleton, TimelineSkeleton, MessageSkeleton } from './Skeleton.js';
