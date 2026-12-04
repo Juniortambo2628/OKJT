@@ -7,12 +7,18 @@ export function Container({ className = '', children }) {
   return <div className={`mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 ${className}`}>{children}</div>;
 }
 
-/** The project's mark and wordmark (`site.brand.logo`). `light` for use over photos and dark panels. */
+/**
+ * The project's mark and wordmark (`site.brand.logo`). `light` for use over
+ * photos and dark panels. With `site.useColorMode`, the light logo shows in
+ * dark mode too.
+ */
 export function Logo({ light = false, className = '' }) {
-  const { brand } = useSite();
+  const { brand, useColorMode } = useSite();
+  // A setting, not a condition: the same hooks run on every render.
+  const darkMode = useColorMode?.().mode === 'dark';
   return (
     <Link to="/" className={`flex items-center gap-2.5 ${className}`} aria-label={`${brand.name} home`}>
-      <img src={light ? brand.logo.light : brand.logo.dark} alt="" className="h-8 w-auto" />
+      <img src={light || darkMode ? brand.logo.light : brand.logo.dark} alt="" className="h-8 w-auto" />
     </Link>
   );
 }

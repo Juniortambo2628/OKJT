@@ -12,9 +12,13 @@ import { HoverMark, MARK_HOST, useLinkHover } from './HoverMark.js';
  * Items come from `site.nav`. One item may open a large menu: give it
  * `mega: { Menu, MobileList, id, buttonLabel }` (Menu renders under the bar,
  * MobileList in the phone menu; both get `onNavigate` to close).
+ *
+ * `site.themeToggle`: a component (e.g. ThemeToggle from @okjt/ui) shown
+ * beside the account links and, on phones, beside the menu button. It gets
+ * `className` with the bar's colours (white over the hero).
  */
 export default function SiteNav({ overlay = false }) {
-  const { nav, accountLinks: links } = useSite();
+  const { nav, accountLinks: links, themeToggle: Toggle } = useSite();
   const isAuthenticated = useSignedIn();
   const mark = useLinkHover();
   const megaItem = nav.find((item) => item.mega);
@@ -61,6 +65,18 @@ export default function SiteNav({ overlay = false }) {
   const label = (item, active = false) => <HoverMark on={mark && !active} tone={light ? 'soft' : 'accent'}>{item.label}</HoverMark>;
   // "/#pricing" is a place on the home page, not a page of its own.
   const isPage = (to) => !to.includes('#');
+  const toggleClass = `inline-flex items-center justify-center rounded-full p-2 transition-colors ${light ? 'text-white/85 hover:text-white' : 'text-body hover:text-ink'}`;
+  const menuButton = (
+    <button
+      type="button"
+      className={`rounded-full p-2 lg:hidden ${light ? 'text-white' : 'text-body'}`}
+      aria-label={open ? 'Close menu' : 'Open menu'}
+      aria-expanded={open}
+      onClick={() => setOpen((v) => !v)}
+    >
+      {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+    </button>
+  );
 
   return (
     <header ref={header} onMouseLeave={() => setMega(false)} className={`okjt-site-nav ${light ? 'okjt-site-nav-over' : 'okjt-site-nav-solid'} fixed inset-x-0 top-0 z-40 transition-all duration-300 ${light ? 'py-5' : 'border-b border-line/70 bg-tint/85 py-3 backdrop-blur-xl'}`}>
@@ -94,6 +110,7 @@ export default function SiteNav({ overlay = false }) {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
+          {Toggle && <Toggle className={toggleClass} />}
           {isAuthenticated ? (
             <PillLink to={links.home.to} variant={light ? 'light' : 'dark'} size="sm">{links.home.label}</PillLink>
           ) : (
@@ -104,15 +121,12 @@ export default function SiteNav({ overlay = false }) {
           )}
         </div>
 
-        <button
-          type="button"
-          className={`rounded-full p-2 lg:hidden ${light ? 'text-white' : 'text-body'}`}
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        {Toggle ? (
+          <div className="flex items-center gap-1 lg:hidden">
+            <Toggle className={toggleClass} />
+            {menuButton}
+          </div>
+        ) : menuButton}
       </Container>
 
       {mega && megaItem && <megaItem.mega.Menu id={megaItem.mega.id} onNavigate={closeAll} />}

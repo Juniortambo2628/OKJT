@@ -57,6 +57,15 @@ export const site = {
   // Your own links can match with HoverMark, MARK_HOST and useLinkHover().
   linkHover: 'dot',
 
+  // Optional, for themes with a dark (or light) mode (theme.dark in
+  // okjt.config.js, see @okjt/ui). themeToggle: a button in the top bar,
+  // beside the account links and the phone menu button; it gets `className`
+  // with the bar's colours. useColorMode: lets the kit follow the mode
+  // showing (the top bar uses the light logo in dark mode).
+  // import { ThemeToggle, useColorMode } from '@okjt/ui';
+  themeToggle: ThemeToggle,
+  useColorMode,
+
   useAccount: () => ({ signedIn: useAuth().isAuthenticated }),
   accountLinks: {
     signIn: { to: '/sign-in', label: 'Sign in' },
