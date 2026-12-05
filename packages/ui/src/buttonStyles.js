@@ -14,7 +14,7 @@ export const BUTTON_BASE =
 
 export const BUTTON_VARIANTS = {
   primary: 'bg-surface/80 text-body hover:bg-surface border border-tone-200/60',
-  secondary: 'bg-accent text-white hover:bg-accent-dark shadow-md border border-transparent',
+  secondary: 'bg-accent text-[color:var(--color-on-accent,#ffffff)] hover:bg-accent-dark shadow-md border border-transparent',
   danger: 'bg-surface/80 text-red-600 hover:bg-red-50 border border-tone-200/60',
 };
 

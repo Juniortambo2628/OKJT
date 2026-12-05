@@ -140,3 +140,9 @@ test('a mode that contradicts colorScheme, both modes, or an unknown token fail 
   assert.throws(() => defineConfig({ theme: { colors, dark: { colors: { brand: '#000' } } } }), /theme.dark.colors has unknown brand/);
   assert.throws(() => defineConfig({ theme: { colors, followSystem: false } }), /followSystem needs theme.dark or theme.light/);
 });
+
+test('onAccent is white unless set, and a mode can set its own', () => {
+  assert.match(compileTheme({ theme: { colors } }), /--color-on-accent: #ffffff;/);
+  const css = compileTheme({ theme: { colors, dark: { colors: { accent: '#ffd300', onAccent: '#0e0e0e' } } } });
+  assert.match(css, /:root\[data-theme="dark"\] \{[^}]*--color-on-accent: #0e0e0e;/);
+});

@@ -28,7 +28,7 @@ export const KIT_PAIRS = [
   ['Secondary text on cards', 'soft', 'surface', TEXT],
   ['Links and eyebrows on cards', 'accent', 'surface', TEXT],
   ['Links and eyebrows on the page', 'accent', 'paper', TEXT],
-  ['Accent button text (secondary button, active filter)', '#ffffff', 'accent', TEXT],
+  ['Accent button text (secondary button, active filter)', 'onAccent', 'accent', TEXT],
   ['Focus ring on cards', 'accent', 'surface', LARGE],
   ['Accent text on a tint (pricing, FAQ)', 'accent', 'tint', TEXT, 'site'],
   ['Filled controls (chosen tab or chip, dark button)', 'onInk', 'fill', TEXT, 'site'],

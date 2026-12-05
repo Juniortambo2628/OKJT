@@ -15,8 +15,8 @@ function StepIcon({ icon }) {
 
 const NUM = 'grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-semibold';
 const NUM_BY_STATE = {
-  done: `${NUM} bg-accent text-white`,
-  current: `${NUM} bg-accent text-white ring-4 ring-accent/20`,
+  done: `${NUM} bg-accent text-[color:var(--color-on-accent,#ffffff)]`,
+  current: `${NUM} bg-accent text-[color:var(--color-on-accent,#ffffff)] ring-4 ring-accent/20`,
   todo: `${NUM} bg-tone-100 text-tone-500`,
   unstated: `${NUM} bg-tone-100 text-tone-700`,
 };
