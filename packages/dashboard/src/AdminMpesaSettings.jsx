@@ -98,7 +98,7 @@ export default function AdminMpesaSettings({ path = '/admin/mpesa' }) {
       </div>
 
       <div className="flex justify-end">
-        <button type="submit" disabled={save.pending || !save.allowed} className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">
+        <button type="submit" disabled={save.pending || !save.allowed} className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-[color:var(--color-on-accent,#ffffff)] disabled:opacity-50">
           {save.pending ? 'Saving…' : 'Save'}
         </button>
       </div>

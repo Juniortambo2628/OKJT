@@ -88,7 +88,7 @@ export default function AdminContactMessages({ path = '/admin/contact-messages' 
               {open.status !== 'archived' && <button type="button" onClick={() => archive.run(open)} disabled={!archive.allowed} className="text-sm text-soft hover:text-ink">Archive</button>}
               <button type="button" onClick={() => remove.run(open)} disabled={!remove.allowed} className="text-sm text-soft hover:text-red-600">Delete</button>
             </div>
-            <button type="submit" disabled={!reply.trim() || sendReply.pending || !sendReply.allowed} className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">
+            <button type="submit" disabled={!reply.trim() || sendReply.pending || !sendReply.allowed} className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-[color:var(--color-on-accent,#ffffff)] disabled:opacity-50">
               {sendReply.pending ? 'Sending…' : `Send reply to ${open.email}`}
             </button>
           </div>

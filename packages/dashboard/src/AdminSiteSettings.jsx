@@ -143,7 +143,7 @@ export default function AdminSiteSettings({
         <div className="sticky bottom-0 -mx-5 mt-8 flex items-center justify-between gap-3 border-t border-tone-100 bg-surface px-5 py-3 sm:-mx-6 sm:px-6">
           <p className="text-sm text-soft">{dirty ? 'You have unsaved changes.' : 'All changes saved.'}</p>
           <button type="button" onClick={() => save.run()} disabled={!dirty || save.pending || !save.allowed}
-            className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">
+            className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-[color:var(--color-on-accent,#ffffff)] disabled:opacity-50">
             {save.pending ? 'Saving…' : saveLabel}
           </button>
         </div>

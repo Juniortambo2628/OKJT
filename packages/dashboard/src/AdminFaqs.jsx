@@ -27,7 +27,7 @@ function FaqForm({ initial = { question: '', answer: '' }, onSave, onCancel, sav
       <AdminTextarea label="Answer" rows={4} value={answer} onChange={(e) => setAnswer(e.target.value)} required className="!resize-y" />
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onCancel} className="rounded-full px-4 py-2 text-sm text-soft hover:text-ink">Cancel</button>
-        <button type="submit" disabled={!ready || saving} className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">{saveLabel}</button>
+        <button type="submit" disabled={!ready || saving} className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-[color:var(--color-on-accent,#ffffff)] disabled:opacity-50">{saveLabel}</button>
       </div>
     </form>
   );

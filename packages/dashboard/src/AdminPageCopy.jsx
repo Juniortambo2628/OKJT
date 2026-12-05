@@ -109,7 +109,7 @@ export default function AdminPageCopy({ path = '/admin/page-copy', sectionLabel 
           <div className="flex items-center gap-3">
             <p className="text-sm text-soft">{dirty ? 'Unsaved changes' : ''}</p>
             <button type="button" onClick={() => save.run({ fields: draft })} disabled={!dirty || save.pending || !save.allowed}
-              className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">
+              className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-[color:var(--color-on-accent,#ffffff)] disabled:opacity-50">
               {save.pending ? 'Saving…' : 'Save'}
             </button>
           </div>
