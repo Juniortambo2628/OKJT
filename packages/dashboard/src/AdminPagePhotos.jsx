@@ -139,7 +139,7 @@ export default function AdminPagePhotos({ places = [], builtIn = {}, max = 8, pa
                 <div className="flex justify-end gap-2 border-t border-tone-100 pt-3">
                   <button type="button" onClick={() => setEditing(null)} className="rounded-full px-4 py-2 text-sm text-soft hover:text-ink">Cancel</button>
                   <button type="button" onClick={() => save.run(editing)} disabled={!editing.images.length || save.isPending(place.key)}
-                    className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">Save</button>
+                    className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-[color:var(--color-on-accent,#ffffff)] disabled:opacity-50">Save</button>
                 </div>
                 <MediaPicker open={picking} onClose={() => setPicking(false)} path={mediaPath}
                   onPick={(asset) => { setLibraryUrls((u) => ({ ...u, [`media-${asset.id}`]: { url: asset.url, name: asset.name } })); add(`media-${asset.id}`); }} />

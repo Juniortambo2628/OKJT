@@ -35,6 +35,7 @@ export const OPTIONAL_COLOR_TOKENS = {
   action: ['Solid action buttons (e.g. an empty list\'s next step)', 'var(--color-accent)'],
   fill: ['Filled controls: dark buttons, the chosen tab or chip (default: ink)', 'var(--color-ink)'],
   fillHover: ['A filled control on hover (default: body)', 'var(--color-body)'],
+  onAccent: ['Text and icons on accent fills (secondary buttons, the current step, an active filter): white, or dark when the accent is light (a dark mode\'s accent)', '#ffffff'],
   onInk: ['Text and icons on ink-coloured fills (dark buttons, chosen tabs): white on light pages, dark on dark pages', '#ffffff'],
   panel: ['Dark panels that always carry light text (the footer)', 'var(--color-ink)'],
 };

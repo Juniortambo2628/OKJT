@@ -121,7 +121,7 @@ export default function StkPrompt({ send, amount = '', maxAmount, fixedAmount = 
             <button type="button" onClick={() => setPayment(null)} className="rounded-full border border-tone-200 px-4 py-2 text-sm font-medium text-ink hover:bg-tone-50">Try again</button>
           )}
           {onDone && (
-            <button type="button" onClick={onDone} className="flex-1 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white">{payment.status === 'paid' ? 'Done' : 'Close'}</button>
+            <button type="button" onClick={onDone} className="flex-1 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-[color:var(--color-on-accent,#ffffff)]">{payment.status === 'paid' ? 'Done' : 'Close'}</button>
           )}
         </div>
       </div>
@@ -135,7 +135,7 @@ export default function StkPrompt({ send, amount = '', maxAmount, fixedAmount = 
         <AdminInput label="Payer's Safaricom number" type="tel" autoComplete="tel" required placeholder="0712 345 678" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
         <AdminInput label="Amount (KES)" type="number" min="1" max={maxAmount || undefined} step="1" required readOnly={fixedAmount} value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
       </div>
-      <button type="submit" disabled={sending} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
+      <button type="submit" disabled={sending} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-[color:var(--color-on-accent,#ffffff)] disabled:opacity-60">
         {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Smartphone className="h-4 w-4" aria-hidden="true" />}
         {sending ? 'Sending…' : 'Send the M-Pesa prompt'}
       </button>

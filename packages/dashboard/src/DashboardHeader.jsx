@@ -82,7 +82,7 @@ export default function DashboardHeader({ onMenuClick, onRestartTutorial, titleS
                 aria-label={link.label}
                 aria-current={active ? 'page' : undefined}
                 className={`flex items-center gap-2 p-2 2xl:px-3 rounded-xl text-sm font-medium transition-colors ${
-                  active ? 'bg-accent text-white' : 'text-soft hover:bg-accent/10 hover:text-accent'
+                  active ? 'bg-accent text-[color:var(--color-on-accent,#ffffff)]' : 'text-soft hover:bg-accent/10 hover:text-accent'
                 }`}
               >
                 <link.icon className="w-5 h-5" />

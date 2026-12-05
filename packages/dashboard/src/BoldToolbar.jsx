@@ -125,7 +125,7 @@ function FiltersMenu({ filters, search, storageKey }) {
       >
         <Named name="filters" fallback={SlidersHorizontal} />
         <span className="hidden sm:inline">Filters</span>
-        {active > 0 && <span className="min-w-[1.25rem] h-5 px-1 rounded-full bg-accent text-[length:max(11px,var(--okjt-min-text,0px))] leading-5 text-white text-center">{active}</span>}
+        {active > 0 && <span className="min-w-[1.25rem] h-5 px-1 rounded-full bg-accent text-[length:max(11px,var(--okjt-min-text,0px))] leading-5 text-[color:var(--color-on-accent,#ffffff)] text-center">{active}</span>}
       </button>
       <AnimatePresence>
         {open && (

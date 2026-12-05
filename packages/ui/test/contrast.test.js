@@ -101,3 +101,15 @@ test('okjt-theme --head prints the head lines', () => {
   const out = execFileSync(process.execPath, [bin, '--head'], { cwd: dir, encoding: 'utf8' });
   assert.match(out, /^<meta name="color-scheme" content="light dark">\n<script>.*okjt-color-mode.*<\/script>\n$/);
 });
+
+test('accent buttons are checked with onAccent, so a dark mode with a light accent can pass', () => {
+  // Default: white on the accent, as before.
+  const plain = checkContrast({ theme: { colors: readable } });
+  assert.equal(plain.find((r) => r.what.startsWith('Accent button text')).fg, '#ffffff');
+  // A light accent in dark mode with dark text on it.
+  const dark = { paper: '#0f1013', surface: '#1a1c21', tint: '#16181c', ink: '#f1f0eb', body: '#ced2d9', soft: '#b3b8c2', accent: '#ffd300', onAccent: '#0e0e0e', fill: '#ffd300', onInk: '#0e0e0e', panel: '#08090b' };
+  const row = checkContrast({ theme: { colors: readable, dark: { colors: dark } } })
+    .find((r) => r.where === 'dark' && r.what.startsWith('Accent button text'));
+  assert.equal(row.fg, '#0e0e0e');
+  assert.equal(row.ok, true);
+});

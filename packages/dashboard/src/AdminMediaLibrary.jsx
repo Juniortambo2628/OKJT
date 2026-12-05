@@ -65,7 +65,7 @@ export default function AdminMediaLibrary({ path = '/media' }) {
           type="button"
           onClick={pick}
           disabled={upload.pending || !upload.allowed}
-          className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+          className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-[color:var(--color-on-accent,#ffffff)] disabled:opacity-60"
         >
           {upload.pending ? 'Uploading…' : 'Upload'}
         </button>

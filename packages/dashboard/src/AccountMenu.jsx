@@ -38,7 +38,7 @@ export default function AccountMenu({ compactLinks = [], links = [], roleText, e
         aria-label={`Account menu for ${user?.name || fallbackName.toLowerCase()}`}
         className="flex items-center gap-2 p-1 pr-2 rounded-full hover:bg-contrast/5 transition-colors"
       >
-        <span className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium bg-accent">
+        <span className="w-8 h-8 rounded-full flex items-center justify-center text-[color:var(--color-on-accent,#ffffff)] text-sm font-medium bg-accent">
           {initial}
         </span>
         <span className="hidden xl:block max-w-[8rem] truncate text-sm font-medium text-body">{user?.name || fallbackName}</span>

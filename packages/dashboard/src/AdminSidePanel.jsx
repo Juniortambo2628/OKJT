@@ -223,7 +223,7 @@ function ItemRow({ item, active, leading, selecting, checked, onClick }) {
       >
         {selecting && (
           <span className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
-            checked ? 'bg-accent border-accent text-white' : 'border-tone-300 bg-surface'}`} aria-hidden="true">
+            checked ? 'bg-accent border-accent text-[color:var(--color-on-accent,#ffffff)]' : 'border-tone-300 bg-surface'}`} aria-hidden="true">
             {checked && <Check className="w-3 h-3" strokeWidth={3} />}
           </span>
         )}
