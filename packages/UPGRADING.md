@@ -1,5 +1,23 @@
 # Upgrading
 
+## 0.26 → 0.27 (ui 0.11.0, dashboard 0.21.3, create-okjt-app 0.1.26)
+
+**`onAccent`**, the colour of text on accent fills (the secondary button,
+the current step in `StepFlow`, the dashboard's accent buttons, badges and
+the chosen checkbox). Found adding Tena-host's dark mode: no light accent
+(TenaFi's yellow, a dark mode's lightened brand colour) can carry white
+text, and the contrast check failed with no way to pass. `npm i
+@okjt/ui@^0.11.0` (and `@okjt/dashboard@^0.21.3`). Nothing changes on screen,
+whether or not you regenerate your theme: the kit's classes fall back to
+white.
+
+- To use it, set it where the accent is light, usually only the dark mode:
+  `theme.dark.colors.onAccent: '#0E0E0E'`. Then `npx okjt-theme` and
+  `npx okjt-theme --check-contrast`: "Accent button text" is now checked
+  with `onAccent`.
+- In your own code, text on `bg-accent` can use `text-on-accent` once your
+  theme is regenerated.
+
 ## 0.25 → 0.26 (ui 0.10.0, dashboard 0.21.2, create-okjt-app 0.1.25)
 
 `@okjt/ui/color-mode`: the light/dark toggle and its hook without the rest of

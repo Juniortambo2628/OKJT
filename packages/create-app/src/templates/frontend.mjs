@@ -55,9 +55,9 @@ function packageJson(p) {
       preview: 'vite preview',
     },
     dependencies: {
-      '@okjt/dashboard': '^0.21.2',
+      '@okjt/dashboard': '^0.21.3',
       '@okjt/site': '^0.7.0',
-      '@okjt/ui': '^0.10.0',
+      '@okjt/ui': '^0.11.0',
       '@tanstack/react-query': '^5.90.12',
       axios: '^1.13.2',
       'date-fns': '^4.1.0',
@@ -839,7 +839,7 @@ export default function Notes() {
             <AdminInput id="note-title" label="Title" value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} required />
             <AdminTextarea id="note-body" label="Note" rows={6} value={editing.body || ''} onChange={(e) => setEditing({ ...editing, body: e.target.value })} />
             <div className="flex justify-end">
-              <button type="submit" disabled={save.pending} className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-strong disabled:opacity-60">Save</button>
+              <button type="submit" disabled={save.pending} className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-[color:var(--color-on-accent,#ffffff)] hover:bg-accent-strong disabled:opacity-60">Save</button>
             </div>
           </form>
         )}
