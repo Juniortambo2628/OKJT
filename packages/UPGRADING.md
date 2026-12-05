@@ -1,5 +1,22 @@
 # Upgrading
 
+## 0.25 → 0.26 (ui 0.10.0, dashboard 0.21.2, create-okjt-app 0.1.25)
+
+`@okjt/ui/color-mode`: the light/dark toggle and its hook without the rest of
+`@okjt/ui`. Found adding the toggle to Tena-host, which (like any Inertia app
+without toasts) doesn't install `react-hot-toast`: importing `ThemeToggle`
+from `@okjt/ui` broke its build. `npm i @okjt/ui@^0.10.0` (and
+`@okjt/dashboard@^0.21.2` if you use it, so there's one copy of ui). Nothing
+changes on screen, and nothing to do unless you want this entry:
+
+```js
+import { ThemeToggle, useColorMode } from '@okjt/ui/color-mode';
+// site: { themeToggle: ThemeToggle, useColorMode, … }
+```
+
+It loads only `react` and `lucide-react`. Importing from `@okjt/ui` still works
+as before.
+
 ## 0.24 → 0.25 (ui 0.9.0, site 0.7.0, dashboard 0.21.1, create-okjt-app 0.1.24)
 
 Dark mode and light mode, asked for by Kevin ahead of Safari's Adaptive Dark
