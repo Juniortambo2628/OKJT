@@ -16,3 +16,22 @@ test('@okjt/ui/helpers loads nothing that needs React or toasts', () => {
     for (const [, dep] of src.matchAll(/from ["']\.\/([^"']+)["']/g)) assert.ok(['chunkReload.js', 'formats.js', 'undo.js', 'errorReporter.js', 'media.js'].includes(dep), `${file} imports ./${dep}`)
   }
 })
+
+test('@okjt/ui/color-mode exports the toggle and its hook', async () => {
+  const entry = await import('../dist/colorModeEntry.js')
+  assert.equal(typeof entry.ThemeToggle, 'function')
+  assert.equal(typeof entry.useColorMode, 'function')
+  assert.equal(typeof entry.setColorMode, 'function')
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  assert.equal(pkg.exports['./color-mode'], './dist/colorModeEntry.js')
+})
+
+test('@okjt/ui/color-mode loads nothing that needs toasts or motion', () => {
+  const allowed = { 'dist/colorModeEntry.js': ['ThemeToggle.js', 'colorMode.js'], 'dist/ThemeToggle.js': ['colorMode.js'], 'dist/colorMode.js': ['theme.js'], 'dist/theme.js': ['ramps.js'], 'dist/ramps.js': [] }
+  for (const [file, deps] of Object.entries(allowed)) {
+    const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
+    assert.doesNotMatch(src, /from ["'](react-hot-toast|framer-motion)/, file)
+    for (const [, dep] of src.matchAll(/from ["']\.\/([^"']+)["']/g)) assert.ok(deps.includes(dep), `${file} imports ./${dep}`)
+    for (const [, pkg] of src.matchAll(/from ["']([^."'][^"']*)["']/g)) assert.ok(['react', 'react/jsx-runtime', 'lucide-react'].includes(pkg), `${file} imports ${pkg}`)
+  }
+})
