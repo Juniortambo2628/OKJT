@@ -11,6 +11,7 @@ use Illuminate\Support\ServiceProvider;
 use Okjt\Kit\Backups\BackupService;
 use Okjt\Kit\Console\ApplyRetention;
 use Okjt\Kit\Console\CreateBackup;
+use Okjt\Kit\Console\HealthCheck;
 use Okjt\Kit\Console\ReconcileMpesa;
 use Okjt\Kit\Console\VerifyBackup;
 use Okjt\Kit\Http\Controllers\ConfirmedLinkController;
@@ -19,6 +20,7 @@ use Okjt\Kit\Payments\Mpesa\MpesaGateway;
 use Okjt\Kit\Payments\Mpesa\MpesaSettings;
 use Okjt\Kit\Payments\Mpesa\PayeeShortcodes;
 use Okjt\Kit\Payments\Mpesa\SettingsPayeeShortcodes;
+use Okjt\Kit\Health\Health;
 use Okjt\Kit\Revisions\Revision;
 
 class KitServiceProvider extends ServiceProvider
@@ -99,10 +101,14 @@ class KitServiceProvider extends ServiceProvider
             if (config('okjt.mpesa.reconcile') && array_key_exists((string) config('okjt.mpesa.switch', 'mpesa'), (array) config('okjt.switches', []))) {
                 $schedule->command('okjt:mpesa-reconcile')->everyMinute()->withoutOverlapping()->runInBackground();
             }
+            // The health page's "Scheduled tasks" check reads this heartbeat. Off unless the project asks.
+            if (config('okjt.health.scheduler')) {
+                $schedule->call(fn () => Health::heartbeat())->everyMinute()->name('okjt-health-heartbeat');
+            }
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([CreateBackup::class, VerifyBackup::class, ApplyRetention::class, ReconcileMpesa::class]);
+            $this->commands([CreateBackup::class, VerifyBackup::class, ApplyRetention::class, ReconcileMpesa::class, HealthCheck::class]);
         }
 
         // Migrations change rows in bulk: those aren't versions anyone made.

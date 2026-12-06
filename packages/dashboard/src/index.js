@@ -25,6 +25,7 @@ export { default as DashboardIcon } from './DashboardIcon.js';
 export { default as QueryError } from './QueryError.js';
 export { default as UnsavedChangesStatus } from './UnsavedChangesStatus.js';
 export { default as AdminTutorial } from './AdminTutorial.js';
+export { default as AdminHealthPanel, useHealthCheck, HealthStatusBadge, HEALTH_COLORS } from './AdminHealthPanel.js';
 
 export { default as useAdminAction, useBulkAdminAction } from './useAdminAction.js';
 export { default as useCrudHandlers } from './useCrudHandlers.js';

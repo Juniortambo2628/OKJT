@@ -1,5 +1,47 @@
 # Upgrading
 
+## 0.27 → 0.28 (dashboard 0.22.0, laravel-kit 0.28, create-okjt-app 0.1.27)
+
+**System health**, lifted from Naoa's Test Lab ("API Status Monitor") so
+every project has it, asked for by GenAlpha. New pieces only: nothing changes
+on screen or on the server until a project uses them. `npm i
+@okjt/dashboard@^0.22.0` and `composer require okjt/laravel-kit:^0.28`.
+
+- **Server, `Okjt\Kit\Health\Health`.** `Health::run()` checks the database,
+  cache, email, background jobs, file storage and app settings, in words a
+  non-developer can act on ("Nothing is sent: the mailer is \"log\"").
+  Add your own beside them:
+
+  ```php
+  use Okjt\Kit\Health\{Health, Check};
+  Health::check('backups', fn () => $ok ? Check::ok('Last backup 01:30') : Check::warning('No backup today'),
+      label: 'Backups', group: 'Data');
+  Health::count('Guests', fn () => Guest::count());
+  ```
+
+  or in `config/okjt.php`: `'health' => ['checks' => ['backups' => App\Health\Backups::class]]`
+  (invokable). `health.defaults` chooses the kit's checks. A check that
+  throws is an error and never stops the others; `critical: true` (the
+  database is) makes the report `down`.
+- **`HealthController`** answers the report in the kit envelope (503 when
+  `down`, for an uptime monitor). The kit doesn't route it: put it behind your
+  admin middleware, since messages name your mail host:
+  `Route::get('/admin/health', HealthController::class)->middleware([...])`.
+- **`php artisan okjt:health`** (`--json`) prints the same and exits 1 when a
+  check fails: for the server and deploy scripts.
+- **Scheduled tasks check**: set `OKJT_HEALTH_SCHEDULER=true` and the kit
+  records a heartbeat every minute; the check then says whether cron runs
+  `schedule:run`.
+- **Front end, `AdminHealthPanel`**: `<AdminHealthPanel load={() =>
+  api.get('/admin/health')} />` loads, unwraps the envelope and has "Run
+  again"; or pass `report` and `onRun` when the page already has the report
+  (Inertia props). Checks are grouped by `group`, with `counts` below. Also
+  `useHealthCheck(load)` and `HealthStatusBadge` for your own layout.
+- **Naoa**: the Test Lab's health card can become `<AdminHealthPanel
+  load={testLabService.healthCheck} />`; its `/test/health` answer already
+  reads as it is (names stand in for labels). Its server check can move to
+  `Health::run()` plus a `Health::check('broadcasting', …)`.
+
 ## 0.26 → 0.27 (ui 0.11.0, dashboard 0.21.3, create-okjt-app 0.1.26)
 
 **`onAccent`**, the colour of text on accent fills (the secondary button,
