@@ -432,6 +432,20 @@ return [
     ],
 
     /*
+     * System health (Health\Health): the checks behind HealthController,
+     * `php artisan okjt:health` and the dashboard kit's AdminHealthPanel.
+     * defaults: which of the kit's checks run. checks: the project's own,
+     * name => invokable class returning a Health\Check (or add them in code
+     * with Health::check()). scheduler: a heartbeat every minute, so the
+     * "Scheduled tasks" check can tell whether cron runs schedule:run.
+     */
+    'health' => [
+        'defaults' => ['database', 'cache', 'mail', 'queue', 'storage', 'app', 'scheduler'],
+        'checks' => [],
+        'scheduler' => (bool) env('OKJT_HEALTH_SCHEDULER', false),
+    ],
+
+    /*
      * Security headers (Http\Middleware\SecurityHeaders), on every response
      * once the project appends the middleware. A header set to null is not
      * sent. csp is the base policy, a directive set to null is left out;
