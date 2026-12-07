@@ -1,5 +1,25 @@
 # Upgrading
 
+## 0.32 → 0.33 (dashboard 0.25.0, create-okjt-app 0.1.30)
+
+`status` on the floating toolbar, asked for by GenAlpha: "the workspace area is
+too small. Move the info blocks (the paused status message), the phase
+information and the timer onto the floating toolbar, and suggest an accessible
+position for mobile". `npm i @okjt/dashboard@^0.25.0`.
+
+- Pass `status={node}` and `statusLabel="Paused: Ideas sprint"` to
+  `AdminPageLayout` (bold look: inside `toolbar`, or straight to
+  `AdminFloatingToolbar`). The status is first on the bar, before the picker.
+- Phones: it takes the bar's first row, centred above the actions, and is never
+  in the Tools drawer. The bar is at the bottom, so it stays in sight and in
+  thumb reach while the page scrolls.
+- The button that brings a hidden bar back names it: "Show toolbar (Paused:
+  Ideas sprint, Team: Team 1)".
+- Announce changes yourself with an `aria-live` region inside the status (a
+  phase starts, the clock pauses), not every tick.
+- Move a clock or a status banner from above your content to here; a fitted
+  section card then gets the room. Without `status` nothing changes.
+
 ## 0.31 → 0.32 (companion 0.2.0)
 
 `bare` on `NowNext`, `TaskList`, `Notices` and `InfoCentre`, asked for by

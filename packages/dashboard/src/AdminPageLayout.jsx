@@ -31,6 +31,9 @@ import { useComponentDefaults, useDashboard } from './DashboardProvider.js';
  * @param {boolean|string|object} [search] - Show the shared search box (see AdminFloatingToolbar)
  * @param {object}    [filters]        - Filter/sort/view config (see AdminToolbarFilters)
  * @param {ReactNode} [toolbarContent] - Custom controls rendered inside the toolbar
+ * @param {node}      [status]         - What is happening now, first on the toolbar and never tucked away
+ *                                      (a phase and its countdown, "Paused"); `statusLabel` names it on the
+ *                                      button that brings a hidden toolbar back. Bold look: inside `toolbar`.
  * @param {object}    [picker]         - What the page is about, chosen from the toolbar (a team, a day):
  *                                      { label, value, options, onChange }. Saves the room a picker
  *                                      above the content takes. Bold look: put it in `toolbar`.
@@ -128,6 +131,8 @@ function PlainPageLayout({
   filters,
   toolbarContent,
   picker,
+  status,
+  statusLabel,
   toolbarHidden = false,
   fill = false,
   chromeHeight,
@@ -142,7 +147,7 @@ function PlainPageLayout({
   const defaultPanel = useDashboard().useDefaultPanel();
   const panel = pagePanel || defaultPanel;
   const showToolbar = !toolbarHidden
-    && ((actions && actions.length > 0) || search || filters || toolbarContent || picker);
+    && ((actions && actions.length > 0) || search || filters || toolbarContent || picker || status);
 
   const fillBody = 'space-y-6 fit:space-y-0 fit:flex fit:flex-col fit:gap-4 fit:flex-1 fit:min-h-0';
   // A page with its own side panel fits the viewport too, so the panel never
@@ -193,7 +198,7 @@ function PlainPageLayout({
       </motion.div>
 
       {showToolbar && (
-        <AdminFloatingToolbar actions={actions} search={search} filters={filters} picker={picker}>
+        <AdminFloatingToolbar actions={actions} search={search} filters={filters} picker={picker} status={status} statusLabel={statusLabel}>
           {toolbarContent}
         </AdminFloatingToolbar>
       )}
