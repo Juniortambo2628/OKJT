@@ -1,5 +1,22 @@
 # Upgrading
 
+## 0.30 → 0.31 (new: companion 0.1.0)
+
+A new package, `@okjt/companion`: the home page a signed-in person lands on,
+asked for by GenAlpha ("a landing page for authorised users, allowing users to
+complete tasks in not more than 3 steps… reused across projects"), on the
+pattern of Naoa's live invite. Nothing else changed. `npm i
+@okjt/companion` and add `@source "../node_modules/@okjt/companion/dist";`.
+
+- `CompanionPage` lays out now and next, my tasks, quick actions, notices and
+  an information centre, each optional, in that order on phones.
+- `TaskList` keeps every task one link or button away, and at most three
+  steps (`MAX_STEPS`): test it with `tasksOverLimit(tasks)`.
+- `QuickActions` opens one shared dialog with a tab per action.
+- `Notices` are one-way: read state stays on the device, there is no reply.
+
+See `companion/README.md`.
+
 ## 0.29 → 0.30 (dashboard 0.24.0, create-okjt-app 0.1.29)
 
 Two follow-ups to the one-card workspace, from GenAlpha. They missed 0.29
