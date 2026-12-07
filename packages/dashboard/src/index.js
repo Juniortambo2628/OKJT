@@ -12,6 +12,8 @@ export { default as AdminToolbarFilters, countActiveFilters } from './AdminToolb
 export { countActiveFilterLists } from './BoldToolbar.js';
 export { SidePanelNav, SidePanelAside, SidePanelMobileBar } from './AdminSidePanel.js';
 export { default as AdminListPanel } from './AdminListPanel.js';
+export { default as AdminSectionCard } from './AdminSectionCard.js';
+export { default as useSection } from './useSection.js';
 export { default as AdminPagination, pageWindow } from './AdminPagination.js';
 export { default as AdminBulkActions } from './AdminBulkActions.js';
 export { default as AdminCard } from './AdminCard.js';

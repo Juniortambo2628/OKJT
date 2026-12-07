@@ -1,5 +1,40 @@
 # Upgrading
 
+## 0.28 → 0.29 (dashboard 0.23.0, create-okjt-app 0.1.28)
+
+**The one-card workspace**, asked for by GenAlpha: pages of several stacked
+cards (its Team session was 3.4 screens tall on a laptop, with an empty band
+under the shorter column) become one card that fits the window, with the side
+panel choosing what it shows. Nothing changes on screen until a page opts in.
+`npm i @okjt/dashboard@^0.23.0`.
+
+- **`sections` on `AdminPageLayout`**: `sections={[{ id, label, icon, badge,
+  description, title, actions, footer, render }]}` (or `content` instead of
+  `render`). The kit builds the side panel switcher (`sectionsTitle` heads it;
+  a `panel` you also pass adds its `footer` and other settings, but can't
+  hide the switcher on phones, where it shows as chips), shows the
+  active section in one `AdminSectionCard`, keeps it in the address as
+  `?section=` (`sectionParam`, or `false` to keep it out), and moves focus to
+  the card's title when someone switches. Children go above the card: put a
+  picker or a clock there, not inside a section. `onSectionChange(id)` if the
+  page needs to know.
+- **`AdminSectionCard`** on its own: `title`, `description`, `actions`,
+  `footer`. On laptops only the body scrolls, so the header and the footer's
+  Save stay in view; the body is a named region with a tab stop only while it
+  scrolls (axe's scrollable-region-focusable). On phones it flows with the
+  page. The body is `relative`, so sr-only labels inside it can't stretch
+  the page below the card.
+- **`useSection(ids, { param, initial })`** returns `[current, select]` for
+  pages that build their own switcher.
+- **`--okjt-chrome-h`**: a fitted page (`fill`, `panel`, `sections`) is the
+  window less this (default 7rem; 12rem in the bold look, the values used
+  until now). If your shell has more padding, the page scrolls by the
+  difference: set it, e.g. `:root { --okjt-chrome-h: 9rem; }` for a 4rem
+  header and 2.5rem top and bottom padding (GenAlpha's `sm:py-10`).
+- **`import { expectFitsViewport } from '@okjt/dashboard/testing'`** in your
+  Playwright tests: `await expectFitsViewport(page)` fails when a fitted page
+  scrolls the document and names what sits below the fold.
+
 ## 0.27 → 0.28 (dashboard 0.22.0, laravel-kit 0.28, create-okjt-app 0.1.27)
 
 **System health**, lifted from Naoa's Test Lab ("API Status Monitor") so

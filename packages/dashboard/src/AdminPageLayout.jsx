@@ -1,5 +1,8 @@
+import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import AdminFloatingToolbar from './AdminFloatingToolbar.js';
+import AdminSectionCard from './AdminSectionCard.js';
+import useSection from './useSection.js';
 import { SidePanelAside, SidePanelMobileBar } from './AdminSidePanel.js';
 import { useComponentDefaults, useDashboard } from './DashboardProvider.js';
 
@@ -36,6 +39,19 @@ import { useComponentDefaults, useDashboard } from './DashboardProvider.js';
  *                                      A page panel makes the page fit the viewport
  *                                      like `fill` (the left column scrolls).
  *
+ * @param {Array}     [sections]       - The one-card workspace: [{ id, label, icon?, badge?, count?, dot?,
+ *                                      group?, description?, title?, actions?, footer?, render() | content }].
+ *                                      The kit builds the side panel switcher from them and shows the
+ *                                      active one in a single AdminSectionCard that fits the viewport
+ *                                      (only its body scrolls). `children` then sit above the card, for
+ *                                      context every section needs (a clock, a picker). The active
+ *                                      section is kept in ?section= (see useSection). A `panel` given
+ *                                      as well adds to the generated one (its content, footer, title),
+ *                                      but cannot hide the switcher on phones.
+ * @param {string}    [sectionsTitle]  - The switcher's title (default "Sections")
+ * @param {string|false} [sectionParam] - The address parameter (default 'section'; false: none)
+ * @param {Function}  [onSectionChange] - Called with the id when the person switches section
+ *
  * variant="bold" (or componentDefaults.PageLayout): for dark dashboards. The
  * toolbar is the bold one, given whole as `toolbar` (its props: search,
  * filters, view, actions, selection); a panel with `desktopOnly` has no phone
@@ -48,6 +64,54 @@ export default function AdminPageLayout(ownProps) {
   return variant === 'bold' ? <BoldPageLayout {...props} /> : <PlainPageLayout {...props} />;
 }
 
+/**
+ * The `sections` option: the side panel switcher built from the sections, and
+ * the one card showing the active section. Switching moves focus to the card's
+ * heading, so screen reader users hear where they are. Null without sections.
+ */
+function useSectionsWorkspace({ sections, sectionsTitle, sectionParam = 'section', onSectionChange, panel }) {
+  const list = sections?.length ? sections : null;
+  const [active, select] = useSection(list ? list.map((s) => s.id) : [], { param: sectionParam });
+  const heading = useRef(null);
+  const switched = useRef(false);
+  useEffect(() => {
+    if (switched.current) heading.current?.focus();
+  }, [active]);
+  if (!list) return null;
+
+  const section = list.find((s) => s.id === active) || list[0];
+  return {
+    panel: {
+      id: 'sections',
+      ...panel,
+      title: sectionsTitle || panel?.title || 'Sections',
+      // The switcher is the only way to another section, so it always shows on phones
+      // (as chips), whatever the panel given with it says.
+      mobile: undefined,
+      desktopOnly: undefined,
+      items: list.map(({ id, label, icon, badge, count, dot, group, description }) => ({ id, label, icon, badge, count, dot, group, description })),
+      activeId: section.id,
+      onChange: (id) => {
+        switched.current = true;
+        select(id);
+        onSectionChange?.(id);
+      },
+    },
+    card: (
+      <AdminSectionCard
+        key={section.id}
+        ref={heading}
+        title={section.title || section.label}
+        description={section.description}
+        actions={section.actions}
+        footer={section.footer}
+      >
+        {section.render ? section.render() : section.content}
+      </AdminSectionCard>
+    ),
+  };
+}
+
 function PlainPageLayout({
   hero,
   summary,
@@ -58,8 +122,14 @@ function PlainPageLayout({
   toolbarContent,
   toolbarHidden = false,
   fill = false,
-  panel: pagePanel,
+  panel: givenPanel,
+  sections,
+  sectionsTitle,
+  sectionParam,
+  onSectionChange,
 }) {
+  const workspace = useSectionsWorkspace({ sections, sectionsTitle, sectionParam, onSectionChange, panel: givenPanel });
+  const pagePanel = workspace ? workspace.panel : givenPanel;
   const defaultPanel = useDashboard().useDefaultPanel();
   const panel = pagePanel || defaultPanel;
   const showToolbar = !toolbarHidden
@@ -69,7 +139,7 @@ function PlainPageLayout({
   // A page with its own side panel fits the viewport too, so the panel never
   // makes the page longer; its left column then scrolls on its own.
   const fitPage = fill || !!pagePanel;
-  const bodyClass = fill
+  const bodyClass = fill || workspace
     ? fillBody
     : pagePanel
       ? 'space-y-6 fit:overflow-y-auto fit:overscroll-contain fit:min-h-0 fit:pr-1 fit:pb-2'
@@ -82,10 +152,13 @@ function PlainPageLayout({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
         /* Extra bottom padding so content never hides behind the fixed
-           floating toolbar (bottom-center), especially on mobile. */
+           floating toolbar (bottom-center), especially on mobile.
+           A fitted page is the window less the shell around it: the header
+           and the content area's padding. 7rem matches the default shell; a
+           site with more padding sets --okjt-chrome-h (e.g. 9rem). */
         className={`admin-page-layout space-y-5 pb-28 lg:pb-24 ${
           fitPage
-            ? 'fit:h-[calc(100dvh-7rem)] fit:flex fit:flex-col fit:overflow-hidden fit:space-y-0 fit:gap-5'
+            ? 'fit:h-[calc(100dvh-var(--okjt-chrome-h,7rem))] fit:flex fit:flex-col fit:overflow-hidden fit:space-y-0 fit:gap-5'
             : ''
         }`}
         data-layout={fitPage ? 'fill' : 'flow'}
@@ -97,7 +170,14 @@ function PlainPageLayout({
         <div className={`lg:flex lg:gap-5 ${fitPage ? 'fit:flex-1 fit:min-h-0' : ''}`}>
           {/* A size container: card grids inside use @-breakpoints (e.g. @3xl:grid-cols-3),
               so they fit the column left beside the side panel, not the whole screen. */}
-          <div className={`@container lg:flex-1 min-w-0 ${bodyClass}`}>{children}</div>
+          <div className={`@container lg:flex-1 min-w-0 ${bodyClass}`}>
+            {workspace ? (
+              <>
+                {children && <div className="fit:shrink-0 space-y-4">{children}</div>}
+                {workspace.card}
+              </>
+            ) : children}
+          </div>
           {panel && <SidePanelAside key={panel.id || panel.title} panel={panel} />}
         </div>
       </motion.div>
@@ -111,11 +191,16 @@ function PlainPageLayout({
   );
 }
 
-function BoldPageLayout({ hero, summary = null, toolbar = null, panel: pagePanel, fill = false, onClick, className = '', bodyClassName = '', children }) {
+function BoldPageLayout({ hero, summary = null, toolbar = null, panel: givenPanel, fill: givenFill = false, onClick, className = '', bodyClassName = '', sections, sectionsTitle, sectionParam, onSectionChange, children }) {
+  const workspace = useSectionsWorkspace({ sections, sectionsTitle, sectionParam, onSectionChange, panel: givenPanel || undefined });
+  const pagePanel = workspace ? workspace.panel : givenPanel;
+  // The section card scrolls its own body, like an AdminListPanel.
+  const fill = givenFill || !!workspace;
   const defaultPanel = useDashboard().useDefaultPanel();
   const panel = pagePanel === false ? null : pagePanel || defaultPanel;
   // Header 4rem + the content area's padding (2rem top, 6rem bottom for the toolbar).
-  const classes = `fit:h-[calc(100dvh-12rem)] fit:flex fit:flex-col ${className}`.trim();
+  // A site with a different shell sets --okjt-chrome-h.
+  const classes = `fit:h-[calc(100dvh-var(--okjt-chrome-h,12rem))] fit:flex fit:flex-col ${className}`.trim();
   // Without an AdminListPanel to scroll, the content column scrolls itself.
   const body = fill
     ? 'fit:h-full fit:flex fit:flex-col'
@@ -133,8 +218,13 @@ function BoldPageLayout({ hero, summary = null, toolbar = null, panel: pagePanel
       {panel && !panel.desktopOnly && panel.mobile !== false && <SidePanelMobileBar panel={panel} />}
 
       <div className={`fit:flex-1 fit:min-h-0 ${panel ? 'lg:flex lg:gap-5' : ''}`}>
-        <div data-scroll-region={fill ? undefined : true} className={`min-w-0 ${panel ? 'lg:flex-1' : ''} ${body} ${bodyClassName}`}>
-          {children}
+        <div data-scroll-region={fill ? undefined : true} className={`min-w-0 ${panel ? 'lg:flex-1' : ''} ${body} ${workspace ? 'gap-4' : ''} ${bodyClassName}`}>
+          {workspace ? (
+            <>
+              {children && <div className="fit:shrink-0 space-y-4">{children}</div>}
+              {workspace.card}
+            </>
+          ) : children}
         </div>
         {panel && <SidePanelAside key={panel.id || panel.title} panel={panel} />}
       </div>
