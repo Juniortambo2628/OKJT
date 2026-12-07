@@ -1,6 +1,6 @@
 {
   "name": "@okjt/companion",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A companion home page for OKJTech projects: what is happening now and next, my tasks (each at most three steps away), quick actions in one shared dialog, an information centre and notices. Works inside a dashboard or on a public page",
   "type": "module",
   "license": "MIT",

@@ -15,7 +15,7 @@ const read = (key) => {
  * @param {string} [title]    Default "Notices"
  * @param {string} [emptyText]
  */
-export default function Notices({ notices = [], storageKey = 'okjt-companion-read', title = 'Notices', emptyText = 'No notices yet.', level }) {
+export default function Notices({ notices = [], storageKey = 'okjt-companion-read', title = 'Notices', emptyText = 'No notices yet.', level, bare = false }) {
   const [seen, setSeen] = useState(() => (typeof window === 'undefined' ? new Set() : read(storageKey)));
   useEffect(() => {
     try { localStorage.setItem(storageKey, JSON.stringify([...seen])); } catch { /* private mode: read state lasts the visit */ }
@@ -24,7 +24,7 @@ export default function Notices({ notices = [], storageKey = 'okjt-companion-rea
   const mark = (ids) => setSeen((s) => new Set([...s, ...ids.map(String)]));
 
   return (
-    <Section title={title} level={level} data-companion="notices"
+    <Section title={title} level={level} bare={bare} data-companion="notices"
       actions={unread.length > 0 && (
         <button type="button" className="min-h-11 text-sm font-semibold text-accent underline" onClick={() => mark(notices.map((n) => n.id))}>
           Mark all as read<span className="sr-only"> ({unread.length} unread)</span>
