@@ -97,6 +97,7 @@ export default function Expenses() {
 | `SidePanelAside`, `SidePanelMobileBar`, `SidePanelNav` | The side panel: sections, tools, lists; chips and a sheet on phones |
 | `AdminListPanel`, `AdminPagination`, `pageWindow`, `AdminBulkActions` | Lists, paging, actions on a selection |
 | `AdminSectionCard`, `useSection` | The one-card workspace: a card whose body alone scrolls, and the section in the address (`?section=`). `AdminPageLayout`'s `sections` builds both and the switcher |
+| `AdminToolbarPicker` | A page's main choice (a team, a day) on the floating toolbar: AdminPageLayout's `picker` |
 | `expectFitsViewport` (from `@okjt/dashboard/testing`) | Browser-test check that a fitted page doesn't scroll the document |
 | `AdminCard`, `AdminInput`, `AdminTextarea`, `AdminSelect`, `AdminModal` | Cards, fields, dialogs |
 | `EditableFieldset`, `DeleteButton`, `ToggleButton` | Controls that disable or hide themselves for viewers |
@@ -131,8 +132,12 @@ export default function Expenses() {
 
 On laptops (the `fit` variant: 1024px wide and 640px tall) the page fits the window. On phones, short windows
 and at high zoom the card flows with the page instead, since a scroll box inside a scrolling page traps the
-thumb. The fitted height is the window less `--okjt-chrome-h` (7rem, or 12rem in the bold look): a site whose
-shell has more padding sets it, e.g. `:root { --okjt-chrome-h: 9rem; }`.
+thumb. The fitted height is the window less the shell (7rem, or 12rem in the bold look): a site whose shell has
+more padding passes `chromeHeight="9rem"` (or sets it in `componentDefaults.PageLayout`).
+
+A choice the whole page depends on (which team, which day) goes on the floating toolbar rather than above the
+content: `picker={{ label: 'Team', value, options, onChange }}`. It stays in reach while you scroll, stays on
+the bar on phones, and leaves the room to the card.
 
 ## Working together
 

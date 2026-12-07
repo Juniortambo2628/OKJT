@@ -124,9 +124,7 @@ describe('AdminPageLayout sections', () => {
   })
 
   it('changes nothing for pages without sections (same markup as before the option existed)', () => {
-    // --okjt-chrome-h is unset by default, so its fallback (the old fixed value) applies: same height as before.
     const page = (props) => renderToStaticMarkup(<AdminPageLayout hero={<h1>T</h1>} {...props}><p>Body</p></AdminPageLayout>)
-      .replaceAll('var(--okjt-chrome-h,7rem)', '7rem')
     // Calibration: the comparison does see a change when there is one.
     expect(page({ sections })).not.toBe(page({}))
     expect(page({})).toMatchSnapshot()
@@ -134,11 +132,16 @@ describe('AdminPageLayout sections', () => {
     expect(page({ panel: { id: 'p', title: 'Help', content: <p>Help</p> } })).toMatchSnapshot()
   })
 
-  it('lets a site with a taller shell set the fitted height with --okjt-chrome-h', () => {
-    const { container } = render(<AdminPageLayout hero={<h1>T</h1>} fill><p>Body</p></AdminPageLayout>)
-    expect(container.querySelector('[data-layout]').className).toContain('fit:h-[calc(100dvh-var(--okjt-chrome-h,7rem))]')
-    const bold = render(<AdminPageLayout variant="bold" hero={<h1>T</h1>} fill><p>Body</p></AdminPageLayout>)
-    expect(bold.container.innerHTML).toContain('fit:h-[calc(100dvh-var(--okjt-chrome-h,12rem))]')
+  it('lets a site with a taller shell set the fitted height with chromeHeight', () => {
+    const { container } = render(<AdminPageLayout hero={<h1>T</h1>} fill chromeHeight="9rem"><p>Body</p></AdminPageLayout>)
+    const layout = container.querySelector('[data-layout]')
+    expect(layout.className).toContain('fit:h-[calc(100dvh-var(--okjt-chrome-h))]')
+    expect(layout.style.getPropertyValue('--okjt-chrome-h')).toBe('9rem')
+    const bold = render(<AdminPageLayout variant="bold" hero={<h1>T</h1>} fill chromeHeight="9rem"><p>Body</p></AdminPageLayout>)
+    expect(bold.container.querySelector('[data-layout]').style.getPropertyValue('--okjt-chrome-h')).toBe('9rem')
+    // Without it, the old fixed heights, so other sites' tests and pages see the same markup.
+    const plain = render(<AdminPageLayout variant="bold" hero={<h1>T</h1>} fill><p>Body</p></AdminPageLayout>)
+    expect(plain.container.querySelector('[data-layout]').className).toContain('fit:h-[calc(100dvh-12rem)]')
   })
 })
 
