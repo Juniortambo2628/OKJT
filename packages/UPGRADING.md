@@ -1,5 +1,28 @@
 # Upgrading
 
+## 0.29 → 0.30 (dashboard 0.24.0, create-okjt-app 0.1.29)
+
+Two follow-ups to the one-card workspace, from GenAlpha. They missed 0.29
+because that PR was merged a few minutes before they were pushed. `npm i
+@okjt/dashboard@^0.24.0`.
+
+- **`picker` on the toolbar** (`AdminToolbarPicker`). The owner asked to
+  "move the team filter dropdown from the hero to the shared floating toolbar,
+  so it is accessible and frees space in the main area". Pass
+  `picker={{ label: 'Team', value, options, onChange }}` to `AdminPageLayout`
+  (bold look: inside `toolbar`; or straight to `AdminFloatingToolbar`). It is
+  a labelled native select, first on the bar, and it stays on the bar on
+  phones (the Tools drawer is for custom controls). The button that brings a
+  hidden toolbar back names the current choice. Move a team or day picker from
+  above your content to here.
+- **`chromeHeight` replaces 0.29's `--okjt-chrome-h`.** 0.29 wrote the fitted
+  height as `calc(100dvh-var(--okjt-chrome-h,7rem))`. The height was the same,
+  but the class name changed, and Najenga's tests check it. Now the markup
+  without the option is exactly 0.28's again. A site whose shell has more
+  padding passes `chromeHeight="9rem"` (or sets it in
+  `componentDefaults.PageLayout`). If you set `--okjt-chrome-h` in your CSS
+  for 0.29, pass `chromeHeight` instead: the variable alone does nothing now.
+
 ## 0.28 → 0.29 (dashboard 0.23.0, create-okjt-app 0.1.28)
 
 **The one-card workspace**, asked for by GenAlpha: pages of several stacked
