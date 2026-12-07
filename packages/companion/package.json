@@ -1,0 +1,37 @@
+{
+  "name": "@okjt/companion",
+  "version": "0.1.0",
+  "description": "A companion home page for OKJTech projects: what is happening now and next, my tasks (each at most three steps away), quick actions in one shared dialog, an information centre and notices. Works inside a dashboard or on a public page",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Juniortambo2628/OKJT.git",
+    "directory": "packages/companion"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "prepack": "node build.mjs",
+    "test": "node build.mjs && vitest run"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "peerDependencies": {
+    "@okjt/ui": ">=0.11.0",
+    "lucide-react": ">=0.400.0",
+    "react": ">=18",
+    "react-dom": ">=18"
+  }
+}

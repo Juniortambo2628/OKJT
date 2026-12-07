@@ -6,6 +6,7 @@
     "site",
     "dashboard",
     "inertia",
+    "companion",
     "create-app"
   ],
   "scripts": {
