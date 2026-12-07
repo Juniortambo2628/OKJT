@@ -5,6 +5,7 @@ import { MoreHorizontal, ChevronUp, ChevronDown, SlidersHorizontal } from 'lucid
 import AdminToolbarSearch from './AdminToolbarSearch.js';
 import AdminToolbarFilters, { countActiveFilters } from './AdminToolbarFilters.js';
 import AdminToolbarPicker, { pickerSummary } from './AdminToolbarPicker.js';
+import AdminToolbarStatus from './AdminToolbarStatus.js';
 import { useSearch } from './SearchContext.js';
 import { Button, useVisibleActions } from '@okjt/ui';
 import BoldToolbar from './BoldToolbar.js';
@@ -36,6 +37,9 @@ import { toolbarBottomClass } from './tabBar.js';
  * @param {object} filters - filter/sort/view config, see AdminToolbarFilters.
  * @param {object} picker - what the page is about, chosen from the bar: { label, value, options, onChange }
  *   (see AdminToolbarPicker). First on the bar, and kept on it on phones.
+ * @param {node} status - what is happening now (a phase and its countdown, "Paused"): first on the
+ *   bar and never tucked away; on phones it takes the bar's first row (see AdminToolbarStatus).
+ * @param {string} statusLabel - the status in words, for the button that brings a hidden bar back.
  * @param {string} z - z-index utility class for the fixed wrapper (default z-50).
  * @param {string} wrapperClassName - extra classes for the fixed wrapper.
  *
@@ -55,6 +59,8 @@ function PlainToolbar({
   search = null,
   filters = null,
   picker = null,
+  status = null,
+  statusLabel = '',
   z = 'z-50',
   wrapperClassName = '',
 }) {
@@ -71,7 +77,7 @@ function PlainToolbar({
     : typeof search === 'object' ? search
     : {};
   const hasLeading = !!searchProps || !!filters || !!picker;
-  if (visibleActions.length === 0 && !children && !hasLeading) return null;
+  if (visibleActions.length === 0 && !children && !hasLeading && !status) return null;
 
   // While hidden, flag that the list is still being narrowed.
   const narrowed = (searchProps && (searchProps.value ?? searchQuery)) || countActiveFilters(filters) > 0;
@@ -106,6 +112,10 @@ function PlainToolbar({
               boxShadow: '0 12px 40px color-mix(in srgb, var(--okjt-shadow, var(--color-body)) 18%, transparent)',
             }}
           >
+            {status && <AdminToolbarStatus>{status}</AdminToolbarStatus>}
+            {status && (hasLeading || children || visibleActions.length > 0) && (
+              <div className="hidden sm:block w-px h-6 bg-tone-200/70 mx-0.5" />
+            )}
             {picker && <AdminToolbarPicker {...picker} />}
             {searchProps && <AdminToolbarSearch {...searchProps} />}
             {filters && <AdminToolbarFilters filters={filters} />}
@@ -202,8 +212,8 @@ function PlainToolbar({
           whileTap={{ scale: 0.95 }}
           onClick={() => setVisible(true)}
           className={`fixed ${bottom} left-1/2 lg:left-[calc(50%+var(--okjt-sidebar-w,280px)/2)] -translate-x-1/2 ${z} p-2.5 rounded-full bg-surface/90 border border-tone-200 shadow-lg text-accent hover:bg-surface transition-colors ${wrapperClassName}`}
-          title={narrowed ? 'Show toolbar (search or filters active)' : picker ? `Show toolbar (${pickerSummary(picker)})` : 'Show toolbar'}
-          aria-label={picker ? `Show toolbar (${pickerSummary(picker)})` : undefined}
+          title={narrowed ? 'Show toolbar (search or filters active)' : hiddenSummary(picker, statusLabel) ? `Show toolbar (${hiddenSummary(picker, statusLabel)})` : 'Show toolbar'}
+          aria-label={hiddenSummary(picker, statusLabel) ? `Show toolbar (${hiddenSummary(picker, statusLabel)})` : undefined}
         >
           <ChevronUp className="w-5 h-5" />
           {narrowed && (
@@ -214,4 +224,9 @@ function PlainToolbar({
     </AnimatePresence>,
     document.body
   );
+}
+
+/** What the button that brings a hidden bar back names: the status, then the picker's choice. */
+function hiddenSummary(picker, statusLabel) {
+  return [statusLabel, picker ? pickerSummary(picker) : ''].filter(Boolean).join(', ');
 }
