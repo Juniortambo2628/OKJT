@@ -11,7 +11,8 @@ panel choosing what it shows. Nothing changes on screen until a page opts in.
 - **`sections` on `AdminPageLayout`**: `sections={[{ id, label, icon, badge,
   description, title, actions, footer, render }]}` (or `content` instead of
   `render`). The kit builds the side panel switcher (`sectionsTitle` heads it;
-  a `panel` you also pass adds its `footer` and other settings), shows the
+  a `panel` you also pass adds its `footer` and other settings, but can't
+  hide the switcher on phones, where it shows as chips), shows the
   active section in one `AdminSectionCard`, keeps it in the address as
   `?section=` (`sectionParam`, or `false` to keep it out), and moves focus to
   the card's title when someone switches. Children go above the card: put a
@@ -21,7 +22,8 @@ panel choosing what it shows. Nothing changes on screen until a page opts in.
   `footer`. On laptops only the body scrolls, so the header and the footer's
   Save stay in view; the body is a named region with a tab stop only while it
   scrolls (axe's scrollable-region-focusable). On phones it flows with the
-  page.
+  page. The body is `relative`, so sr-only labels inside it can't stretch
+  the page below the card.
 - **`useSection(ids, { param, initial })`** returns `[current, select]` for
   pages that build their own switcher.
 - **`--okjt-chrome-h`**: a fitted page (`fill`, `panel`, `sections`) is the
