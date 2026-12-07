@@ -20,7 +20,8 @@ export async function expectFitsViewport(page, { tolerance = 2 } = {}) {
     if (over <= tol) return null;
     const culprits = [...document.querySelectorAll('[data-layout] *')]
       .filter((el) => el.getBoundingClientRect().bottom + window.scrollY > window.innerHeight + tol)
-      .filter((el) => !el.parentElement?.closest('[data-scroll-region]'))
+      // Inside a scroll region only absolutely placed content (sr-only labels) can push the page.
+      .filter((el) => !el.parentElement?.closest('[data-scroll-region]') || getComputedStyle(el).position === 'absolute')
       .slice(0, 3)
       .map((el) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${el.className && typeof el.className === 'string' ? `.${el.className.split(/\s+/).slice(0, 3).join('.')}` : ''}`);
     return { over, height: doc.scrollHeight, viewport: window.innerHeight, culprits };

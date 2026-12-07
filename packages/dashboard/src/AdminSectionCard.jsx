@@ -14,6 +14,9 @@ import { forwardRef, useEffect, useId, useRef, useState } from 'react';
  * windows and at high zoom the card flows with the page instead: a scroll box
  * inside a scrolling page traps the thumb.
  *
+ * The body is `relative`: absolutely placed content inside it (sr-only labels, menus) is clipped with
+ * it, instead of stretching the document below the card.
+ *
  * The body is a named region, and gets a tab stop only while it actually
  * scrolls, so keyboard users can scroll it (axe: scrollable-region-focusable)
  * without an extra stop when it doesn't.
@@ -64,7 +67,7 @@ const AdminSectionCard = forwardRef(function AdminSectionCard({
         aria-labelledby={titleId}
         tabIndex={scrolls ? 0 : undefined}
         data-scroll-region
-        className={`p-5 fit:flex-1 fit:min-h-0 fit:overflow-y-auto overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40 ${bodyClassName}`}
+        className={`relative p-5 fit:flex-1 fit:min-h-0 fit:overflow-y-auto overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40 ${bodyClassName}`}
       >
         {children}
       </div>

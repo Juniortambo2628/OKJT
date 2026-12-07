@@ -46,7 +46,8 @@ import { useComponentDefaults, useDashboard } from './DashboardProvider.js';
  *                                      (only its body scrolls). `children` then sit above the card, for
  *                                      context every section needs (a clock, a picker). The active
  *                                      section is kept in ?section= (see useSection). A `panel` given
- *                                      as well adds to the generated one (its content, footer, title).
+ *                                      as well adds to the generated one (its content, footer, title),
+ *                                      but cannot hide the switcher on phones.
  * @param {string}    [sectionsTitle]  - The switcher's title (default "Sections")
  * @param {string|false} [sectionParam] - The address parameter (default 'section'; false: none)
  * @param {Function}  [onSectionChange] - Called with the id when the person switches section
@@ -82,8 +83,12 @@ function useSectionsWorkspace({ sections, sectionsTitle, sectionParam = 'section
   return {
     panel: {
       id: 'sections',
-      title: sectionsTitle || 'Sections',
       ...panel,
+      title: sectionsTitle || panel?.title || 'Sections',
+      // The switcher is the only way to another section, so it always shows on phones
+      // (as chips), whatever the panel given with it says.
+      mobile: undefined,
+      desktopOnly: undefined,
       items: list.map(({ id, label, icon, badge, count, dot, group, description }) => ({ id, label, icon, badge, count, dot, group, description })),
       activeId: section.id,
       onChange: (id) => {

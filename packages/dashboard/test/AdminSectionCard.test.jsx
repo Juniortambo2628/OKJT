@@ -29,6 +29,11 @@ describe('AdminSectionCard', () => {
     expect(screen.getByText('Check each one')).toBeInTheDocument()
   })
 
+  it('positions its body, so sr-only labels inside it cannot stretch the page (found in GenAlpha: 88px)', () => {
+    render(<AdminSectionCard title="Ratings"><label className="sr-only" htmlFor="x">Why</label><input id="x" /></AdminSectionCard>)
+    expect(screen.getByRole('region', { name: 'Ratings' }).className.split(' ')).toContain('relative')
+  })
+
   it('gives the body a tab stop only while it scrolls', () => {
     render(<AdminSectionCard title="Long"><p>Body</p></AdminSectionCard>)
     const region = screen.getByRole('region', { name: 'Long' })
@@ -101,6 +106,14 @@ describe('AdminPageLayout sections', () => {
     expect(clock.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(card.contains(clock)).toBe(false)
     expect(container.querySelector('[data-layout]')).toHaveAttribute('data-layout', 'fill')
+  })
+
+  it('keeps the switcher on phones even when the page also passes a panel that has none (found in GenAlpha)', () => {
+    const { container } = render(<AdminPageLayout hero={<h1>T</h1>} sections={sections} sectionsTitle="Team session" panel={{ id: 'pages', title: 'Pages', mobile: false, desktopOnly: true }} />)
+    const chips = container.querySelector('.lg\\:hidden [role="navigation"]')
+    expect(chips).not.toBeNull()
+    expect(within(chips).getByRole('button', { name: /Lines/ })).toBeInTheDocument()
+    expect(aside()).toBeInTheDocument()
   })
 
   it('works in the bold look too', () => {
