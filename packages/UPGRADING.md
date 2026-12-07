@@ -1,5 +1,15 @@
 # Upgrading
 
+## 0.31 → 0.32 (companion 0.2.0)
+
+`bare` on `NowNext`, `TaskList`, `Notices` and `InfoCentre`, asked for by
+GenAlpha: "the sidebar in the main area should correspond to the cards on that
+page, to toggle between showing the information of the different cards within
+a single shared card". Put each block in one `sections` entry of
+`@okjt/dashboard`'s `AdminPageLayout` and pass `bare`: the shared card has the
+title, so the block drops its own frame and heading and keeps its actions
+("Mark all as read", "3 to do"). Without `bare` nothing changes.
+
 ## 0.30 → 0.31 (new: companion 0.1.0)
 
 A new package, `@okjt/companion`: the home page a signed-in person lands on,

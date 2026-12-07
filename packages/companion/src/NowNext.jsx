@@ -18,13 +18,13 @@ import Section from './Section.js';
  * @param {string} [emptyText]  When there is no schedule yet
  * @param {string} [doneText]   After the last item
  */
-export default function NowNext({ items, status: given, title = 'Now and next', notice, action, emptyText = 'The programme appears here on the day.', doneText = 'That is everything for today.', level }) {
+export default function NowNext({ items, status: given, title = 'Now and next', notice, action, emptyText = 'The programme appears here on the day.', doneText = 'That is everything for today.', level, bare = false }) {
   const now = useNow(30000);
   const status = given || getLiveStatus(items, now);
   const live = status.state === 'live';
 
   return (
-    <Section title={title} level={level} data-companion="now-next">
+    <Section title={title} level={level} bare={bare} data-companion="now-next">
       <div aria-live="polite" className="space-y-4">
         {status.state === 'none' && <p className="text-tone-600">{emptyText}</p>}
         {status.state === 'after' && <p className="text-tone-600">{doneText}</p>}

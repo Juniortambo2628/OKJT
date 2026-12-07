@@ -175,3 +175,27 @@ describe('CompanionPage', () => {
     expect(document.querySelectorAll('[data-companion]')).toHaveLength(1)
   })
 })
+
+describe('bare blocks (inside a shared section card that has the title)', () => {
+  it('drop their own frame and heading, keep their actions, and a framed block is unchanged', () => {
+    const notices = [{ id: 9, title: 'Lunch is served' }]
+    localStorage.clear()
+    const { container, unmount } = render(
+      <>
+        <TaskList bare tasks={[{ id: 'a', label: 'Clear adults', href: '/x', count: 2 }]} />
+        <Notices bare notices={notices} />
+        <NowNext bare items={[]} />
+        <InfoCentre bare sections={[{ id: 'v', title: 'Venue', body: 'Hall B' }]} />
+      </>,
+    )
+    expect(screen.queryAllByRole('heading')).toHaveLength(0)
+    expect(screen.queryAllByRole('region')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-companion]')).toHaveLength(4)
+    expect(screen.getByRole('link', { name: /Clear adults/ })).toBeInTheDocument()
+    expect(screen.getByText('1 to do')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Mark all as read/ })).toBeInTheDocument()
+    unmount()
+    render(<TaskList tasks={[]} />)
+    expect(screen.getByRole('region', { name: 'My tasks' })).toHaveClass('rounded-2xl')
+  })
+})

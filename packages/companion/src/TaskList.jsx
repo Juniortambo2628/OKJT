@@ -26,7 +26,7 @@ const stepCount = (t) => (Array.isArray(t.steps) ? t.steps.length : Number(t.ste
  * @param {string} [emptyText]    When there is nothing to do
  * In development it warns about tasks over MAX_STEPS steps.
  */
-export default function TaskList({ tasks = [], linkAs: LinkAs = 'a', title = 'My tasks', emptyText = "You're all caught up.", level }) {
+export default function TaskList({ tasks = [], linkAs: LinkAs = 'a', title = 'My tasks', emptyText = "You're all caught up.", level, bare = false }) {
   if (typeof process !== 'undefined' && process.env?.NODE_ENV !== 'production') {
     for (const t of tasksOverLimit(tasks).filter((x) => !warned.has(x.id) && warned.add(x.id))) console.warn(`[@okjt/companion] "${t.label}" takes ${stepCount(t)} steps; tasks should take at most ${MAX_STEPS}.`);
   }
@@ -34,7 +34,7 @@ export default function TaskList({ tasks = [], linkAs: LinkAs = 'a', title = 'My
   const done = tasks.filter((t) => t.done);
 
   return (
-    <Section title={title} level={level} data-companion="tasks"
+    <Section title={title} level={level} bare={bare} data-companion="tasks"
       actions={tasks.length > 0 && <span className="text-sm text-tone-600">{open.length ? `${open.length} to do` : 'All done'}</span>}>
       {open.length === 0 && <p className="text-tone-600">{emptyText}</p>}
       <ul className="flex flex-col gap-2 p-0 list-none">
