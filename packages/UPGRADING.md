@@ -26,11 +26,16 @@ panel choosing what it shows. Nothing changes on screen until a page opts in.
   the page below the card.
 - **`useSection(ids, { param, initial })`** returns `[current, select]` for
   pages that build their own switcher.
-- **`--okjt-chrome-h`**: a fitted page (`fill`, `panel`, `sections`) is the
-  window less this (default 7rem; 12rem in the bold look, the values used
-  until now). If your shell has more padding, the page scrolls by the
-  difference: set it, e.g. `:root { --okjt-chrome-h: 9rem; }` for a 4rem
-  header and 2.5rem top and bottom padding (GenAlpha's `sm:py-10`).
+- **`chromeHeight`**: a fitted page (`fill`, `panel`, `sections`) is the
+  window less the shell around it: 7rem (bold 12rem), as until now. If your
+  shell has more padding, the page scrolls by the difference: pass
+  `chromeHeight="9rem"` (or set it in `componentDefaults.PageLayout`) for a
+  4rem header and 2.5rem top and bottom padding (GenAlpha's `sm:py-10`).
+- **`picker` on the toolbar** (`AdminToolbarPicker`): `picker={{ label:
+  'Team', value, options, onChange }}` on `AdminPageLayout` (bold look: in
+  `toolbar`) puts the page's main choice first on the floating toolbar, a
+  labelled native select that stays on the bar on phones. Move a team or day
+  picker there from above your content.
 - **`import { expectFitsViewport } from '@okjt/dashboard/testing'`** in your
   Playwright tests: `await expectFitsViewport(page)` fails when a fitted page
   scrolls the document and names what sits below the fold.
