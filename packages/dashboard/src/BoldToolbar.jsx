@@ -7,6 +7,7 @@ import { promptAction, useDismiss } from '@okjt/ui';
 import DashboardIcon from './DashboardIcon.js';
 import useSavedViews from './useSavedViews.js';
 import { useDashboard } from './DashboardProvider.js';
+import AdminToolbarPicker from './AdminToolbarPicker.js';
 import { toolbarBottomClass } from './tabBar.js';
 
 /**
@@ -21,6 +22,7 @@ import { toolbarBottomClass } from './tabBar.js';
  *                             — the first two (four without search/filters) show; the rest go under More
  * @param {object} [selection] { count, total, onSelectAll, onDeselectAll, actions } — while count > 0
  *                             the bar shows the selection and its actions instead
+ * @param {object}    [picker]   What the page is about: { label, value, options, onChange } (AdminToolbarPicker)
  * @param {ReactNode} [children] Custom controls, before the actions
  * @param {string} [savedViewsKey] Where saved views are kept (default: per page)
  */
@@ -199,7 +201,7 @@ function MoreMenu({ actions }) {
 
 const Divider = () => <div aria-hidden="true" className="hidden sm:block w-px h-6 bg-contrast/10 mx-0.5" />;
 
-export default function BoldToolbar({ search, filters = [], view, actions = [], selection, children, savedViewsKey }) {
+export default function BoldToolbar({ search, filters = [], view, actions = [], selection, children, savedViewsKey, picker }) {
   const [visible, setVisible] = useState(true);
   const searchRef = useRef(null);
   const selecting = selection && selection.count > 0;
@@ -233,7 +235,7 @@ export default function BoldToolbar({ search, filters = [], view, actions = [], 
   const centre = { x: '-50%' };
 
   if (typeof document === 'undefined') return null;
-  if (!hasLeading && !actions.length && !selection && !children) return null;
+  if (!hasLeading && !picker && !actions.length && !selection && !children) return null;
 
   return createPortal(
     <AnimatePresence initial={false}>
@@ -275,6 +277,8 @@ export default function BoldToolbar({ search, filters = [], view, actions = [], 
               </>
             ) : (
               <>
+                {picker && <AdminToolbarPicker {...picker} bold />}
+                {picker && (search || filters.length > 0 || children || actions.length > 0) && <Divider />}
                 {search && (
                   <div className="relative">
                     <Named name="search" fallback={Search} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-soft" />

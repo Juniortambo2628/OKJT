@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { MoreHorizontal, ChevronUp, ChevronDown, SlidersHorizontal } from 'lucide-react';
 import AdminToolbarSearch from './AdminToolbarSearch.js';
 import AdminToolbarFilters, { countActiveFilters } from './AdminToolbarFilters.js';
+import AdminToolbarPicker, { pickerSummary } from './AdminToolbarPicker.js';
 import { useSearch } from './SearchContext.js';
 import { Button, useVisibleActions } from '@okjt/ui';
 import BoldToolbar from './BoldToolbar.js';
@@ -33,6 +34,8 @@ import { toolbarBottomClass } from './tabBar.js';
  * @param {boolean|string|object} search - show the shared search box: true, a
  *   placeholder string, or { placeholder, value, onChange } for page-local search.
  * @param {object} filters - filter/sort/view config, see AdminToolbarFilters.
+ * @param {object} picker - what the page is about, chosen from the bar: { label, value, options, onChange }
+ *   (see AdminToolbarPicker). First on the bar, and kept on it on phones.
  * @param {string} z - z-index utility class for the fixed wrapper (default z-50).
  * @param {string} wrapperClassName - extra classes for the fixed wrapper.
  *
@@ -51,6 +54,7 @@ function PlainToolbar({
   children = null,
   search = null,
   filters = null,
+  picker = null,
   z = 'z-50',
   wrapperClassName = '',
 }) {
@@ -66,7 +70,7 @@ function PlainToolbar({
     : typeof search === 'string' ? { placeholder: search }
     : typeof search === 'object' ? search
     : {};
-  const hasLeading = !!searchProps || !!filters;
+  const hasLeading = !!searchProps || !!filters || !!picker;
   if (visibleActions.length === 0 && !children && !hasLeading) return null;
 
   // While hidden, flag that the list is still being narrowed.
@@ -102,6 +106,7 @@ function PlainToolbar({
               boxShadow: '0 12px 40px color-mix(in srgb, var(--okjt-shadow, var(--color-body)) 18%, transparent)',
             }}
           >
+            {picker && <AdminToolbarPicker {...picker} />}
             {searchProps && <AdminToolbarSearch {...searchProps} />}
             {filters && <AdminToolbarFilters filters={filters} />}
             {hasLeading && (children || visibleActions.length > 0) && (
@@ -197,7 +202,8 @@ function PlainToolbar({
           whileTap={{ scale: 0.95 }}
           onClick={() => setVisible(true)}
           className={`fixed ${bottom} left-1/2 lg:left-[calc(50%+var(--okjt-sidebar-w,280px)/2)] -translate-x-1/2 ${z} p-2.5 rounded-full bg-surface/90 border border-tone-200 shadow-lg text-accent hover:bg-surface transition-colors ${wrapperClassName}`}
-          title={narrowed ? 'Show toolbar (search or filters active)' : 'Show toolbar'}
+          title={narrowed ? 'Show toolbar (search or filters active)' : picker ? `Show toolbar (${pickerSummary(picker)})` : 'Show toolbar'}
+          aria-label={picker ? `Show toolbar (${pickerSummary(picker)})` : undefined}
         >
           <ChevronUp className="w-5 h-5" />
           {narrowed && (
