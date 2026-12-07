@@ -48,6 +48,10 @@ import { useComponentDefaults, useDashboard } from './DashboardProvider.js';
  *                                      section is kept in ?section= (see useSection). A `panel` given
  *                                      as well adds to the generated one (its content, footer, title),
  *                                      but cannot hide the switcher on phones.
+ * @param {string}    [chromeHeight]   - What the shell takes from the window height on a fitted page
+ *                                      (header plus the content area's padding). Default: the kit
+ *                                      shell's (7rem, bold 12rem). Set it, e.g. through
+ *                                      componentDefaults.PageLayout, if your shell's padding differs.
  * @param {string}    [sectionsTitle]  - The switcher's title (default "Sections")
  * @param {string|false} [sectionParam] - The address parameter (default 'section'; false: none)
  * @param {Function}  [onSectionChange] - Called with the id when the person switches section
@@ -122,6 +126,7 @@ function PlainPageLayout({
   toolbarContent,
   toolbarHidden = false,
   fill = false,
+  chromeHeight,
   panel: givenPanel,
   sections,
   sectionsTitle,
@@ -155,13 +160,14 @@ function PlainPageLayout({
            floating toolbar (bottom-center), especially on mobile.
            A fitted page is the window less the shell around it: the header
            and the content area's padding. 7rem matches the default shell; a
-           site with more padding sets --okjt-chrome-h (e.g. 9rem). */
+           site with more padding passes chromeHeight (e.g. '9rem'). */
         className={`admin-page-layout space-y-5 pb-28 lg:pb-24 ${
           fitPage
-            ? 'fit:h-[calc(100dvh-var(--okjt-chrome-h,7rem))] fit:flex fit:flex-col fit:overflow-hidden fit:space-y-0 fit:gap-5'
+            ? `${chromeHeight ? 'fit:h-[calc(100dvh-var(--okjt-chrome-h))]' : 'fit:h-[calc(100dvh-7rem)]'} fit:flex fit:flex-col fit:overflow-hidden fit:space-y-0 fit:gap-5`
             : ''
         }`}
         data-layout={fitPage ? 'fill' : 'flow'}
+        style={chromeHeight ? { '--okjt-chrome-h': chromeHeight } : undefined}
       >
         {fitPage ? <div className="fit:shrink-0 space-y-5">{hero}{summary}</div> : <>{hero}{summary}</>}
 
@@ -191,7 +197,7 @@ function PlainPageLayout({
   );
 }
 
-function BoldPageLayout({ hero, summary = null, toolbar = null, panel: givenPanel, fill: givenFill = false, onClick, className = '', bodyClassName = '', sections, sectionsTitle, sectionParam, onSectionChange, children }) {
+function BoldPageLayout({ hero, summary = null, toolbar = null, panel: givenPanel, fill: givenFill = false, chromeHeight, onClick, className = '', bodyClassName = '', sections, sectionsTitle, sectionParam, onSectionChange, children }) {
   const workspace = useSectionsWorkspace({ sections, sectionsTitle, sectionParam, onSectionChange, panel: givenPanel || undefined });
   const pagePanel = workspace ? workspace.panel : givenPanel;
   // The section card scrolls its own body, like an AdminListPanel.
@@ -199,15 +205,15 @@ function BoldPageLayout({ hero, summary = null, toolbar = null, panel: givenPane
   const defaultPanel = useDashboard().useDefaultPanel();
   const panel = pagePanel === false ? null : pagePanel || defaultPanel;
   // Header 4rem + the content area's padding (2rem top, 6rem bottom for the toolbar).
-  // A site with a different shell sets --okjt-chrome-h.
-  const classes = `fit:h-[calc(100dvh-var(--okjt-chrome-h,12rem))] fit:flex fit:flex-col ${className}`.trim();
+  // A site with a different shell passes chromeHeight.
+  const classes = `${chromeHeight ? 'fit:h-[calc(100dvh-var(--okjt-chrome-h))]' : 'fit:h-[calc(100dvh-12rem)]'} fit:flex fit:flex-col ${className}`.trim();
   // Without an AdminListPanel to scroll, the content column scrolls itself.
   const body = fill
     ? 'fit:h-full fit:flex fit:flex-col'
     : 'fit:h-full fit:overflow-y-auto fit:overscroll-contain fit:-mx-1 fit:px-1 fit:pb-2';
 
   return (
-    <div onClick={onClick} className={classes} data-layout={fill ? 'fill' : 'fit'}>
+    <div onClick={onClick} className={classes} data-layout={fill ? 'fill' : 'fit'} style={chromeHeight ? { '--okjt-chrome-h': chromeHeight } : undefined}>
       <div className="fit:shrink-0">
         {hero}
         {summary && <div className="mb-6">{summary}</div>}
@@ -218,7 +224,7 @@ function BoldPageLayout({ hero, summary = null, toolbar = null, panel: givenPane
       {panel && !panel.desktopOnly && panel.mobile !== false && <SidePanelMobileBar panel={panel} />}
 
       <div className={`fit:flex-1 fit:min-h-0 ${panel ? 'lg:flex lg:gap-5' : ''}`}>
-        <div data-scroll-region={fill ? undefined : true} className={`min-w-0 ${panel ? 'lg:flex-1' : ''} ${body} ${workspace ? 'gap-4' : ''} ${bodyClassName}`}>
+        <div data-scroll-region={fill ? undefined : true} className={`min-w-0 ${panel ? 'lg:flex-1' : ''} ${body} ${workspace ? 'gap-4 ' : ''}${bodyClassName}`}>
           {workspace ? (
             <>
               {children && <div className="fit:shrink-0 space-y-4">{children}</div>}
