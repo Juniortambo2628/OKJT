@@ -96,6 +96,8 @@ export default function Expenses() {
 | `AdminFloatingToolbar`, `AdminToolbarSearch`, `AdminToolbarFilters`, `countActiveFilters` | The toolbar and its parts |
 | `SidePanelAside`, `SidePanelMobileBar`, `SidePanelNav` | The side panel: sections, tools, lists; chips and a sheet on phones |
 | `AdminListPanel`, `AdminPagination`, `pageWindow`, `AdminBulkActions` | Lists, paging, actions on a selection |
+| `AdminSectionCard`, `useSection` | The one-card workspace: a card whose body alone scrolls, and the section in the address (`?section=`). `AdminPageLayout`'s `sections` builds both and the switcher |
+| `expectFitsViewport` (from `@okjt/dashboard/testing`) | Browser-test check that a fitted page doesn't scroll the document |
 | `AdminCard`, `AdminInput`, `AdminTextarea`, `AdminSelect`, `AdminModal` | Cards, fields, dialogs |
 | `EditableFieldset`, `DeleteButton`, `ToggleButton` | Controls that disable or hide themselves for viewers |
 | `EmptyState`, `QueryError` | Nothing to show; something failed to load |
@@ -105,6 +107,32 @@ export default function Expenses() {
 | `useFilteredItems`, `useSavedViews` | Search across a list; remembered views |
 | `SearchProvider`/`useSearch`, `AdminChromeProvider`/`useAdminChrome`, `AdminHeaderStatus` | The shared search box and the header's slots |
 | `DashboardProvider`, `useDashboard` | The settings above |
+
+## Which layout do I use?
+
+- **A list** (registrations, audit log): `fill` and an `AdminListPanel`. Only the rows scroll.
+- **Several related things about one subject** (a team's work, ratings, nudges): `sections`. The side panel
+  switches what the one card shows, each with a badge for what's waiting; only the card's body scrolls, and
+  things you need in every section (a picker, a clock) go in the children, above the card.
+- **One thing to edit**: an `AdminSectionCard` of your own, with Save in its `footer` so it never scrolls away.
+
+```jsx
+<AdminPageLayout
+  hero={<AdminPageHero title="Team session" />}
+  sectionsTitle="Team 1"
+  sections={[
+    { id: 'work', label: 'Workspace', icon: LayoutGrid, description: 'Read-only', render: () => <Workspace /> },
+    { id: 'ratings', label: 'Ratings', icon: ListChecks, badge: toConfirm || null, footer: <ConfirmAll />, render: () => <Ratings /> },
+  ]}
+>
+  <TeamPicker />
+</AdminPageLayout>
+```
+
+On laptops (the `fit` variant: 1024px wide and 640px tall) the page fits the window. On phones, short windows
+and at high zoom the card flows with the page instead, since a scroll box inside a scrolling page traps the
+thumb. The fitted height is the window less `--okjt-chrome-h` (7rem, or 12rem in the bold look): a site whose
+shell has more padding sets it, e.g. `:root { --okjt-chrome-h: 9rem; }`.
 
 ## Working together
 

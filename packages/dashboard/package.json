@@ -12,7 +12,8 @@
   "exports": {
     ".": "./dist/index.js",
     "./toolbar-glass.css": "./dist/toolbar-glass.css",
-    "./table": "./dist/AdminDataTable.js"
+    "./table": "./dist/AdminDataTable.js",
+    "./testing": "./dist/testing.js"
   },
   "files": [
     "dist",

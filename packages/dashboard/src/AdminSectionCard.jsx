@@ -1,0 +1,93 @@
+import { forwardRef, useEffect, useId, useRef, useState } from 'react';
+
+/**
+ * AdminSectionCard — the one content card of a page (the "one-card workspace").
+ *
+ * Three bands: a header (title, a short description, the section's own
+ * actions), a body, and an optional footer for the main action (Save, Send).
+ *
+ * Inside an AdminPageLayout that fits the viewport (`fill`, `panel` or
+ * `sections`), on screens that are wide and tall enough (the `fit` variant:
+ * lg and at least 640px tall), the card takes the space left beside the side
+ * panel: the header and footer stay put and only the body scrolls, so the page
+ * never grows and the main action never scrolls out of view. On phones, short
+ * windows and at high zoom the card flows with the page instead: a scroll box
+ * inside a scrolling page traps the thumb.
+ *
+ * The body is a named region, and gets a tab stop only while it actually
+ * scrolls, so keyboard users can scroll it (axe: scrollable-region-focusable)
+ * without an extra stop when it doesn't.
+ *
+ * @param {ReactNode} title          - The card's heading (also names the scroll region)
+ * @param {ReactNode} [description]  - One line under the title
+ * @param {ReactNode} [actions]      - Buttons on the header's right
+ * @param {ReactNode} [footer]       - Pinned under the body (the main action)
+ * @param {number}    [headingLevel] - 2 (default) or 3
+ * @param {string}    [className]     - Extra classes for the card
+ * @param {string}    [bodyClassName] - Extra classes for the body
+ * The forwarded ref is the heading (tabIndex -1), so a page can move focus to it.
+ */
+const AdminSectionCard = forwardRef(function AdminSectionCard({
+  title,
+  description,
+  actions,
+  footer,
+  headingLevel = 2,
+  className = '',
+  bodyClassName = '',
+  children,
+}, headingRef) {
+  const id = useId();
+  const titleId = `${id}-title`;
+  const body = useRef(null);
+  const scrolls = useScrolls(body);
+  const Heading = headingLevel === 3 ? 'h3' : 'h2';
+
+  return (
+    // A plain div: the body below is the card's one named region (a labelled <section> would be a second).
+    <div
+      data-section-card
+      className={`flex flex-col fit:flex-1 fit:min-h-0 bg-surface rounded-2xl shadow-sm border border-tone-100 ${className}`}
+    >
+      <div className="shrink-0 flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-5 pt-5 pb-4 border-b border-tone-100">
+        <div className="min-w-0">
+          <Heading id={titleId} ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent/40 rounded">
+            {title}
+          </Heading>
+          {description && <p className="mt-1 text-sm text-tone-500">{description}</p>}
+        </div>
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      </div>
+      <div
+        ref={body}
+        role="region"
+        aria-labelledby={titleId}
+        tabIndex={scrolls ? 0 : undefined}
+        data-scroll-region
+        className={`p-5 fit:flex-1 fit:min-h-0 fit:overflow-y-auto overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40 ${bodyClassName}`}
+      >
+        {children}
+      </div>
+      {footer && <div className="shrink-0 flex flex-wrap items-center gap-3 px-5 py-4 border-t border-tone-100">{footer}</div>}
+    </div>
+  );
+});
+
+export default AdminSectionCard;
+
+/** Whether the element scrolls right now (its content is taller than it). */
+function useScrolls(ref) {
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const check = () => setScrolls(el.scrollHeight > el.clientHeight + 1);
+    check();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
+  }, [ref]);
+  return scrolls;
+}
