@@ -31,6 +31,9 @@ import { useComponentDefaults, useDashboard } from './DashboardProvider.js';
  * @param {boolean|string|object} [search] - Show the shared search box (see AdminFloatingToolbar)
  * @param {object}    [filters]        - Filter/sort/view config (see AdminToolbarFilters)
  * @param {ReactNode} [toolbarContent] - Custom controls rendered inside the toolbar
+ * @param {object}    [picker]         - What the page is about, chosen from the toolbar (a team, a day):
+ *                                      { label, value, options, onChange }. Saves the room a picker
+ *                                      above the content takes. Bold look: put it in `toolbar`.
  * @param {boolean}   [toolbarHidden]  - Hide the toolbar (e.g. while a bulk-selection bar is shown)
  * @param {boolean}   [fill]           - Fit the viewport; content scrolls inside AdminListPanel
  * @param {object}    [panel]          - Side panel config (see AdminSidePanel);
@@ -124,6 +127,7 @@ function PlainPageLayout({
   search,
   filters,
   toolbarContent,
+  picker,
   toolbarHidden = false,
   fill = false,
   chromeHeight,
@@ -138,7 +142,7 @@ function PlainPageLayout({
   const defaultPanel = useDashboard().useDefaultPanel();
   const panel = pagePanel || defaultPanel;
   const showToolbar = !toolbarHidden
-    && ((actions && actions.length > 0) || search || filters || toolbarContent);
+    && ((actions && actions.length > 0) || search || filters || toolbarContent || picker);
 
   const fillBody = 'space-y-6 fit:space-y-0 fit:flex fit:flex-col fit:gap-4 fit:flex-1 fit:min-h-0';
   // A page with its own side panel fits the viewport too, so the panel never
@@ -189,7 +193,7 @@ function PlainPageLayout({
       </motion.div>
 
       {showToolbar && (
-        <AdminFloatingToolbar actions={actions} search={search} filters={filters}>
+        <AdminFloatingToolbar actions={actions} search={search} filters={filters} picker={picker}>
           {toolbarContent}
         </AdminFloatingToolbar>
       )}
