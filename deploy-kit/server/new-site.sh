@@ -18,7 +18,10 @@ if [[ "$KIND" == next ]]; then PORT="${4:?port}"; HUSER="${5:-dev}"; else HUSER=
 [[ $EUID -eq 0 ]] || { echo "run as root"; exit 1; }
 D="/home/$HUSER/web/$DOMAIN"
 [[ -d "$D" ]] || { echo "$D not found — add the domain in Hestia first"; exit 1; }
-export PATH="$PATH:/usr/local/hestia/bin"
+# /usr/sbin too: nginx and apache2ctl live there, and a root shell opened with
+# `su` (no dash) or `sudo bash` lacks it, so the restarts Hestia runs after
+# v-change-web-domain-proxy-tpl fail with "command not found".
+export PATH="$PATH:/usr/local/sbin:/usr/sbin:/sbin:/usr/local/hestia/bin"
 
 install -d -o "$HUSER" -g "$HUSER" -m 755 "$D/private/$APP" "$D/private/$APP/releases"
 install -d -o "$HUSER" -g "$HUSER" -m 711 "$D/private/$APP/shared"
@@ -80,5 +83,8 @@ TPL
 chmod 644 "$TPL_DIR/$NAME.tpl" "$TPL_DIR/$NAME.stpl"
 
 v-change-web-domain-proxy-tpl "$HUSER" "$DOMAIN" "$NAME"
-nginx -t && systemctl reload nginx
+# Separate lines: under set -e a failure on the left of && does not stop the
+# script, so a failed check used to skip the reload and still print OK.
+nginx -t
+systemctl reload nginx
 echo "OK: $DOMAIN -> 127.0.0.1:$PORT (proxy template $NAME)"
