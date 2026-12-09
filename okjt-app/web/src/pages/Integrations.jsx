@@ -60,18 +60,25 @@ const INTEGRATIONS = [
   },
   {
     id: 'sms',
-    status: 'live',
+    status: 'kit',
     title: 'SMS through Africa’s Talking',
     intro: 'Text messages for people who may not read email: acknowledgements, quotes with a link to pay, and alerts for staff.',
     details: ['An agricultural nursery: quote acknowledgements, pay links and team alerts'],
+    steps: [
+      { title: 'Sent in the background', text: 'Three tries if the network fails, after the order or quote is saved.' },
+      { title: 'Every message logged', text: 'Sent, failed with the reason, or skipped while switched off, kept for a year.' },
+    ],
   },
   {
     id: 'whatsapp',
-    status: 'planned',
+    status: 'kit',
     title: 'WhatsApp messages',
-    intro: 'Sending updates and receipts on WhatsApp, where many customers already talk to the business.',
-    details: ['A WhatsApp chat button already runs on this site'],
-    detailsLabel: 'Where it stands',
+    intro: 'Updates and alerts on WhatsApp, where many customers already talk to the business, sent from the business’s own WhatsApp number through Meta’s Cloud API.',
+    steps: [
+      { title: 'Your own WhatsApp Business account', text: 'Messages come from your number; we set it up with you and submit the message templates to Meta.' },
+      { title: 'Logged, then sent', text: 'Until Meta approves the templates, messages are recorded instead of sent, so nothing is lost while you wait.' },
+    ],
+    details: ['An agricultural nursery’s team alerts, waiting for Meta’s template approval'],
   },
   {
     id: 'realtime',
@@ -118,9 +125,9 @@ export default function Integrations() {
         secondary: { to: '/tools/estimate', label: 'Estimate the Cost' },
       }}
       glance={[
-        [count('kit'), 'in the OKJT kit'],
-        [count('live'), 'live in projects'],
-        [count('planned'), 'planned'],
+        ...[['kit', 'in the OKJT kit'], ['live', 'live in projects'], ['planned', 'planned']]
+          .filter(([status]) => count(status) > 0)
+          .map(([status, label]) => [count(status), label]),
         ['0', 'payments passing through us'],
       ]}
       label="The integrations"
