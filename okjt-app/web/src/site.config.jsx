@@ -75,6 +75,7 @@ export function useSiteConfig() {
       nav: [
         { to: '/services', label: 'Services', mega: { Menu: ServicesMega, MobileList: ServicesMega.MobileList, id: 'services-menu', buttonLabel: 'show all services' } },
         { to: '/projects', label: 'Work' },
+        { to: '/integrations', label: 'Integrations' },
         { to: '/our-approach', label: 'Approach' },
         { to: '/client-impact', label: 'Impact' },
         { to: '/about', label: 'About' },
