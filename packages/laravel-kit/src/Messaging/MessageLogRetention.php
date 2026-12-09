@@ -9,7 +9,7 @@ class MessageLogRetention implements RetentionRule
 {
     public function label(): string
     {
-        return 'Text messages sent';
+        return 'Text and WhatsApp messages sent';
     }
 
     public function period(): ?string
