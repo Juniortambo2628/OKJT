@@ -23,7 +23,9 @@
     "suggest": {
         "laravel/socialite": "Signing in with Google (SocialAuthController)",
         "laravel/passkeys": "Passkeys (PasskeyController)",
-        "ext-zip": "Backups (BackupService)"
+        "ext-zip": "Backups (BackupService)",
+        "barryvdh/laravel-dompdf": "Quote and invoice PDFs (Commerce Documents)",
+        "chillerlan/php-qrcode": "The pay-link QR code on quote PDFs (Commerce Documents)"
     },
     "autoload": {
         "psr-4": { "Okjt\\Kit\\": "src/" }

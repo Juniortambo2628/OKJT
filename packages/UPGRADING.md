@@ -1,5 +1,35 @@
 # Upgrading
 
+## 0.33 → 0.34 (laravel-kit 0.34)
+
+Commerce, `Okjt\Kit\Commerce`, lifted from Wisdom Nursery (built there as a
+module to move here, with its tests): quotes, taxes, paying a quote with the
+kit's M-Pesa prompt, and the invoice. Off by default; nothing changes for a
+project that doesn't turn it on. `composer require okjt/laravel-kit:^0.34`.
+
+- Publish and run the migration (`okjt_commerce_*` tables):
+  `php artisan vendor:publish --tag=okjt-migrations && php artisan migrate`.
+- Set `okjt.commerce.enabled` to true. The kit then applies M-Pesa outcomes on
+  quotes (`MpesaPaymentSettled` → paid and invoiced, or `last_payment_error`)
+  and registers `okjt:commerce-quotes`. M-Pesa itself must be on (R5).
+- `housekeeping: true` runs `okjt:commerce-quotes` daily at `housekeeping_at`:
+  reminds customers a day before a quote expires (`QuoteExpiring`), then
+  expires overdue ones.
+- A project's product implements `Sellable` and uses `HasPricePresets`.
+- Business settings (VAT-registered, KRA PIN, quote terms, default tax class)
+  come from `okjt.commerce.values`, or from a `CommerceSettings` subclass
+  named in `okjt.commerce.settings` that reads the project's own store.
+- Name the customer's pay page and PDF routes (`pay_route`, `pdf_route`; they
+  take the quote's `pay_token`) and the PDF views (`views`). PDFs need
+  `barryvdh/laravel-dompdf` (and `chillerlan/php-qrcode` for the QR code).
+- Delivery is the project's: listen for `QuoteSent`, `QuoteExpiring`,
+  `QuotePaid`, `QuotePaymentFailed` and `InvoiceIssued` and send the email,
+  SMS or alert you want.
+- Number formats: `numbers.quote` / `numbers.invoice` (`{Y}` year, `{n}` the
+  year's running number; defaults `Q-{Y}-{n}`, `INV-{Y}-{n}`).
+- A project's own `config/okjt.php` replaces the kit's top-level keys, so add
+  the whole `commerce` array there if it sets any of it.
+
 ## 0.32 → 0.33 (dashboard 0.25.0, create-okjt-app 0.1.30)
 
 `status` on the floating toolbar, asked for by GenAlpha: "the workspace area is
