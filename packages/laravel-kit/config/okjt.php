@@ -346,6 +346,50 @@ return [
     ],
 
     /*
+     * Commerce (Okjt\Kit\Commerce, from Wisdom Nursery): quotes priced from
+     * a project's own products (Sellable), taxes, a pay link paid with the
+     * M-Pesa prompt above, and the invoice once paid. Amounts in cents.
+     * enabled: the kit listens for M-Pesa outcomes on quotes and registers
+     * okjt:commerce-quotes; off, nothing runs. housekeeping: the kit runs
+     * okjt:commerce-quotes daily at `housekeeping_at` (reminders before a
+     * quote expires, then expiry). settings: the class that reads the
+     * business's own values (VAT-registered, KRA PIN, terms); the default
+     * reads `values` below. Tax rates are basis points (1600 = 16%); null
+     * is exempt. VAT is charged only when the business is VAT-registered
+     * and the quote's include_tax is on. pay_route / pdf_route: the
+     * project's named routes for the customer's pay page and PDF, given the
+     * quote's pay_token. views: the project's PDF views (Documents, which
+     * needs barryvdh/laravel-dompdf).
+     */
+    'commerce' => [
+        'enabled' => false,
+        'currency' => 'KES',
+        'currency_symbol' => 'KSh',
+        'quote_valid_days' => 7,
+        'reminder_days_before' => 1,
+        'housekeeping' => false,
+        'housekeeping_at' => '08:05',
+        'numbers' => [
+            'quote' => 'Q-{Y}-{n}',
+            'invoice' => 'INV-{Y}-{n}',
+        ],
+        'number_padding' => 4,
+        'tax' => [
+            'label' => 'VAT',
+            'rates' => ['standard' => 1600, 'zero' => 0, 'exempt' => null],
+            'default_class' => 'standard',
+        ],
+        'settings' => Okjt\Kit\Commerce\Services\CommerceSettings::class,
+        'values' => [],
+        'pay_route' => 'commerce.pay.show',
+        'pdf_route' => 'commerce.pay.pdf',
+        'views' => [
+            'quote_pdf' => 'pdf.commerce.quote',
+            'invoice_pdf' => 'pdf.commerce.invoice',
+        ],
+    ],
+
+    /*
      * The media library (Okjt\Kit\Media\MediaLibrary + MediaController, from
      * TFE): uploads are scaled down to max_edge px and re-encoded at quality,
      * stored on `disk` under `folder`, and recorded in `table`, so a photo can

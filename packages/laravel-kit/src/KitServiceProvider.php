@@ -9,7 +9,10 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Okjt\Kit\Backups\BackupService;
+use Okjt\Kit\Commerce\Listeners\ApplyMpesaPayment;
+use Okjt\Kit\Commerce\Services\CommerceSettings;
 use Okjt\Kit\Console\ApplyRetention;
+use Okjt\Kit\Console\CommerceQuotes;
 use Okjt\Kit\Console\CreateBackup;
 use Okjt\Kit\Console\HealthCheck;
 use Okjt\Kit\Console\ReconcileMpesa;
@@ -17,6 +20,7 @@ use Okjt\Kit\Console\VerifyBackup;
 use Okjt\Kit\Http\Controllers\ConfirmedLinkController;
 use Okjt\Kit\Payments\Mpesa\DarajaGateway;
 use Okjt\Kit\Payments\Mpesa\MpesaGateway;
+use Okjt\Kit\Payments\Mpesa\MpesaPaymentSettled;
 use Okjt\Kit\Payments\Mpesa\MpesaSettings;
 use Okjt\Kit\Payments\Mpesa\PayeeShortcodes;
 use Okjt\Kit\Payments\Mpesa\SettingsPayeeShortcodes;
@@ -40,6 +44,13 @@ class KitServiceProvider extends ServiceProvider
         $this->app->scoped(MpesaSettings::class);
         $this->app->bind(MpesaGateway::class, fn ($app) => $app->make(config('okjt.mpesa.gateway', DarajaGateway::class)));
         $this->app->bind(PayeeShortcodes::class, fn ($app) => $app->make(config('okjt.mpesa.payees', SettingsPayeeShortcodes::class)));
+
+        // Commerce: the business's settings, read by the class the config names.
+        $this->app->bind(CommerceSettings::class, function ($app) {
+            $class = config('okjt.commerce.settings', CommerceSettings::class);
+
+            return $class === CommerceSettings::class ? $app->build($class) : $app->make($class);
+        });
     }
 
     public function boot(): void
@@ -101,6 +112,10 @@ class KitServiceProvider extends ServiceProvider
             if (config('okjt.mpesa.reconcile') && array_key_exists((string) config('okjt.mpesa.switch', 'mpesa'), (array) config('okjt.switches', []))) {
                 $schedule->command('okjt:mpesa-reconcile')->everyMinute()->withoutOverlapping()->runInBackground();
             }
+            // Commerce: quote reminders and expiry, once a day, when the project asks.
+            if (config('okjt.commerce.enabled') && config('okjt.commerce.housekeeping')) {
+                $schedule->command('okjt:commerce-quotes')->dailyAt((string) config('okjt.commerce.housekeeping_at', '08:05'))->withoutOverlapping();
+            }
             // The health page's "Scheduled tasks" check reads this heartbeat. Off unless the project asks.
             if (config('okjt.health.scheduler')) {
                 $schedule->call(fn () => Health::heartbeat())->everyMinute()->name('okjt-health-heartbeat');
@@ -109,6 +124,16 @@ class KitServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([CreateBackup::class, VerifyBackup::class, ApplyRetention::class, ReconcileMpesa::class, HealthCheck::class]);
+            if (config('okjt.commerce.enabled')) {
+                $this->commands([CommerceQuotes::class]);
+            }
+        }
+
+        // Commerce: an M-Pesa outcome on a quote marks it paid and issues the
+        // invoice (or records why it failed). Prompts for anything else are
+        // left alone.
+        if (config('okjt.commerce.enabled')) {
+            Event::listen(MpesaPaymentSettled::class, ApplyMpesaPayment::class);
         }
 
         // Migrations change rows in bulk: those aren't versions anyone made.
