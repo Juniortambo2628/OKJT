@@ -27,6 +27,7 @@ class SitemapController extends Controller
         '/about' => 0.7,
         '/contact' => 0.6,
         '/how-we-work' => 0.6,
+        '/integrations' => 0.7,
         '/tools/site-check' => 0.7,
         '/tools/estimate' => 0.7,
         '/tools/launch-checklist' => 0.7,

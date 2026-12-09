@@ -173,7 +173,7 @@ export function useSiteConfig() {
           '/tools/launch-checklist': page('Launch checklist for African markets', 'Data protection, M-Pesa and card payments, slow phones and networks, WhatsApp and going live: a practical checklist before you launch.'),
           '/tools/site-check': page('Website health check', 'Free check of any web page: whether Google can crawl and index it, its tags, link previews and speed.'),
           '/how-we-work': page('How we work', 'Clear stages, one fixed price in US dollars, four payment milestones by Wise or PayPal, and support after launch.'),
-          '/integrations': page('Integrations', 'M-Pesa payments, quotes and invoices, card payments, SMS and sign-in, built once and shared by every platform OKJTech builds.'),
+          '/integrations': page('Integrations', 'M-Pesa payments, quotes and invoices, card payments, SMS, WhatsApp and sign-in, built once and shared by every platform OKJTech builds.'),
           '/book': page('Book a call', 'Pick a time for a short video call about your project, in your own time zone.'),
           '/privacy': page('Privacy Policy'),
           '/terms': page('Terms of Service'),

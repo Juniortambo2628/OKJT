@@ -1,104 +1,9 @@
+import { Eyebrow } from '@okjt/site';
 import JourneyPage from '../components/Journey';
 import { live, useProjects, useSettings } from '../lib/content';
 import { DEFAULT_HERO } from '../lib/defaults';
-
-/**
- * Where each integration stands. "In the OKJT kit": shared by every project
- * built on the kit. "Live": running in a project, not yet in the kit.
- * "Planned": scheduled, not built; it stays planned until it ships.
- */
-const STATUS = { kit: 'In the OKJT kit', live: 'Live', planned: 'Planned' };
-
-/**
- * One entry per integration. Only what is built or scheduled; projects are
- * named only where they are OKJTech's own products, or described without a
- * name until the client approves it.
- */
-const INTEGRATIONS = [
-  {
-    id: 'mpesa',
-    status: 'kit',
-    title: 'M-Pesa payments and reconciliation',
-    intro: 'A payment prompt on the customer’s phone (STK push through Safaricom’s Daraja API). The money goes straight to the business’s own paybill or till; it never passes through us.',
-    steps: [
-      { title: 'A prompt with its own callback address', text: 'Each payment gets a one-off address for Safaricom’s answer, so nobody can post a fake confirmation.' },
-      { title: 'Checked before it counts', text: 'The answer must match the payment and its exact amount. A wrong amount is recorded as failed, never as paid.' },
-      { title: 'Reconciled every minute', text: 'If Safaricom’s answer never arrives, the payment is looked up and settled anyway, or timed out.' },
-    ],
-    details: ['Naoa: couples pay each wedding vendor’s own paybill', 'Tena: subscriptions and extras', 'An agricultural nursery’s quotes, being rolled out'],
-  },
-  {
-    id: 'commerce',
-    status: 'kit',
-    title: 'Quotes, invoices and receipts',
-    intro: 'A quote priced from the business’s own products, a link to pay it by M-Pesa, and the invoice issued the moment the money arrives.',
-    steps: [
-      { title: 'Quotes from preset prices', text: 'Fixed prices or ranges by quantity, adjusted by staff before the quote goes out by email and SMS.' },
-      { title: 'VAT only where it applies', text: 'Added only when the business is VAT-registered and the quote asks for it, with zero-rated and exempt lines.' },
-      { title: 'One invoice per payment', text: 'Numbered by year and issued once, even if the payment is confirmed twice. A second payment is flagged for a refund.' },
-    ],
-    details: ['An agricultural nursery’s quote-to-payment flow, being rolled out'],
-  },
-  {
-    id: 'etims',
-    status: 'planned',
-    title: 'KRA eTIMS invoicing',
-    intro: 'Paid invoices sent to the Kenya Revenue Authority’s electronic tax invoice system, with KRA’s control number and QR code printed on the invoice.',
-    details: ['Invoices already keep a place for the KRA control number and QR code', 'Built once KRA approves the connection'],
-    detailsLabel: 'Where it stands',
-  },
-  {
-    id: 'paystack',
-    status: 'kit',
-    title: 'Paystack and card payments',
-    intro: 'Card and mobile-money checkout through Paystack, for plans and subscriptions as well as one-off payments.',
-    steps: [
-      { title: 'Signed webhooks', text: 'Paystack’s notices are checked against their signature before anything changes.' },
-      { title: 'Applied exactly once', text: 'Each payment switches a plan on once, however many times it is reported.' },
-    ],
-    details: ['Plans and limits for projects on the kit'],
-  },
-  {
-    id: 'sms',
-    status: 'kit',
-    title: 'SMS through Africa’s Talking',
-    intro: 'Text messages for people who may not read email: acknowledgements, quotes with a link to pay, and alerts for staff.',
-    details: ['An agricultural nursery: quote acknowledgements, pay links and team alerts'],
-    steps: [
-      { title: 'Sent in the background', text: 'Three tries if the network fails, after the order or quote is saved.' },
-      { title: 'Every message logged', text: 'Sent, failed with the reason, or skipped while switched off, kept for a year.' },
-    ],
-  },
-  {
-    id: 'whatsapp',
-    status: 'kit',
-    title: 'WhatsApp messages',
-    intro: 'Updates and alerts on WhatsApp, where many customers already talk to the business, sent from the business’s own WhatsApp number through Meta’s Cloud API.',
-    steps: [
-      { title: 'Your own WhatsApp Business account', text: 'Messages come from your number; we set it up with you and submit the message templates to Meta.' },
-      { title: 'Logged, then sent', text: 'Until Meta approves the templates, messages are recorded instead of sent, so nothing is lost while you wait.' },
-    ],
-    details: ['An agricultural nursery’s team alerts, waiting for Meta’s template approval'],
-  },
-  {
-    id: 'realtime',
-    status: 'kit',
-    title: 'Realtime dashboards',
-    intro: 'Dashboards that show who else is working and what has changed, so a team works from the same picture.',
-    steps: [
-      { title: 'Who is here', text: 'Other people online and the page each one is on.' },
-      { title: 'What changed', text: 'A count of changes made by others since you last opened a page, with every version kept and restorable.' },
-    ],
-    details: ['Every dashboard built on the kit'],
-  },
-  {
-    id: 'sign-in',
-    status: 'kit',
-    title: 'Google sign-in and passkeys',
-    intro: 'Signing in with a Google account or a passkey on the phone, as well as a password with an optional second step.',
-    details: ['Available to every project built on the kit'],
-  },
-];
+import { finished, imageFor, STATUS } from '../lib/integrations';
+import { address, clip } from '../lib/text';
 
 /** OKJTech's own products where these run, as photo cards from the projects list. */
 const CASES = [
@@ -110,7 +15,7 @@ const CASES = [
 export default function Integrations() {
   const { setting } = useSettings();
   const { data: projects } = useProjects();
-  const count = (status) => String(INTEGRATIONS.filter((i) => i.status === status).length);
+  const all = live(projects);
   const cases = CASES.map((c) => ({ ...c, project: live(projects).find((p) => p.slug === c.slug) })).filter((c) => c.project);
 
   return (
@@ -125,19 +30,42 @@ export default function Integrations() {
         secondary: { to: '/tools/estimate', label: 'Estimate the Cost' },
       }}
       glance={[
-        ...[['kit', 'in the OKJT kit'], ['live', 'live in projects'], ['planned', 'planned']]
-          .filter(([status]) => count(status) > 0)
-          .map(([status, label]) => [count(status), label]),
+        [String(finished.length), 'integrations built'],
+        [String(finished.filter((i) => i.status === 'kit').length), 'in the OKJT kit'],
+        [String(new Set(finished.flatMap((i) => i.technologies)).size), 'technologies'],
         ['0', 'payments passing through us'],
       ]}
       label="The integrations"
       chapters={[
-        ...INTEGRATIONS.map(({ status, details, detailsLabel, ...rest }) => ({
-          ...rest,
-          when: STATUS[status],
-          details,
-          detailsLabel: detailsLabel || 'Runs in',
-        })),
+        // One chapter per finished integration, like the flagship products: a photo of a product
+        // it runs in where there is one, otherwise its facts; the story in steps; its stack.
+        ...finished.map((i) => {
+          const image = imageFor(i, all);
+          return {
+            id: i.slug,
+            navLabel: i.title.split(/ (and|through) /)[0],
+            when: `${i.category} · ${STATUS[i.status]}`,
+            title: i.title,
+            intro: i.tagline,
+            media: image ? { src: image, url: address(`/integrations/${i.slug}`) } : undefined,
+            aside: image ? undefined : (
+              <div className="glass rounded-[2rem] p-6 sm:p-8">
+                <Eyebrow>{i.category}</Eyebrow>
+                <div className="mt-4 font-display text-5xl font-extralight leading-tight tracking-tight text-ink sm:text-6xl">{i.figure}</div>
+                <p className="mt-3 text-soft">{i.figureLabel}</p>
+              </div>
+            ),
+            steps: [
+              { title: 'The opportunity', text: clip(i.opportunity, 180) },
+              { title: 'What was built', text: i.steps.map((s) => s.title).join(' · ') },
+              { title: 'Where it runs', text: i.runsIn.join(' · ') },
+              { title: 'Read about it', to: `/integrations/${i.slug}` },
+            ],
+            stack: i.technologies,
+            tip: image ? `${i.figure}: ${i.figureLabel}.` : undefined,
+            tipLabel: 'In one line',
+          };
+        }),
         {
           id: 'how',
           navLabel: 'How we build them',

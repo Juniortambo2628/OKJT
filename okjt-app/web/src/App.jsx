@@ -25,6 +25,7 @@ const Contact = lazyPage(() => import('./pages/Contact'));
 const Book = lazyPage(() => import('./pages/Book'));
 const HowWeWork = lazyPage(() => import('./pages/HowWeWork'));
 const Integrations = lazyPage(() => import('./pages/Integrations'));
+const IntegrationDetail = lazyPage(() => import('./pages/IntegrationDetail'));
 const SiteCheckTool = lazyPage(() => import('./pages/SiteCheck').then((m) => ({ default: m.SiteCheckTool })));
 const SiteCheckReport = lazyPage(() => import('./pages/SiteCheck').then((m) => ({ default: m.SiteCheckReport })));
 const Estimate = lazyPage(() => import('./pages/Estimate'));
@@ -62,6 +63,7 @@ function PublicSite() {
           <Route path="/book" element={<Book />} />
           <Route path="/how-we-work" element={<HowWeWork />} />
           <Route path="/integrations" element={<Integrations />} />
+          <Route path="/integrations/:slug" element={<IntegrationDetail />} />
           <Route path="/tools/site-check" element={<SiteCheckTool />} />
           <Route path="/tools/site-check/:id" element={<SiteCheckReport />} />
           <Route path="/tools/estimate" element={<Estimate />} />
