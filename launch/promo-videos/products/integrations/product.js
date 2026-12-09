@@ -1,10 +1,14 @@
-/* OKJT integrations, shown working: screen recordings of the kit's M-Pesa prompt,
-   SMS, realtime presence and passkey sign-in inside Naoa and TenaFi (their real
-   frontends, demo data). eTIMS is left out until it is finished. Theme from
-   okjt-app: near-black, OKJT gold #ebc882, Figtree. */
+/* OKJT integrations, shown working across the projects built on the kit: screen
+   recordings from Wisdom Nursery (M-Pesa, quotes, invoices, SMS/WhatsApp/email
+   alerts), TenaFi (guest orders, SMS campaigns, guest WiFi), Najenga (WhatsApp,
+   Claude photo checks and weekly reports, the 3D build) and Naoa (Claude reading
+   invoices, presence, version history, roles, passkeys). Real frontends, demo
+   data. eTIMS is left out until it is finished. Theme from okjt-app: near-black,
+   OKJT gold #ebc882, Figtree. */
 (function () {
   const seqN = (p, n) => Array.from({ length: n }, (_, i) => `${p}_${String(i).padStart(2, '0')}`);
-  const N = { pay: 64, keys: 48, presence: 52, signin: 44, portal: 46, sms: 48, event: 48 };
+  const N = { wnpay: 72, portal: 46, wnsend: 60, sms: 48, docs: 84, njphoto: 60, nj3d: 90, presence: 52, history: 64, share: 64, wifi: 56, signin: 44 };
+  const STILLS = ['still_invoice', 'still_log', 'still_wa', 'still_report'];
   const part = (h, c, k, u, a = 0, b = 1) => h.seq(c, `rec_${k}`, N[k], a + h.clamp(u) * (b - a));
   window.PROMO = {
     title: 'OKJT Integrations',
@@ -27,28 +31,51 @@
         '--chip-bg': 'rgba(255,255,255,.08)', '--chip-line': 'rgba(235,200,130,.35)', '--track': 'rgba(255,255,255,.18)',
       },
     },
-    loop: 45,
-    shots: Object.entries(N).flatMap(([k, n]) => seqN(`rec_${k}`, n)),
+    loop: 67,
+    shots: [...Object.entries(N).flatMap(([k, n]) => seqN(`rec_${k}`, n)), ...STILLS],
     scenes: [
-      { id: 'intro', name: 'OKJT', t0: 0, t1: 2.15, pos: 'bottom', eyebrow: 'OKJT integrations', lines: [['serif', 'Payments and messages,'], ['script', 'working for you.']] },
-      { id: 'pay', device: 'phone', name: 'M-Pesa', t0: 2.5, t1: 7.4, eyebrow: 'M-Pesa in Naoa', lines: [['serif', 'Pay a vendor'], ['script', 'from the budget.']] },
-      { id: 'paid', device: 'phone', name: 'Confirmed', t0: 7.4, t1: 11.4, eyebrow: 'Confirmed by M-Pesa', lines: [['serif', 'Paid, with'], ['script', 'the M-Pesa code.']] },
-      { id: 'keys', device: 'phone', name: 'Own paybill', t0: 11.4, t1: 15.8, eyebrow: 'Their own paybill', lines: [['serif', 'Money goes'], ['script', 'straight to them.']] },
-      { id: 'portal', device: 'phone', name: 'Extras', t0: 15.8, t1: 20.5, eyebrow: 'M-Pesa in TenaFi', lines: [['serif', 'Guests pay'], ['script', 'for extras.']] },
-      { id: 'event', device: 'phone', name: 'Card', t0: 20.5, t1: 25.2, eyebrow: 'M-Pesa or card', lines: [['serif', 'Cards through'], ['script', 'Paystack.']] },
-      { id: 'sms', device: 'laptop', name: 'SMS', t0: 25.2, t1: 30.4, eyebrow: 'SMS', lines: [['serif', 'Texts that reach'], ['script', 'every phone.']], chips: ['Live preview', 'STOP to opt out'] },
-      { id: 'presence', device: 'laptop', name: 'Realtime', t0: 30.4, t1: 35.6, eyebrow: 'Realtime dashboards', lines: [['serif', 'See who’s here,'], ['script', 'and what changed.']], chips: ['Who is here', 'New changes'] },
-      { id: 'signin', device: 'phone', name: 'Sign-in', t0: 35.6, t1: 40.2, eyebrow: 'Passkeys', lines: [['serif', 'Signed in'], ['script', 'with one tap.']] },
-      { id: 'outro', name: 'OKJT', t0: 40.9, t1: 44.75, pos: 'bottom', chapter: false, lines: [['serif', 'Integrate with us'], ['small', 'okjtech.co.ke']] },
+      { id: 'intro', name: 'OKJT', t0: 0, t1: 2.4, pos: 'bottom', eyebrow: 'OKJT integrations', lines: [['serif', 'Payments, messages, AI,'], ['script', 'built in.']] },
+      // Payments
+      { id: 'wnpay', device: 'phone', name: 'M-Pesa', t0: 2.6, t1: 7.6, eyebrow: 'M-Pesa · Wisdom Nursery', lines: [['serif', 'Customers pay'], ['script', 'by M-Pesa.']] },
+      { id: 'portal', device: 'phone', name: 'Orders', t0: 7.6, t1: 11.4, eyebrow: 'M-Pesa · TenaFi', lines: [['serif', 'Guests order extras,'], ['script', 'paid on the spot.']] },
+      // Quotes and invoices
+      { id: 'wnsend', device: 'laptop', name: 'Quotes', t0: 11.4, t1: 15.6, eyebrow: 'Quotes · Wisdom Nursery', lines: [['serif', 'Price a quote,'], ['script', 'send it in a click.']], chips: ['Quote PDF', 'Pay link by SMS'] },
+      { id: 'invoice', device: 'laptop', name: 'Invoices', t0: 15.6, t1: 18.4, eyebrow: 'Invoices', lines: [['serif', 'Paid? The invoice'], ['script', 'issues itself.']], chips: ['M-Pesa code on it'] },
+      // Messaging
+      { id: 'log', device: 'laptop', name: 'Alerts', t0: 18.4, t1: 21.4, eyebrow: 'Messaging · Wisdom Nursery', lines: [['serif', 'Every step sends'], ['script', 'the right alert.']], chips: ['SMS', 'WhatsApp', 'Email'] },
+      { id: 'sms', device: 'laptop', name: 'SMS', t0: 21.4, t1: 25.2, eyebrow: 'Campaigns · TenaFi', lines: [['serif', 'Texts that reach'], ['script', 'every phone.']], chips: ['Live preview', 'STOP to opt out'] },
+      { id: 'wa', device: 'laptop', name: 'WhatsApp', t0: 25.2, t1: 28, eyebrow: 'WhatsApp · Najenga', lines: [['serif', 'Updates filed'], ['script', 'from WhatsApp.']] },
+      // AI
+      { id: 'docs', device: 'laptop', name: 'AI', t0: 28, t1: 33.6, eyebrow: 'AI · Naoa', lines: [['serif', 'Reads the invoice.'], ['script', 'You check it.']], chips: ['Nothing added until you confirm'] },
+      { id: 'njphoto', device: 'laptop', name: 'Photo check', t0: 33.6, t1: 37.4, eyebrow: 'AI · Najenga', lines: [['serif', 'Claude checks'], ['script', 'the site photo.']], chips: ['A person still signs off'] },
+      { id: 'report', device: 'laptop', name: 'Reports', t0: 37.4, t1: 40, eyebrow: 'AI · Najenga', lines: [['serif', 'The week,'], ['script', 'written up for you.']] },
+      // 3D
+      { id: 'nj3d', device: 'laptop', name: '3D', t0: 40, t1: 45.6, eyebrow: '3D · Najenga', lines: [['serif', 'Watch the build'], ['script', 'rise, day by day.']] },
+      // Collaboration
+      { id: 'presence', device: 'laptop', name: 'Realtime', t0: 45.6, t1: 48.8, eyebrow: 'Collaboration · Naoa', lines: [['serif', 'See who’s here,'], ['script', 'live.']], chips: ['Who is here', 'New changes'] },
+      { id: 'history', device: 'laptop', name: 'History', t0: 48.8, t1: 53, eyebrow: 'Version history', lines: [['serif', 'Undo any change,'], ['script', 'by anyone.']] },
+      { id: 'share', device: 'laptop', name: 'Roles', t0: 53, t1: 56, eyebrow: 'Roles', lines: [['serif', 'Invite people with'], ['script', 'the right access.']], chips: ['Owner', 'Editor', 'Viewer'] },
+      // WiFi and sign-in
+      { id: 'wifi', device: 'phone', name: 'WiFi', t0: 56, t1: 60, eyebrow: 'Guest WiFi · TenaFi', lines: [['serif', 'Online in seconds,'], ['script', 'with consent.']] },
+      { id: 'signin', device: 'phone', name: 'Sign-in', t0: 60, t1: 63.2, eyebrow: 'Passkeys', lines: [['serif', 'Signed in'], ['script', 'with one tap.']] },
+      { id: 'outro', name: 'OKJT', t0: 63.8, t1: 66.75, pos: 'bottom', chapter: false, lines: [['serif', 'Integrate with us'], ['small', 'okjtech.co.ke']] },
     ],
     screens: {
-      pay: (c, u, h) => part(h, c, 'pay', u, 0, 40 / 63),
-      paid: (c, u, h) => part(h, c, 'pay', u, 40 / 63, 1),
-      keys: (c, u, h) => part(h, c, 'keys', u),
+      wnpay: (c, u, h) => part(h, c, 'wnpay', u),
       portal: (c, u, h) => part(h, c, 'portal', u),
-      event: (c, u, h) => part(h, c, 'event', u),
+      wnsend: (c, u, h) => part(h, c, 'wnsend', u, .12, 1),
+      invoice: (c, u, h) => h.pan(c, 'still_invoice', u, 1.1),
+      log: (c, u, h) => h.pan(c, 'still_log', u, 1.08),
       sms: (c, u, h) => part(h, c, 'sms', u),
+      wa: (c, u, h) => h.pan(c, 'still_wa', u, 1.08),
+      docs: (c, u, h) => part(h, c, 'docs', u),
+      njphoto: (c, u, h) => part(h, c, 'njphoto', u),
+      report: (c, u, h) => h.pan(c, 'still_report', u, 1.08),
+      nj3d: (c, u, h) => part(h, c, 'nj3d', u),
       presence: (c, u, h) => part(h, c, 'presence', u),
+      history: (c, u, h) => part(h, c, 'history', u),
+      share: (c, u, h) => part(h, c, 'share', u),
+      wifi: (c, u, h) => part(h, c, 'wifi', u),
       signin: (c, u, h) => part(h, c, 'signin', u),
     },
   };
