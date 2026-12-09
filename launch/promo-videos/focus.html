@@ -43,6 +43,8 @@ const mod = (a, n) => ((a % n) + n) % n;
 const IM = {};
 const load = (n, src) => new Promise((res) => { const im = new Image(); im.onload = () => { IM[n] = im; res(); }; im.onerror = () => res(); im.src = src; });
 await Promise.all([...P.shots.map((n) => load(n, `screens/${n}.jpg`)), load('__logo', P.brand.logo)]);
+const FONTS_HREF = F.fontsHref || T.fontsHref; // the product's own web font, when it has one
+if (FONTS_HREF) { const l = document.getElementById('gfonts'); if (l.href !== FONTS_HREF) await new Promise((r) => { l.onload = r; l.onerror = r; l.href = FONTS_HREF; setTimeout(r, 8000); }); }
 try { await Promise.all(['800 60px', '700 60px', '600 30px', '400 30px'].map((f) => document.fonts.load(`${f} ${FONT}`))); } catch (e) {}
 
 // A scene's picture at u (0..1): the two neighbouring frames of a recording, or a still.

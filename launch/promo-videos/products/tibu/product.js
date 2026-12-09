@@ -1,9 +1,17 @@
-/* Tibu: hospital management for every facility, and its website now on the OKJT kit
-   (@okjt/site, Juniortambo2628/Tibu#40). Screens from tibu.okjtech.co.ke. Theme from
-   Tibu's okjt.config.js: accent #D6074F, soft #FF0C64, Source Sans 3. */
+/* Tibu: one patient moving through a facility's desks, recorded in the real Tibu
+   dashboard (local copy, demo data): reception queues her, the nurse records vitals,
+   the doctor orders a test, the lab enters results, the doctor verifies them, the
+   pharmacist dispenses, and with the patient's SMS code the doctor reads her record
+   from another Tibu hospital. Focus style. Theme from Tibu's okjt.config.js:
+   accent #D6074F, soft #FF0C64, Source Sans 3. */
 (function () {
+  const seqN = (p, n) => Array.from({ length: n }, (_, i) => `${p}_${String(i).padStart(2, '0')}`);
+  const N = { queue: 52, vitals: 68, doctor: 66, lab: 68, verify: 50, pharmacy: 46, consent: 56, kitui: 24 };
+  const part = (h, c, k, u) => h.seq(c, `rec_${k}`, N[k], h.clamp(u));
   window.PROMO = {
     title: 'Tibu Promo',
+    player: 'focus',
+    focus: { ink: '#FFFFFF', accent: '#FF4D88', font: '"Source Sans 3"', wash: 'rgba(22,9,15,.6)' },
     brand: { logo: 'logo.png', logoH: 1.3 },
     theme: {
       bg: ['#24101A', '#0B0508'],
@@ -24,38 +32,30 @@
       },
     },
     loop: 45,
-    shots: ['hero_d', 'modules2_d', 'facilities_d', 'privacy_d', 'how_d', 'getstarted_d', 'modules2_m', 'why_m', 'privacy_m', 'privacy2_m', 'getstarted_m', 'getstarted2_m', 'signin_m'],
+    shots: [...Object.entries(N).flatMap(([k, n]) => seqN(`rec_${k}`, n)), 'hero_d'],
     scenes: [
-      { id: 'intro', name: 'Tibu', t0: 0, t1: 2.15, pos: 'bottom', eyebrow: 'Hospital management, connected', lines: [['serif', 'Every facility.'], ['script', 'One system.']] },
-      { id: 'hero', device: 'laptop', name: 'Tibu', t0: 2.5, t1: 5.5, eyebrow: 'For every facility', lines: [['serif', 'Hospitals, clinics'], ['script', '& health centres.']], chips: ['Records', 'Lab', 'Pharmacy', 'Billing'] },
-      { id: 'records', device: 'phone', name: 'Records', t0: 5.5, t1: 8.5, eyebrow: 'Consultations & records', lines: [['serif', 'One timeline'], ['script', 'per patient.']] },
-      { id: 'modules', device: 'laptop', name: 'Modules', t0: 8.5, t1: 11.5, eyebrow: 'Everything it runs on', lines: [['serif', 'From front desk'], ['script', 'to discharge.']], chips: ['Laboratory', 'Pharmacy', 'Billing & insurance', 'Telehealth'] },
-      { id: 'facilities', device: 'laptop', name: 'Facilities', t0: 11.5, t1: 14.5, eyebrow: 'Who it is for', lines: [['serif', 'Made for every'], ['script', 'level of care.']], chips: ['County referral', 'Sub-county', 'Health centres'] },
-      { id: 'why', device: 'phone', name: 'Why Tibu', t0: 14.5, t1: 17.5, eyebrow: 'Why Tibu', lines: [['serif', 'Set up around'], ['script', 'how you work.']] },
-      { id: 'privacy', device: 'laptop', name: 'Privacy', t0: 17.5, t1: 20.5, eyebrow: 'Privacy & security', lines: [['serif', 'Patient data,'], ['script', 'handled with care.']], chips: ['Its own database', 'Consent first', 'Every access recorded'] },
-      { id: 'consent', device: 'phone', name: 'Consent', t0: 20.5, t1: 23.5, eyebrow: 'Consent first', lines: [['serif', 'Shared only'], ['script', 'with an SMS code.']] },
-      { id: 'secure', device: 'phone', name: 'Security', t0: 23.5, t1: 26.5, eyebrow: 'Safeguards', lines: [['serif', 'Records kept apart,'], ['script', 'identities protected.']] },
-      { id: 'how', device: 'laptop', name: 'How it works', t0: 26.5, t1: 29.5, eyebrow: 'How it works', lines: [['serif', 'From sign-up'], ['script', 'to go-live.']], chips: ['No servers to buy', 'Start the same day'] },
-      { id: 'start', device: 'phone', name: 'Get started', t0: 29.5, t1: 32.5, eyebrow: 'Get started', lines: [['serif', 'A few questions,'], ['script', 'mostly taps.']] },
-      { id: 'types', device: 'phone', name: 'Every kind', t0: 32.5, t1: 35.5, eyebrow: 'Dispensary to referral hospital', lines: [['serif', 'Every kind'], ['script', 'of facility.']] },
-      { id: 'kit', device: 'laptop', name: 'New website', t0: 35.5, t1: 38.5, eyebrow: 'The new Tibu website', lines: [['serif', 'Rebuilt on'], ['script', 'the OKJT kit.']], chips: ['Platform site', 'Facility sites', 'Dashboards'] },
-      { id: 'signin', device: 'phone', name: 'Staff sign-in', t0: 38.5, t1: 41.6, eyebrow: 'Staff sign-in', lines: [['serif', 'Straight to'], ['script', 'your facility.']] },
-      { id: 'outro', name: 'Tibu', t0: 42.4, t1: 44.75, pos: 'bottom', chapter: false, lines: [['serif', 'Get started with Tibu'], ['small', 'tibu.okjtech.co.ke']] },
+      { id: 'intro', name: 'Tibu', t0: 0, t1: 2.4, pos: 'bottom', eyebrow: 'Hospital management', lines: [['serif', 'One patient,'], ['script', 'every desk connected.']] },
+      { id: 'queue', src: { seq: 'rec_queue', n: 52 }, crop: [.2, .19, .48, .3], device: 'laptop', name: 'Reception', t0: 2.6, t1: 6.2, eyebrow: 'Reception', lines: [['serif', 'Checked in,'], ['script', 'numbered in order.']] },
+      { id: 'vitals', src: { seq: 'rec_vitals', n: 68 }, crop: [[.18, .08, .52, .45], [.2, .25, .46, .5]], device: 'laptop', name: 'Triage', t0: 6.2, t1: 10.8, eyebrow: 'Triage · Nurse', lines: [['serif', 'Vitals taken once,'], ['script', 'seen by everyone.']] },
+      { id: 'doctor', src: { seq: 'rec_doctor', n: 66 }, crop: [.19, .12, .45, .55], device: 'laptop', name: 'Doctor', t0: 10.8, t1: 15.4, eyebrow: 'Doctor', lines: [['serif', 'A lab test'], ['script', 'ordered in seconds.']], chips: ['The lab is notified'] },
+      { id: 'lab', src: { seq: 'rec_lab', n: 68 }, crop: [.46, .06, .52, .6], device: 'laptop', name: 'Laboratory', t0: 15.4, t1: 20, eyebrow: 'Laboratory', lines: [['serif', 'Results go straight'], ['script', 'back to the doctor.']] },
+      { id: 'verify', src: { seq: 'rec_verify', n: 50 }, crop: [.2, .05, .6, .7], device: 'laptop', name: 'Verified', t0: 20, t1: 23.6, eyebrow: 'Doctor', lines: [['serif', 'Checked, verified,'], ['script', 'prescribed.']] },
+      { id: 'pharmacy', src: { seq: 'rec_pharmacy', n: 46 }, crop: [.19, .07, .55, .45], device: 'laptop', name: 'Pharmacy', t0: 23.6, t1: 27, eyebrow: 'Pharmacy', lines: [['serif', 'Dispensed from'], ['script', 'the same record.']] },
+      { id: 'consent', src: { seq: 'rec_consent', n: 56 }, crop: [.19, .08, .6, .4], device: 'laptop', name: 'Consent', t0: 27, t1: 32.4, eyebrow: 'Records from other hospitals', lines: [['serif', 'The patient’s SMS code'], ['script', 'opens her history.']], chips: ['Consent first', 'Read-only', 'Ends in 24 h'] },
+      { id: 'kitui', src: { seq: 'rec_kitui', n: 24 }, crop: [[.19, .19, .5, .45], [.19, .25, .38, .33]], device: 'laptop', name: 'Shared record', t0: 32.4, t1: 36, eyebrow: 'From Kitui County Referral', lines: [['serif', 'The allergy is known'], ['script', 'before prescribing.']] },
+      { id: 'site', src: { still: 'hero_d', zoom: 1.06 }, device: 'laptop', name: 'Every facility', t0: 36, t1: 39.6, eyebrow: 'For every facility', lines: [['serif', 'Dispensary to'], ['script', 'referral hospital.']], chips: ['Records', 'Lab', 'Pharmacy', 'Billing'] },
+      { id: 'outro', name: 'Tibu', t0: 40.2, t1: 44.75, pos: 'bottom', chapter: false, lines: [['serif', 'Get started with Tibu'], ['small', 'tibu.okjtech.co.ke']] },
     ],
     screens: {
-      hero: (c, u, h) => h.pan(c, 'hero_d', u, 1.08),
-      records: (c, u, h) => h.cover(c, 'modules2_m'),
-      modules: (c, u, h) => h.pan(c, 'modules2_d', u, 1.08),
-      facilities: (c, u, h) => h.pan(c, 'facilities_d', u, 1.08),
-      why: (c, u, h) => h.cover(c, 'why_m'),
-      privacy: (c, u, h) => h.pan(c, 'privacy_d', u, 1.08),
-      consent: (c, u, h) => h.cover(c, 'privacy_m'),
-      secure: (c, u, h) => h.cover(c, 'privacy2_m'),
-      how: (c, u, h) => h.pan(c, 'how_d', u, 1.08),
-      start: (c, u, h) => h.cover(c, 'getstarted_m'),
-      types: (c, u, h) => h.cover(c, 'getstarted2_m'),
-      kit: (c, u, h) => h.pan(c, 'getstarted_d', u, 1.08),
-      signin: (c, u, h) => h.cover(c, 'signin_m'),
+      queue: (c, u, h) => part(h, c, 'queue', u),
+      vitals: (c, u, h) => part(h, c, 'vitals', u),
+      doctor: (c, u, h) => part(h, c, 'doctor', u),
+      lab: (c, u, h) => part(h, c, 'lab', u),
+      verify: (c, u, h) => part(h, c, 'verify', u),
+      pharmacy: (c, u, h) => part(h, c, 'pharmacy', u),
+      consent: (c, u, h) => part(h, c, 'consent', u),
+      kitui: (c, u, h) => part(h, c, 'kitui', u),
+      site: (c, u, h) => h.pan(c, 'hero_d', u, 1.08),
     },
   };
 })();
