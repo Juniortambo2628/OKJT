@@ -367,8 +367,28 @@ return [
     ],
 
     /*
-     * The message log (Okjt\Kit\Messaging\MessageLog): every text sent,
-     * failed or skipped. It holds phone numbers and message text, so it is
+     * WhatsApp template messages (Okjt\Kit\Messaging\WhatsApp, from Wisdom
+     * Nursery), through Meta's WhatsApp Cloud API. Off until the S2 switch
+     * named here is declared and on. Each client has its own WhatsApp
+     * Business account: token (a system user's access token) and
+     * phone_number_id are that client's. gateway: LogGateway writes messages
+     * to the log until Meta approves the templates; CloudApiGateway sends.
+     * templates: the project's keys mapped to the names Meta approved.
+     */
+    'whatsapp' => [
+        'switch' => 'whatsapp',
+        'token' => env('OKJT_WHATSAPP_TOKEN'),
+        'phone_number_id' => env('OKJT_WHATSAPP_PHONE_NUMBER_ID'),
+        'language' => env('OKJT_WHATSAPP_LANGUAGE', 'en'),
+        'templates' => [],
+        'api_version' => 'v21.0',
+        'http_timeout' => 20,
+        'gateway' => Okjt\Kit\Messaging\WhatsApp\LogGateway::class,
+    ],
+
+    /*
+     * The message log (Okjt\Kit\Messaging\MessageLog): every text and
+     * WhatsApp message sent, failed, skipped or logged. It holds phone numbers and message text, so it is
      * cleared after keep_days (null keeps it): model:prune, or add
      * MessageLogRetention to privacy.retention.
      */

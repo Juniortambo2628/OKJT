@@ -1,5 +1,34 @@
 # Upgrading
 
+## 0.35 → 0.36 (laravel-kit 0.36)
+
+WhatsApp template messages, `Okjt\Kit\Messaging\WhatsApp`, lifted from Wisdom
+Nursery's alerts: Meta's WhatsApp Cloud API, logged in the same message log as
+texts. Off by default; nothing changes for a project that doesn't declare the
+switch. `composer require okjt/laravel-kit:^0.36`.
+
+- Needs the 0.35 message log migration (`okjt_message_log`); no new migration.
+- OKJT is the Tech Provider; each client has its own WhatsApp Business account
+  (a verified business, a phone number, a system user's access token). Set
+  `OKJT_WHATSAPP_TOKEN` and `OKJT_WHATSAPP_PHONE_NUMBER_ID` from the client's
+  account, and `OKJT_WHATSAPP_LANGUAGE` if the templates aren't `en`.
+- Declare the switch in `okjt.switches` (`'whatsapp' => ['label' => 'WhatsApp
+  messages', 'default' => true]`). Map your template keys to the names Meta
+  approved in `okjt.whatsapp.templates` (`'order_paid' => 'new_order_alert'`).
+- The gateway is `LogGateway` by default: messages are logged as `logged`, not
+  sent, until Meta approves the templates. Then set `okjt.whatsapp.gateway` to
+  `Okjt\Kit\Messaging\WhatsApp\CloudApiGateway::class`.
+- Send: `app(WhatsApp::class)->queue($phone, 'order_paid', [$order->number,
+  $total], 'order_paid', $order, $sameMessageInWords)` or `send()` (now;
+  throws `WhatsAppException` when Meta refuses). Parameters have new lines,
+  tabs and runs of spaces collapsed, as Meta requires.
+- Health page: `'whatsapp' => Okjt\Kit\Messaging\WhatsApp\WhatsAppCheck::class`
+  under `okjt.health.checks`.
+- Tests: `$this->app->instance(WhatsAppGateway::class, $fake = new
+  FakeWhatsAppGateway)`; `$fake->sent`, `$fake->refuse`, `$fake->configured`.
+- A project whose `config/okjt.php` sets anything adds the whole `whatsapp`
+  array.
+
 ## 0.34 → 0.35 (laravel-kit 0.35)
 
 Text messages, `Okjt\Kit\Messaging\Sms`, lifted from Wisdom Nursery's alerts:

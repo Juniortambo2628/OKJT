@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('event', 60)->nullable()->index();
             $table->nullableMorphs('subject');
             $table->text('body')->nullable();
-            $table->string('status', 20)->index();        // sent | failed | skipped
+            $table->string('status', 20)->index();        // sent | failed | skipped | logged
             $table->string('provider_message_id', 120)->nullable();
             $table->text('error')->nullable();
             $table->timestamps();

@@ -48,6 +48,8 @@ class KitServiceProvider extends ServiceProvider
         // Text messages: the gateway the config names.
         $this->app->bind(\Okjt\Kit\Messaging\Sms\SmsGateway::class, fn ($app) => $app->make(config('okjt.sms.gateway', \Okjt\Kit\Messaging\Sms\AfricasTalkingGateway::class)));
 
+        $this->app->bind(\Okjt\Kit\Messaging\WhatsApp\WhatsAppGateway::class, fn ($app) => $app->make(config('okjt.whatsapp.gateway', \Okjt\Kit\Messaging\WhatsApp\LogGateway::class)));
+
         // Commerce: the business's settings, read by the class the config names.
         $this->app->bind(CommerceSettings::class, function ($app) {
             $class = config('okjt.commerce.settings', CommerceSettings::class);
