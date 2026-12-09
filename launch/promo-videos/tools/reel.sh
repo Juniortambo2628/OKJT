@@ -19,7 +19,7 @@ declare -A CLIPS=(
   [naoa]="0.3:13.85"
   [najenga]="0.3:13.85"
   [tfe]="0.3:4.1 9.8:5.6 24.8:4.95"
-  [tenafi]="0.3:4.1 4.8:5.4 37.3:5.15"
+  [tenafi]="0.3:4.1 5.0:5.4 37.3:5.15"
 )
 for p in naoa najenga tfe tenafi; do
   i=0; inputs=(); for c in ${CLIPS[$p]}; do
