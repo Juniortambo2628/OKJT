@@ -12,8 +12,14 @@ if [ ! -f "$DIR/fonts.css" ]; then
   HREF=$(cd "$DIR" && node -e "global.window={};require('./product.js');console.log(window.PROMO.theme.fontsHref)")
   python3 "$T/fetchfonts.py" "$HREF" "$DIR"
 fi
+# The music must last as long as the video: the mux below stops at the shorter of the two.
+SECS=${SECONDS_:-30}
+if [ -f "$DIR/music.wav" ] && [ "$2" != preview ]; then
+  MD=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$DIR/music.wav")
+  python3 -c "import sys; sys.exit(0 if float('$MD') + .01 < $SECS else 1)" && { echo "music.wav is ${MD}s, shorter than ${SECS}s: making it again"; rm "$DIR/music.wav"; }
+fi
 if [ ! -f "$DIR/music.wav" ]; then
-  if [ "$P" = naoa ]; then BARS=${BARS:-12} python3 "$T/music_naoa.py" "$DIR/music44.wav"; else BARS=${BARS:-12} python3 "$T/music2.py" "$P" "$DIR/music44.wav"; fi
+  if [ "$P" = naoa ]; then BARS=${BARS:-12} python3 "$T/music_naoa.py" "$DIR/music44.wav"; else BARS=${BARS:-$(python3 -c "import math; print(max(12, math.ceil($SECS / 2.5)))")} python3 "$T/music2.py" "$P" "$DIR/music44.wav"; fi
   ffmpeg -y -loglevel error -i "$DIR/music44.wav" -ar 32000 "$DIR/music.wav" && rm "$DIR/music44.wav"
 fi
 cd "$T"
