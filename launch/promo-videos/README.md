@@ -8,7 +8,7 @@
 | `videos/najenga.mp4` | Homeowners, managers, contractors | Chalk Blueprint (OpenMotion style): chalk lines sketch each device on a maroon-black grid, then the screen fills in; Figtree; steady build. Source: `products/najenga-blueprint` |
 | `videos/tfe.mp4` | Football fans and travel partners | Pitch-black and TFE red, Figtree, pitch markings; stadium beat |
 | `videos/tenafi.mp4` | Hosts, hotels and local businesses | Ink and TenaFi yellow, Figtree, signal waves; afro-house groove |
-| `videos/integrations.mp4` | Businesses that need payments, invoicing, messaging, AI or collaboration connected | Near-black and OKJT gold, Figtree; the reel's music. 67 seconds, grouped by need, recorded in four projects: M-Pesa, a quote sent and paid, the invoice and the SMS/WhatsApp/email alerts in Wisdom Nursery; guest orders, an SMS campaign and guest WiFi in TenaFi; WhatsApp filing, Claude's photo check, the weekly report and the 3D build in Najenga; Claude reading an invoice, presence, version history, roles and passkeys in Naoa. eTIMS is left out until it is finished |
+| `videos/integrations.mp4` | Businesses that need payments, invoicing, messaging, AI or collaboration connected | Near-black and OKJT gold, Figtree; the reel's music. Made with `focus.html`: each recording fills the frame blurred, and the part that matters rises into focus over it, as a flat phone or a clean card, arriving from blur and leaving into it. 67 seconds, grouped by need, recorded in four projects: M-Pesa, a quote sent and paid, the invoice and the SMS/WhatsApp/email alerts in Wisdom Nursery; guest orders, an SMS campaign and guest WiFi in TenaFi; WhatsApp filing, Claude's photo check, the weekly report and the 3D build in Najenga; Claude reading an invoice, presence, version history, roles and passkeys in Naoa. eTIMS is left out until it is finished |
 | `videos/tibu.mp4` | Hospitals, clinics and health centres | Plum-black and Tibu pink, Source Sans 3; calm build. The new Tibu website on the OKJT kit (tibu.okjtech.co.ke) |
 | `videos/okjtech-reel.mp4` | The launch overview | The platform first: "One platform for" weddings, construction, sports travel and hospitality, then "Just built different." Then 13.85 s of each product (its opening and its strongest features, `CLIPS` in `tools/reel.sh`), ending on the four logos in a row and "Built for Africa, Built Different." Square versions of every video are in `videos/square/` |
 
@@ -45,7 +45,7 @@ Before posting, check that the claims still hold, such as TFE's AFCON 2027 packa
 
 ## Changing and re-rendering
 
-`player.html` is the shared Three.js player; each product's `product.js` holds its theme, scenes and screen script. Open the player in a browser (served over HTTP from a product folder after one `render.sh` run) to watch it live, with sound, chapters and keyboard arrows.
+`player.html` is the shared Three.js player; each product's `product.js` holds its theme, scenes and screen script. Open the player in a browser (served over HTTP from a product folder after one `render.sh` run) to watch it live, with sound, chapters and keyboard arrows. `focus.html` is a 2D player for screen recordings (blurred recording behind, the key part in focus); a product opts in with `player: 'focus'` and gives each scene a `src` (a recording or a still) and an optional `crop` box, or two boxes to pan between.
 
 Requirements: Node with Playwright and its Chromium, Python 3 with numpy and scipy, and ffmpeg.
 

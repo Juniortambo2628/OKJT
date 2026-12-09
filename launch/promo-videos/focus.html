@@ -1,0 +1,232 @@
+<title>Product Promo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="gfonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap">
+<style>
+/* "Focus" player: each scene's recording fills the frame softly blurred, and the
+   part that matters rises into focus over it, as a flat phone or a clean card.
+   Elements arrive out of blur and leave into it. 2D canvas only; the same
+   render contract as player.html (?render, ?square, window.__renderAt). */
+:root { --frame: #000; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--frame); display: grid; place-items: center; overflow: hidden; }
+#stage { position: relative; height: min(100%, calc(100vw * 16 / 9)); aspect-ratio: 9 / 16; max-width: 100%; }
+body.square #stage { height: min(100%, 100vw); aspect-ratio: 1 / 1; }
+canvas { width: 100%; height: 100%; display: block; }
+#tap { position: absolute; inset: auto 0 4% 0; text-align: center; color: rgba(255,255,255,.7); font: 600 14px system-ui, sans-serif; pointer-events: none; }
+body.render #tap { display: none; }
+</style>
+<div id="stage"><canvas id="c"></canvas><div id="tap">Tap for sound</div></div>
+<script src="product.js"></script>
+<script>
+(async () => {
+const P = window.PROMO, T = P.theme, F = P.focus || {};
+const q = new URLSearchParams(location.search);
+const RENDER = q.has('render'), SQUARE = q.has('square');
+if (SQUARE) document.body.classList.add('square');
+if (RENDER) document.body.classList.add('render');
+const W = 1080, H = SQUARE ? 1080 : 1920, LOOP = P.loop;
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const ctx = cv.getContext('2d');
+const FONT = F.font || 'Figtree', INK = F.ink || '#fff', ACC = F.accent || T.css['--accent'], MUTED = F.muted || 'rgba(255,255,255,.72)';
+const WASH = F.wash || 'rgba(14,11,8,.58)';
+
+// ---------- maths ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const mod = (a, n) => ((a % n) + n) % n;
+
+// ---------- images ----------
+const IM = {};
+const load = (n, src) => new Promise((res) => { const im = new Image(); im.onload = () => { IM[n] = im; res(); }; im.onerror = () => res(); im.src = src; });
+await Promise.all([...P.shots.map((n) => load(n, `screens/${n}.jpg`)), load('__logo', P.brand.logo)]);
+try { await Promise.all(['800 60px', '700 60px', '600 30px', '400 30px'].map((f) => document.fonts.load(`${f} ${FONT}`))); } catch (e) {}
+
+// A scene's picture at u (0..1): the two neighbouring frames of a recording, or a still.
+function frames(src, u) {
+  if (src.still) return [[src.still, 1]];
+  const a = src.a ?? 0, b = src.b ?? 1, n = src.n;
+  const f = lerp(a, b, clamp(u)) * (n - 1), i = Math.floor(f), k = f - i;
+  const nm = (j) => `${src.seq}_${String(Math.min(n - 1, j)).padStart(2, '0')}`;
+  return k > .02 && i + 1 < n ? [[nm(i), 1], [nm(i + 1), k]] : [[nm(i), 1]];
+}
+// Draw crop [x,y,w,h] (fractions of the image) of the picture into a rect.
+function drawPic(g, src, u, crop, x, y, w, h) {
+  for (const [n, a] of frames(src, u)) {
+    const im = IM[n]; if (!im) continue;
+    const [cx, cy, cw, ch] = crop;
+    g.globalAlpha *= 1; const keep = g.globalAlpha; g.globalAlpha = keep * a;
+    g.drawImage(im, cx * im.naturalWidth, cy * im.naturalHeight, cw * im.naturalWidth, ch * im.naturalHeight, x, y, w, h);
+    g.globalAlpha = keep;
+  }
+}
+const aspectOf = (src) => { const im = IM[frames(src, 0)[0][0]]; return im ? im.naturalWidth / im.naturalHeight : 16 / 10; };
+
+// ---------- background: the recording, small then stretched (a cheap, deep blur) ----------
+const small = document.createElement('canvas'); small.width = 90; small.height = Math.round(90 * H / W);
+const sg = small.getContext('2d');
+function background(scene, u, alpha) {
+  if (!scene || alpha <= 0) return;
+  if (!scene.src) { // brand scenes: the theme's own dark gradient and glow
+    ctx.save(); ctx.globalAlpha = alpha;
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, T.bg[0]); g.addColorStop(1, T.bg[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const r = ctx.createRadialGradient(W / 2, H * .42, 0, W / 2, H * .42, W * .8);
+    r.addColorStop(0, 'rgba(235,200,130,.16)'); r.addColorStop(1, 'rgba(235,200,130,0)');
+    ctx.fillStyle = r; ctx.fillRect(0, 0, W, H); ctx.restore(); return;
+  }
+  const ar = aspectOf(scene.src), sw = small.width, sh = small.height;
+  sg.clearRect(0, 0, sw, sh); sg.filter = 'blur(2px) saturate(.75)';
+  let dw = sw * 1.25, dh = dw / ar; if (dh < sh * 1.25) { dh = sh * 1.25; dw = dh * ar; }
+  const z = 1 + .06 * u; dw *= z; dh *= z;
+  sg.globalAlpha = 1; drawPic(sg, scene.src, u, [0, 0, 1, 1], (sw - dw) / 2, (sh - dh) / 2, dw, dh); sg.filter = 'none';
+  ctx.save(); ctx.globalAlpha = alpha; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(small, 0, 0, W, H);
+  ctx.fillStyle = WASH; ctx.fillRect(0, 0, W, H);
+  const top = ctx.createLinearGradient(0, 0, 0, H * .38); top.addColorStop(0, 'rgba(8,6,4,.55)'); top.addColorStop(1, 'rgba(8,6,4,0)');
+  ctx.fillStyle = top; ctx.fillRect(0, 0, W, H * .38);
+  ctx.restore();
+}
+
+// ---------- text ----------
+const S = SQUARE ? .8 : 1, PAD = 72 * (SQUARE ? .9 : 1);
+function wrap(words, font, max) {
+  ctx.font = font; const rows = [[]]; let w = 0; const sp = ctx.measureText(' ').width;
+  for (const word of words) { const ww = ctx.measureText(word).width; if (w && w + sp + ww > max) { rows.push([]); w = 0; } rows[rows.length - 1].push(word); w += (w ? sp : 0) + ww; }
+  return rows;
+}
+// Words resolve out of blur one after another; the block leaves into blur.
+function headline(scene, lt, vis, center) {
+  let y = center ? H * (SQUARE ? .6 : .6) : (SQUARE ? 70 : 150); let i = 0;
+  const word = (txt, font, color, x, yy) => {
+    const k = easeOut((lt - .12 - i * .055) / .5); i++;
+    const a = Math.min(k, vis); if (a <= 0) return;
+    ctx.save(); ctx.font = font; ctx.fillStyle = color; ctx.globalAlpha = a;
+    ctx.filter = `blur(${((1 - k) * 10 + (1 - vis) * 10).toFixed(1)}px)`;
+    ctx.fillText(txt, x, yy + (1 - k) * 18); ctx.restore();
+  };
+  if (scene.eyebrow) {
+    const f = `600 ${Math.round(27 * S)}px ${FONT}`; ctx.font = f; ctx.letterSpacing = `${(5 * S).toFixed(1)}px`;
+    const txt = (center ? '' : '— ') + scene.eyebrow.toUpperCase(); const tw = ctx.measureText(txt).width;
+    word(txt, f, ACC, center ? (W - tw) / 2 : PAD, y); ctx.letterSpacing = '0px'; y += 34 * S + 30 * S;
+  }
+  for (const [kind, text] of scene.lines || []) {
+    if (kind === 'small') { // a pill, like a call to action
+      const f = `700 ${Math.round(34 * S)}px ${FONT}`; ctx.font = f; const tw = ctx.measureText(text).width;
+      const k = easeOut((lt - .25 - i * .055) / .5); i++; const a = Math.min(k, vis);
+      const pw = tw + 70 * S, ph = 78 * S, px = center ? (W - pw) / 2 : PAD, py = y + 34 * S;
+      ctx.save(); ctx.globalAlpha = a; ctx.filter = `blur(${((1 - k) * 8).toFixed(1)}px)`;
+      ctx.fillStyle = ACC; ctx.beginPath(); ctx.roundRect(px, py, pw, ph, ph / 2); ctx.fill();
+      ctx.fillStyle = '#16110b'; ctx.font = f; ctx.fillText(text, px + 35 * S, py + ph / 2 + 12 * S); ctx.restore();
+      y += ph + 24 * S; continue;
+    }
+    const size = Math.round((kind === 'script' ? 84 : 80) * S * (center ? 1.05 : 1));
+    const f = `${kind === 'script' ? 800 : 700} ${size}px ${FONT}`;
+    const rows = wrap(text.split(' '), f, W - PAD * 2);
+    for (const row of rows) {
+      y += size * 1.04; ctx.font = f; const sp = ctx.measureText(' ').width;
+      const rw = row.reduce((s, w2, j) => s + ctx.measureText(w2).width + (j ? sp : 0), 0);
+      let x = center ? (W - rw) / 2 : PAD;
+      for (const w2 of row) { word(w2, f, kind === 'script' ? ACC : INK, x, y); ctx.font = f; x += ctx.measureText(w2).width + sp; }
+    }
+  }
+  return y;
+}
+
+// ---------- the focus element ----------
+function shadowed(fn) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 80; ctx.shadowOffsetY = 34; fn(); ctx.restore(); }
+function phone(scene, u, x, y, w, h) {
+  const r = w * .15, b = w * .032;
+  shadowed(() => { ctx.fillStyle = '#0c0c0d'; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); });
+  ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x + 1, y + 1, w - 2, h - 2, r); ctx.stroke();
+  const sx = x + b, sy = y + b, sw = w - 2 * b, sh = h - 2 * b;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(sx, sy, sw, sh, r - b); ctx.clip();
+  const band = sw * .12; // status bar, in the page's own top colour
+  const first = IM[frames(scene.src, u)[0][0]];
+  if (first) { sg.drawImage(first, 0, 0, first.naturalWidth, 4, 0, 0, 1, 1); const d = sg.getImageData(0, 0, 1, 1).data; ctx.fillStyle = `rgb(${d[0]},${d[1]},${d[2]})`; ctx.fillRect(sx, sy, sw, band); var dark = d[0] * .3 + d[1] * .59 + d[2] * .11 < 140; }
+  const ar = aspectOf(scene.src); const ih = sw / ar;
+  drawPic(ctx, scene.src, u, [0, 0, 1, Math.min(1, (sh - band) / ih)], sx, sy + band, sw, Math.min(sh - band, ih));
+  ctx.fillStyle = dark ? '#fff' : '#111'; ctx.font = `600 ${Math.round(sw * .042)}px ${FONT}`; ctx.fillText('9:41', sx + sw * .1, sy + band * .62);
+  ctx.restore();
+  ctx.fillStyle = '#000'; ctx.beginPath(); ctx.roundRect(x + w / 2 - w * .15, sy + band * .2, w * .3, band * .55, band * .3); ctx.fill();
+}
+function card(scene, u, x, y, w, h, crop) {
+  const r = 30 * (w / 960);
+  shadowed(() => { ctx.fillStyle = '#111'; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); });
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.clip();
+  drawPic(ctx, scene.src, u, crop, x, y, w, h); ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x + 1, y + 1, w - 2, h - 2, r); ctx.stroke();
+}
+function chips(list, lt, vis, cy) {
+  const f = `600 ${Math.round(28 * S)}px ${FONT}`; ctx.font = f;
+  const ws = list.map((c) => ctx.measureText(c).width + 48 * S), gap = 16 * S, tot = ws.reduce((a, b) => a + b, 0) + gap * (list.length - 1);
+  let x = (W - tot) / 2; const ph = 60 * S;
+  list.forEach((c, i) => {
+    const k = easeOut((lt - .7 - i * .12) / .45), a = Math.min(k, vis);
+    if (a > 0) {
+      ctx.save(); ctx.globalAlpha = a; ctx.filter = `blur(${((1 - k) * 8).toFixed(1)}px)`; const yy = cy + (1 - k) * 16;
+      ctx.fillStyle = 'rgba(20,16,12,.72)'; ctx.strokeStyle = 'rgba(235,200,130,.45)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(x, yy, ws[i], ph, ph / 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = INK; ctx.font = f; ctx.fillText(c, x + 24 * S, yy + ph / 2 + 10 * S); ctx.restore();
+    }
+    x += ws[i] + gap;
+  });
+}
+
+// ---------- one frame ----------
+const SC = P.scenes;
+function at(t) { for (let i = 0; i < SC.length; i++) if (t >= SC[i].t0 && t < SC[i].t1) return i; let j = SC.findIndex((s) => s.t0 > t); return j < 0 ? SC.length - 1 : j; }
+function frame(t) {
+  t = mod(t, LOOP); const i = at(t), s = SC[i], prev = SC[(i - 1 + SC.length) % SC.length];
+  const dur = s.t1 - s.t0, lt = t - s.t0, u = clamp(lt / dur);
+  const vis = Math.min(easeOut(lt / .55), ease((s.t1 - t) / .45));
+  // background: the last scene's picture dissolves into this one's
+  ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.fillStyle = T.bg[1]; ctx.fillRect(0, 0, W, H);
+  const bk = ease((t - s.t0 + .25) / .7);
+  if (bk < 1) background(prev, 1, 1);
+  background(s, u, bk < 1 ? bk : 1);
+  const center = s.pos === 'bottom';
+  if (center) {
+    const lg = IM.__logo; if (lg) {
+      const k = easeOut(lt / .7), a = Math.min(k, vis), lw = W * (SQUARE ? .3 : .42), lh = lw * lg.naturalHeight / lg.naturalWidth;
+      ctx.save(); ctx.globalAlpha = a; ctx.filter = `blur(${((1 - k) * 14 + (1 - vis) * 10).toFixed(1)}px)`;
+      ctx.drawImage(lg, (W - lw) / 2, H * (SQUARE ? .2 : .26) + (1 - k) * 30, lw, lh); ctx.restore();
+    }
+    headline(s, lt, vis, true); return;
+  }
+  const yTop = headline(s, lt, vis, false) + 56 * S;
+  if (!s.src) return;
+  const chipH = s.chips ? 100 * S : 0, yBot = H - (SQUARE ? 40 : 130) - chipH;
+  const availH = yBot - yTop, inK = easeOut(lt / .6), outK = ease((s.t1 - t) / .45);
+  const sc = (.93 + .07 * inK) * (1 + .03 * (1 - outK)), dy = (1 - inK) * 70;
+  let w, h, draw;
+  if (s.device === 'phone') {
+    h = Math.min(availH, W * .62 / .47); w = h * .47; draw = (x, y) => phone(s, u, x, y, w, h);
+  } else {
+    let crop = s.crop || [0, 0, 1, 1];
+    if (Array.isArray(crop[0])) { const k = ease(clamp((u - .15) / .7)); crop = crop[0].map((v, j) => lerp(v, crop[1][j], k)); } // a slow pan from one box to another
+    if (s.src.still) { const z = 1 + (s.src.zoom ? s.src.zoom - 1 : .06) * ease(u); const [cx, cy, cw, ch] = crop; crop = [cx + cw * (1 - 1 / z) / 2, cy + ch * (1 - 1 / z) / 2, cw / z, ch / z]; }
+    const ar = aspectOf(s.src) * (crop[2] / crop[3]);
+    w = W - (SQUARE ? 120 : 84); h = w / ar; if (h > availH) { h = availH; w = h * ar; }
+    draw = (x, y) => card(s, u, x, y, w, h, crop);
+  }
+  const x0 = (W - w) / 2, y0 = yTop + (availH - h) / 2 + dy;
+  ctx.save(); ctx.globalAlpha = vis; ctx.filter = `blur(${((1 - vis) * 18).toFixed(1)}px)`;
+  ctx.translate(W / 2, y0 + h / 2); ctx.scale(sc, sc); ctx.translate(-W / 2, -(y0 + h / 2));
+  draw(x0, y0); ctx.restore();
+  if (s.chips) chips(s.chips, lt, vis, y0 + h + 40 * S);
+}
+
+if (RENDER) { window.__renderAt = (t) => frame(t); window.__ready = true; return; }
+// playback in a browser: loops, tap for sound
+let base = performance.now() / 1000, audio = null;
+document.getElementById('stage').addEventListener('click', async () => {
+  if (audio) return; audio = new Audio('music.wav'); audio.loop = true; await audio.play().catch(() => {}); base = performance.now() / 1000; document.getElementById('tap').style.display = 'none';
+});
+const loop = () => { frame(audio ? audio.currentTime : performance.now() / 1000 - base); requestAnimationFrame(loop); };
+loop();
+})();
+</script>

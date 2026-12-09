@@ -6,7 +6,8 @@ set -e
 T=$(cd "$(dirname "$0")" && pwd); ROOT=$(dirname "$T"); P=$1; DIR="$ROOT/products/$P"
 [ -d "$DIR" ] || { echo "No product $P"; exit 1; }
 [ -d "$T/node_modules/three" ] || (cd "$T" && npm i --no-save --no-audit --no-fund three@0.160.0 >/dev/null)
-cp "$ROOT/player.html" "$DIR/index.html"
+PLAYER=$(cd "$DIR" && node -e "global.window={};require('./product.js');console.log(window.PROMO.player||'player')")
+cp "$ROOT/$PLAYER.html" "$DIR/index.html"
 if [ ! -f "$DIR/fonts.css" ]; then
   HREF=$(cd "$DIR" && node -e "global.window={};require('./product.js');console.log(window.PROMO.theme.fontsHref)")
   python3 "$T/fetchfonts.py" "$HREF" "$DIR"
