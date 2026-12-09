@@ -1,5 +1,35 @@
 # Upgrading
 
+## 0.34 → 0.35 (laravel-kit 0.35)
+
+Text messages, `Okjt\Kit\Messaging\Sms`, lifted from Wisdom Nursery's alerts:
+SMS through Africa's Talking, with every attempt in a message log. Off by
+default; nothing changes for a project that doesn't declare the switch.
+`composer require okjt/laravel-kit:^0.35`.
+
+- Publish and run the migration (`okjt_message_log`):
+  `php artisan vendor:publish --tag=okjt-migrations && php artisan migrate`.
+- Declare the switch in `okjt.switches` (`'sms' => ['label' => 'Text messages',
+  'default' => true]`) and set `OKJT_SMS_USERNAME`, `OKJT_SMS_API_KEY`, and
+  `OKJT_SMS_SENDER_ID` once Africa's Talking approves a sender name.
+  `OKJT_SMS_ENV=production` to go live; until then texts reach Africa's
+  Talking's simulator only.
+- Send: `app(Sms::class)->queue($phone, $text, 'order_ready', $order)` (in the
+  background, after the transaction commits, three tries) or `send()` (now;
+  returns the log entry, throws `SmsException` when refused). Kenyan numbers in
+  any usual form are accepted; other countries need `+` and the country code.
+- Switched off or not set up, a text is logged as `skipped`, never retried.
+- The log holds phone numbers and message text: kept 365 days
+  (`okjt.messaging.keep_days`). Add `MessageLogRetention` to
+  `okjt.privacy.retention` so the privacy page lists it and `okjt:retention`
+  clears it, or schedule `model:prune`.
+- Health page: `'checks' => ['sms' => Okjt\Kit\Messaging\Sms\SmsCheck::class]`
+  under `okjt.health`.
+- Tests: `$this->app->instance(SmsGateway::class, $fake = new FakeSmsGateway)`;
+  `$fake->sent`, `$fake->refuse`, `$fake->configured`.
+- A project whose `config/okjt.php` sets anything adds the whole `sms` and
+  `messaging` arrays (top-level keys replace the kit's).
+
 ## 0.33 → 0.34 (laravel-kit 0.34)
 
 Commerce, `Okjt\Kit\Commerce`, lifted from Wisdom Nursery (built there as a

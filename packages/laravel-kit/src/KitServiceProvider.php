@@ -45,6 +45,9 @@ class KitServiceProvider extends ServiceProvider
         $this->app->bind(MpesaGateway::class, fn ($app) => $app->make(config('okjt.mpesa.gateway', DarajaGateway::class)));
         $this->app->bind(PayeeShortcodes::class, fn ($app) => $app->make(config('okjt.mpesa.payees', SettingsPayeeShortcodes::class)));
 
+        // Text messages: the gateway the config names.
+        $this->app->bind(\Okjt\Kit\Messaging\Sms\SmsGateway::class, fn ($app) => $app->make(config('okjt.sms.gateway', \Okjt\Kit\Messaging\Sms\AfricasTalkingGateway::class)));
+
         // Commerce: the business's settings, read by the class the config names.
         $this->app->bind(CommerceSettings::class, function ($app) {
             $class = config('okjt.commerce.settings', CommerceSettings::class);
