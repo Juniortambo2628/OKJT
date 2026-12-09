@@ -346,6 +346,35 @@ return [
     ],
 
     /*
+     * Text messages (Okjt\Kit\Messaging\Sms, from Wisdom Nursery): SMS
+     * through Africa's Talking. Off until the S2 switch named here is
+     * declared in okjt.switches and turned on. env: sandbox (texts reach the
+     * simulator only) or production. sender_id: the approved sender name,
+     * or null for the shared one. gateway: the class that sends.
+     */
+    'sms' => [
+        'switch' => 'sms',
+        'env' => env('OKJT_SMS_ENV', 'sandbox'),
+        'username' => env('OKJT_SMS_USERNAME', 'sandbox'),
+        'api_key' => env('OKJT_SMS_API_KEY'),
+        'sender_id' => env('OKJT_SMS_SENDER_ID'),
+        'base_urls' => [
+            'sandbox' => 'https://api.sandbox.africastalking.com',
+            'production' => 'https://api.africastalking.com',
+        ],
+        'http_timeout' => 20,
+        'gateway' => Okjt\Kit\Messaging\Sms\AfricasTalkingGateway::class,
+    ],
+
+    /*
+     * The message log (Okjt\Kit\Messaging\MessageLog): every text sent,
+     * failed or skipped. It holds phone numbers and message text, so it is
+     * cleared after keep_days (null keeps it): model:prune, or add
+     * MessageLogRetention to privacy.retention.
+     */
+    'messaging' => ['keep_days' => 365],
+
+    /*
      * Commerce (Okjt\Kit\Commerce, from Wisdom Nursery): quotes priced from
      * a project's own products (Sellable), taxes, a pay link paid with the
      * M-Pesa prompt above, and the invoice once paid. Amounts in cents.
