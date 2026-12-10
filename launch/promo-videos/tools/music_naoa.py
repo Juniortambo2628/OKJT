@@ -2,7 +2,7 @@ import os
 import numpy as np, wave
 SR=44100; BPM=96; BEAT=60/BPM; BAR=4*BEAT; NBARS=int(os.environ.get('BARS',12)); L=int(round(NBARS*BAR*SR)); TAIL=int(4*SR)
 N=L+TAIL
-rng=np.random.default_rng(7)
+rng=np.random.default_rng(int(os.environ.get('SEED',7)))   # SEED varies the melody for Naoa's other videos
 L_=np.zeros(N); R_=np.zeros(N)
 def mtof(m): return 440*2**((m-69)/12)
 def add(sig,start,pan=0.0,gain=1.0):

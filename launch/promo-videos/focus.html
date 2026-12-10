@@ -31,6 +31,10 @@ const cv = document.getElementById('c'); cv.width = W; cv.height = H;
 const ctx = cv.getContext('2d');
 const FONT = F.font || 'Figtree', INK = F.ink || '#fff', ACC = F.accent || T.css['--accent'], MUTED = F.muted || 'rgba(255,255,255,.72)';
 const WASH = F.wash || 'rgba(14,11,8,.58)';
+// Optional, per product (defaults keep the original look): a script face for 'script' lines, the weight
+// of the other lines, the eyebrow's face, and the glow and chip outline colours (as 'rgba(r,g,b,').
+const SCRIPT = F.scriptFont, SERIF_W = F.serifWeight || 700, EYE = F.eyebrowFont || FONT;
+const GLOW = F.glow || 'rgba(235,200,130,', CHIPLINE = F.chipLine || 'rgba(235,200,130,.45)';
 
 // ---------- maths ----------
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -42,16 +46,17 @@ const mod = (a, n) => ((a % n) + n) % n;
 // ---------- images ----------
 const IM = {};
 const load = (n, src) => new Promise((res) => { const im = new Image(); im.onload = () => { IM[n] = im; res(); }; im.onerror = () => res(); im.src = src; });
-await Promise.all([...P.shots.map((n) => load(n, `screens/${n}.jpg`)), load('__logo', P.brand.logo)]);
+await Promise.all([...P.shots.map((n) => load(n, `screens/${n}.jpg`)), load('__logo', P.brand.logo), ...(F.coverLogo ? [load('__coverLogo', F.coverLogo)] : [])]);
 const FONTS_HREF = F.fontsHref || T.fontsHref; // the product's own web font, when it has one
 if (FONTS_HREF) { const l = document.getElementById('gfonts'); if (l.href !== FONTS_HREF) await new Promise((r) => { l.onload = r; l.onerror = r; l.href = FONTS_HREF; setTimeout(r, 8000); }); }
 try { await Promise.all(['800 60px', '700 60px', '600 30px', '400 30px'].map((f) => document.fonts.load(`${f} ${FONT}`))); } catch (e) {}
+try { await Promise.all([...(SCRIPT ? [document.fonts.load(`400 80px ${SCRIPT}`)] : []), ...(EYE !== FONT ? [document.fonts.load(`600 30px ${EYE}`)] : [])]); } catch (e) {}
 
 // A scene's picture at u (0..1): the two neighbouring frames of a recording, or a still.
 function frames(src, u) {
   if (src.still) return [[src.still, 1]];
   const a = src.a ?? 0, b = src.b ?? 1, n = src.n;
-  const f = lerp(a, b, clamp(u)) * (n - 1), i = Math.floor(f), k = f - i;
+  const f = lerp(a, b, clamp(u)) * (n - 1), i = src.blend === false ? Math.round(f) : Math.floor(f), k = src.blend === false ? 0 : f - i;
   const nm = (j) => `${src.seq}_${String(Math.min(n - 1, j)).padStart(2, '0')}`;
   return k > .02 && i + 1 < n ? [[nm(i), 1], [nm(i + 1), k]] : [[nm(i), 1]];
 }
@@ -77,7 +82,7 @@ function background(scene, u, alpha) {
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, T.bg[0]); g.addColorStop(1, T.bg[1]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const r = ctx.createRadialGradient(W / 2, H * .42, 0, W / 2, H * .42, W * .8);
-    r.addColorStop(0, 'rgba(235,200,130,.16)'); r.addColorStop(1, 'rgba(235,200,130,0)');
+    r.addColorStop(0, `${GLOW}.16)`); r.addColorStop(1, `${GLOW}0)`);
     ctx.fillStyle = r; ctx.fillRect(0, 0, W, H); ctx.restore(); return;
   }
   const ar = aspectOf(scene.src), sw = small.width, sh = small.height;
@@ -102,7 +107,7 @@ function wrap(words, font, max) {
 }
 // Words resolve out of blur one after another; the block leaves into blur.
 function headline(scene, lt, vis, center) {
-  let y = center ? H * (SQUARE ? .6 : .6) : (SQUARE ? 70 : 150); let i = 0;
+  let y = scene.y != null ? H * (SQUARE && scene.ySquare != null ? scene.ySquare : scene.y) : center ? H * (SQUARE ? .6 : .6) : (SQUARE ? 70 : 150); let i = 0;
   const word = (txt, font, color, x, yy) => {
     const k = easeOut((lt - .12 - i * .055) / .5); i++;
     const a = Math.min(k, vis); if (a <= 0) return;
@@ -111,7 +116,7 @@ function headline(scene, lt, vis, center) {
     ctx.fillText(txt, x, yy + (1 - k) * 18); ctx.restore();
   };
   if (scene.eyebrow) {
-    const f = `600 ${Math.round(27 * S)}px ${FONT}`; ctx.font = f; ctx.letterSpacing = `${(5 * S).toFixed(1)}px`;
+    const f = `600 ${Math.round(27 * S)}px ${EYE}`; ctx.font = f; ctx.letterSpacing = `${(5 * S).toFixed(1)}px`;
     const txt = (center ? '' : '— ') + scene.eyebrow.toUpperCase(); const tw = ctx.measureText(txt).width;
     word(txt, f, ACC, center ? (W - tw) / 2 : PAD, y); ctx.letterSpacing = '0px'; y += 34 * S + 30 * S;
   }
@@ -125,8 +130,8 @@ function headline(scene, lt, vis, center) {
       ctx.fillStyle = '#16110b'; ctx.font = f; ctx.fillText(text, px + 35 * S, py + ph / 2 + 12 * S); ctx.restore();
       y += ph + 24 * S; continue;
     }
-    const size = Math.round((kind === 'script' ? 84 : 80) * S * (center ? 1.05 : 1));
-    const f = `${kind === 'script' ? 800 : 700} ${size}px ${FONT}`;
+    const size = Math.round((kind === 'script' ? 84 : 80) * S * (center ? 1.05 : 1) * (scene.scale || 1) * (kind === 'script' && SCRIPT ? 1.3 : 1));
+    const f = kind === 'script' && SCRIPT ? `400 ${size}px ${SCRIPT}` : `${kind === 'script' ? 800 : SERIF_W} ${size}px ${FONT}`;
     const rows = wrap(text.split(' '), f, W - PAD * 2);
     for (const row of rows) {
       y += size * 1.04; ctx.font = f; const sp = ctx.measureText(' ').width;
@@ -170,7 +175,7 @@ function chips(list, lt, vis, cy) {
     const k = easeOut((lt - .7 - i * .12) / .45), a = Math.min(k, vis);
     if (a > 0) {
       ctx.save(); ctx.globalAlpha = a; ctx.filter = `blur(${((1 - k) * 8).toFixed(1)}px)`; const yy = cy + (1 - k) * 16;
-      ctx.fillStyle = 'rgba(20,16,12,.72)'; ctx.strokeStyle = 'rgba(235,200,130,.45)'; ctx.lineWidth = 2;
+      ctx.fillStyle = 'rgba(20,16,12,.72)'; ctx.strokeStyle = CHIPLINE; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect(x, yy, ws[i], ph, ph / 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = INK; ctx.font = f; ctx.fillText(c, x + 24 * S, yy + ph / 2 + 10 * S); ctx.restore();
     }
@@ -180,6 +185,25 @@ function chips(list, lt, vis, cy) {
 
 // ---------- one frame ----------
 const SC = P.scenes;
+// A cover: a full-bleed photo, sharp, drifting slowly, darkened under the words; opens a video.
+// scene.cover = { img, zoom: [from, to], focus: [x, y], logo: true }. A cover at 0 s starts fully shown,
+// so the first frame (a feed's thumbnail) already carries the headline.
+function cover(s, u, a) {
+  const c = s.cover, im = IM[c.img]; if (!im) return;
+  const [z0, z1] = c.zoom || [1.04, 1.14], [fx, fy] = c.focus || [.5, .5], z = lerp(z0, z1, ease(u));
+  const ar = im.naturalWidth / im.naturalHeight; let dw = W, dh = W / ar; if (dh < H) { dh = H; dw = H * ar; }
+  dw *= z; dh *= z;
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.drawImage(im, (W - dw) * fx, (H - dh) * fy, dw, dh);
+  const g = ctx.createLinearGradient(0, H * .3, 0, H); g.addColorStop(0, 'rgba(12,8,5,0)'); g.addColorStop(.55, 'rgba(12,8,5,.62)'); g.addColorStop(1, 'rgba(12,8,5,.9)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const t = ctx.createLinearGradient(0, 0, 0, H * .22); t.addColorStop(0, 'rgba(12,8,5,.55)'); t.addColorStop(1, 'rgba(12,8,5,0)');
+  ctx.fillStyle = t; ctx.fillRect(0, 0, W, H * .22);
+  const lg = c.logo && (IM.__coverLogo || IM.__logo);
+  if (lg) { const lw = W * (SQUARE ? .2 : .26), lh = lw * lg.naturalHeight / lg.naturalWidth; ctx.drawImage(lg, PAD, (SQUARE ? 56 : 110), lw, lh); }
+  ctx.restore();
+}
+
 function at(t) { for (let i = 0; i < SC.length; i++) if (t >= SC[i].t0 && t < SC[i].t1) return i; let j = SC.findIndex((s) => s.t0 > t); return j < 0 ? SC.length - 1 : j; }
 function frame(t) {
   t = mod(t, LOOP); const i = at(t), s = SC[i], prev = SC[(i - 1 + SC.length) % SC.length];
@@ -190,6 +214,10 @@ function frame(t) {
   const bk = ease((t - s.t0 + .25) / .7);
   if (bk < 1) background(prev, 1, 1);
   background(s, u, bk < 1 ? bk : 1);
+  if (s.cover) {
+    const first = s.t0 === 0, lt2 = first ? lt + 1.6 : lt, vis2 = first ? ease((s.t1 - t) / .45) : vis;
+    cover(s, u, vis2); headline(s, lt2, vis2, s.cover.align === 'center'); return;
+  }
   const center = s.pos === 'bottom';
   if (center) {
     const lg = IM.__logo; if (lg) {
