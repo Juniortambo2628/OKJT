@@ -6,7 +6,7 @@ import numpy as np
 from scipy.signal import lfilter
 
 preset, out = sys.argv[1], sys.argv[2]
-preset = {'integrations': 'reel', 'tibu': 'najenga'}.get(preset, preset)   # the newer videos reuse a preset's music
+preset = {'integrations': 'reel', 'sectors': 'reel', 'tibu': 'najenga'}.get(preset, preset)   # the newer videos reuse a preset's music
 SR = 44100; BPM = 96; BEAT = 60 / BPM; BAR = 4 * BEAT; NB = int(os.environ.get('BARS', 12))
 L = int(round(NB * BAR * SR)); TAIL = int(3 * SR); N = L + TAIL
 rng = np.random.default_rng({'tenafi': 3, 'tfe': 5, 'najenga': 9, 'reel': 11}[preset])
