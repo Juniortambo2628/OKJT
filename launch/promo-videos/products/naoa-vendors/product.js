@@ -22,7 +22,7 @@
   ];
   let t = 3.2;
   const scenes = S.map(([k, d, device, eyebrow, a, b, name, crop, chips]) => {
-    const s = { id: k, src: { seq: `rec_${k}`, n: N[k] }, device, name, t0: +t.toFixed(2), t1: +(t + d).toFixed(2), eyebrow, lines: [['serif', a], ['script', b]], ...(crop ? { crop } : {}), ...(chips ? { chips } : {}) };
+    const s = { id: k, src: { seq: `rec_${k}`, n: N[k], ...(device === 'phone' ? { blend: false } : {}) }, device, name, t0: +t.toFixed(2), t1: +(t + d).toFixed(2), eyebrow, lines: [['serif', a], ['script', b]], ...(crop ? { crop } : {}), ...(chips ? { chips } : {}) };
     t += d; return s;
   });
   window.PROMO = {
