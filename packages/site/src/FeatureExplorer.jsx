@@ -23,7 +23,7 @@ export default function FeatureExplorer({
   const active = groups.find((g) => g.id === activeId) || groups[0];
 
   return (
-    <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
       <div role="tablist" aria-label={label} aria-orientation="vertical" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:block lg:space-y-1 lg:overflow-visible lg:border-l lg:border-line-strong lg:px-0 lg:pb-0 lg:col-span-3">
         {groups.map((group) => {
           const selected = group.id === active.id;

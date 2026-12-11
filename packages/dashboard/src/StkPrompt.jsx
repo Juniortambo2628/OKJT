@@ -131,7 +131,7 @@ export default function StkPrompt({ send, amount = '', maxAmount, fixedAmount = 
   return (
     <form onSubmit={submit} className="space-y-4">
       <p className="text-sm text-soft">{intro ?? `The payer gets a prompt on their phone to pay ${to}. The payment shows here once M-Pesa confirms it.`}</p>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <AdminInput label="Payer's Safaricom number" type="tel" autoComplete="tel" required placeholder="0712 345 678" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
         <AdminInput label="Amount (KES)" type="number" min="1" max={maxAmount || undefined} step="1" required readOnly={fixedAmount} value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
       </div>

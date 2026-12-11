@@ -115,7 +115,7 @@ export default function AdminSiteSettings({
   if (!current) return <EmptyState message="No settings yet." />;
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[15rem_1fr]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[15rem_1fr]">
       <nav aria-label="Settings groups" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0">
         {groups.map((g) => (
           <button key={g.id} type="button" onClick={() => choose(g.id)} aria-current={current.id === g.id ? 'page' : undefined}
@@ -131,7 +131,7 @@ export default function AdminSiteSettings({
           <section key={section.title ?? i} className={i ? 'mt-8 border-t border-tone-100 pt-6' : 'mt-6'}>
             {section.title && <h3 className="text-base font-medium text-ink">{section.title}</h3>}
             {section.description && <p className="mt-1 text-sm text-tone-500">{section.description}</p>}
-            <div className={`grid gap-5 md:grid-cols-2 ${section.title || section.description ? 'mt-4' : ''}`}>
+            <div className={`grid grid-cols-1 gap-5 md:grid-cols-2 ${section.title || section.description ? 'mt-4' : ''}`}>
               {section.fields.map((field) => (
                 <div key={field.key} className={WIDE.includes(field.type) ? 'md:col-span-2' : ''}>
                   <SettingField field={field} value={valueOf(field)} mediaPath={mediaPath} onChange={(v) => setDraft((d) => ({ ...d, [field.key]: v }))} />

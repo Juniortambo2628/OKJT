@@ -71,7 +71,7 @@ export default function AdminPageCopy({ path = '/admin/page-copy', sectionLabel 
   const edited = current.fields.filter((f) => f.value).length;
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[15rem_1fr]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[15rem_1fr]">
       <nav aria-label="Page sections" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0">
         {sections.map((s) => (
           <button key={s.key} type="button" onClick={() => choose(s.key)} aria-current={current.key === s.key ? 'page' : undefined}

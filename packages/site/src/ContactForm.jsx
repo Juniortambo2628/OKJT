@@ -74,7 +74,7 @@ export default function ContactForm({ endpoint = '/api/contact', submit, topics 
   return (
     <form onSubmit={send} noValidate className={`space-y-4 ${className}`}>
       {state.problem && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{state.problem}</p>}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {field('name', words.name, <input id={`${id}-name`} name="name" autoComplete="name" required maxLength={100} value={values.name} onChange={set('name')} className={fieldClass} {...describe('name')} />)}
         {field('email', words.email, <input id={`${id}-email`} name="email" type="email" autoComplete="email" required maxLength={150} value={values.email} onChange={set('email')} className={fieldClass} {...describe('email')} />)}
       </div>

@@ -109,7 +109,7 @@ export default function AdminPrivacy({ path = '/admin/privacy' }) {
           <form onSubmit={submit} className="space-y-3 rounded-2xl border border-tone-100 bg-surface p-4">
             <p className="text-sm text-soft">A request that came by phone, message or letter.</p>
             <AdminInput label="Name" value={form.name} onChange={set('name')} required maxLength={120} />
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <AdminInput label="Email" type="email" value={form.email} onChange={set('email')} maxLength={191} />
               <AdminInput label="Phone" type="tel" value={form.phone} onChange={set('phone')} maxLength={50} />
             </div>

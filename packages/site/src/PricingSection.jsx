@@ -16,7 +16,7 @@ export default function PricingSection({ id = 'pricing', eyebrow = 'Pricing', ti
           title={title}
           text={text}
         />
-        <div className="mx-auto mt-14 grid max-w-5xl gap-6 md:grid-cols-2">
+        <div className="mx-auto mt-14 grid grid-cols-1 max-w-5xl gap-6 md:grid-cols-2">
           {plans.map((plan) => (
             <div
               key={plan.id}

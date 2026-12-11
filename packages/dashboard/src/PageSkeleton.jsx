@@ -34,7 +34,7 @@ export function PageSkeletonShape({ variant = DEFAULT_SKELETON_VARIANT }) {
     return (
       <>
         <Hero />
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <Panel lines={8} className="lg:col-span-2" />
           <Panel lines={4} />
         </div>
@@ -55,7 +55,7 @@ export function PageSkeletonShape({ variant = DEFAULT_SKELETON_VARIANT }) {
     return (
       <>
         <Hero />
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
             <div key={i} className="space-y-3 rounded-2xl border border-tone-100 bg-surface/50 p-4">
               <div className={`${BLOCK} aspect-video`} />
@@ -73,7 +73,7 @@ export function PageSkeletonShape({ variant = DEFAULT_SKELETON_VARIANT }) {
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => <div key={i} className={`${BLOCK} h-24`} />)}
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Panel lines={6} />
         <Panel lines={4} />
       </div>

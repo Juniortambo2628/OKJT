@@ -8,7 +8,7 @@ export default function FaqSection({ id = 'faq', items, eyebrow = 'FAQ', title =
   const [openIndex, setOpenIndex] = useState(0);
   return (
     <section id={id} className={`${SECTION_OFFSET} py-24`}>
-      <Container className="grid gap-12 lg:grid-cols-12">
+      <Container className="grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <SectionHeading eyebrow={eyebrow} title={title} text={text} align="left" className="lg:sticky lg:top-28" />
         </div>

@@ -22,7 +22,7 @@ export default function AuthLayout({ title, subtitle, children, footer, brand, b
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45 }}
-        className={`w-full ${aside ? 'max-w-6xl grid lg:grid-cols-2' : 'max-w-xl grid'} gap-3 p-3 rounded-[2rem] bg-paper border border-surface shadow-[0_30px_80px_-30px_color-mix(in_srgb,var(--okjt-shadow,var(--color-body))_35%,transparent)]`}
+        className={`w-full ${aside ? 'max-w-6xl grid grid-cols-1 lg:grid-cols-2' : 'max-w-xl grid'} gap-3 p-3 rounded-[2rem] bg-paper border border-surface shadow-[0_30px_80px_-30px_color-mix(in_srgb,var(--okjt-shadow,var(--color-body))_35%,transparent)]`}
       >
         <section className="flex flex-col px-5 py-8 sm:px-10 lg:px-14 lg:py-12">
           <div className="flex items-center justify-between gap-4">

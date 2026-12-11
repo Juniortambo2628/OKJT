@@ -21,7 +21,7 @@ export default function ShowcaseCarousel({ eyebrow, title, text, items }) {
   const shape = MEDIA[item.media]?.phone ? 'mx-auto aspect-[9/16] max-w-xs' : 'aspect-[4/3]';
 
   return (
-    <div className="grid items-center gap-12 lg:grid-cols-2">
+    <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
       <div>
         <SectionHeading eyebrow={eyebrow} title={title} text={text} align="left" />
         <div className="mt-8 flex items-center gap-3">
