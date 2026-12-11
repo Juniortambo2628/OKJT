@@ -1,5 +1,21 @@
 # Upgrading
 
+## 0.36 → 0.36.1 (site 0.7.1, dashboard 0.25.1)
+
+A fix for phones, from naoa-dt: a grid with columns only from a breakpoint up
+(`grid lg:grid-cols-2`) has one `auto` column on a phone, and that column grows
+to its widest unbroken line (a long name, an email, a URL), so cards spill past
+the screen and the page pans sideways. Nothing to change in a project; update
+to pick it up. Nothing moves when content fits.
+
+- The kit's 25 such grids in `@okjt/site` and `@okjt/dashboard` now also have
+  `grid-cols-1`.
+- `AdminCard` is `min-w-0`, so it can shrink in a project's own grids and flex
+  rows too.
+- In your own code: write `grid grid-cols-1 lg:grid-cols-2`, never
+  `grid lg:grid-cols-2`. To find them:
+  `grep -rnE '\bgrid\b[^"]*:grid-cols-' src | grep -v 'grid-cols-1'`.
+
 ## 0.35 → 0.36 (laravel-kit 0.36)
 
 WhatsApp template messages, `Okjt\Kit\Messaging\WhatsApp`, lifted from Wisdom
