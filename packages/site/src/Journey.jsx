@@ -29,7 +29,7 @@ export function JourneyGlance({ journey }) {
 export function JourneyChapter({ chapter, index, detailsLabel = 'The nitty-gritty', tipLabel = 'Good to know' }) {
   const phone = useMedia(chapter.media)?.phone;
   return (
-    <article id={chapter.id} className={`${SECTION_OFFSET} grid gap-8 border-t border-line py-14 first:border-t-0 first:pt-0 lg:grid-cols-12 lg:gap-12 lg:py-16`}>
+    <article id={chapter.id} className={`${SECTION_OFFSET} grid grid-cols-1 gap-8 border-t border-line py-14 first:border-t-0 first:pt-0 lg:grid-cols-12 lg:gap-12 lg:py-16`}>
       <div className={`lg:sticky lg:top-40 lg:self-start ${phone ? 'lg:col-span-5' : 'lg:col-span-7'}`}>
         <MediaFrame media={chapter.media} className={phone ? 'max-w-[16rem]' : ''} />
       </div>

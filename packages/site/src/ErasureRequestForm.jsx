@@ -86,7 +86,7 @@ export default function ErasureRequestForm({ endpoint = '/api/erasure-requests',
       {state.problem && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{state.problem}</p>}
       {field('name', words.name, <input id={`${id}-name`} name="name" autoComplete="name" required maxLength={120} value={values.name} onChange={set('name')} className={fieldClass} {...describe('name')} />)}
       {phone && <p id={hint} className="text-sm text-soft">{words.either}</p>}
-      <div className={phone ? 'grid gap-4 sm:grid-cols-2' : ''}>
+      <div className={phone ? 'grid grid-cols-1 gap-4 sm:grid-cols-2' : ''}>
         {field('email', words.email, <input id={`${id}-email`} name="email" type="email" autoComplete="email" required={!phone} maxLength={191} value={values.email} onChange={set('email')} className={fieldClass} {...describe('email', hint)} />)}
         {phone && field('phone', words.phone, <input id={`${id}-phone`} name="phone" type="tel" autoComplete="tel" maxLength={50} value={values.phone} onChange={set('phone')} className={fieldClass} {...describe('phone', hint)} />)}
       </div>

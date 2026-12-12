@@ -50,7 +50,7 @@ export default function SiteFooter({ cta = true }) {
             {footer.watermark}
           </div>
           <Container className="relative py-14 lg:py-20">
-            <div className="grid gap-12 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
               <div className="lg:col-span-4">
                 <Logo light />
                 <div className="mt-5 max-w-sm text-sm leading-relaxed text-white/65">
@@ -82,7 +82,7 @@ export default function SiteFooter({ cta = true }) {
               </div>
             </div>
 
-            <div className="mt-14 grid gap-3 sm:grid-cols-3">
+            <div className="mt-14 grid grid-cols-1 gap-3 sm:grid-cols-3">
               {footer.promises.map((promise) => {
                 const Icon = promise.icon;
                 return (

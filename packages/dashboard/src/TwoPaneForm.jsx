@@ -142,7 +142,7 @@ export default function TwoPaneForm({
                     <button type="button" className="text-sm text-accent hover:underline" onClick={() => go(s.id)}>Change</button>
                   </div>
                   {rows.length ? (
-                    <dl className="mt-1 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[10rem_1fr]">
+                    <dl className="mt-1 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[10rem_1fr]">
                       {rows.map(([label, value]) => (
                         <div key={label} className="contents">
                           <dt className="text-tone-500">{label}</dt>

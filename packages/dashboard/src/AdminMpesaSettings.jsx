@@ -83,7 +83,7 @@ export default function AdminMpesaSettings({ path = '/admin/mpesa' }) {
           <option value="paybill">Paybill</option>
           <option value="till">Till (Buy Goods)</option>
         </AdminSelect>
-        <div className={form.type === 'till' ? 'grid gap-3 sm:grid-cols-2' : ''}>
+        <div className={form.type === 'till' ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : ''}>
           <AdminInput label={form.type === 'till' ? 'Store number' : 'Paybill number'} inputMode="numeric" value={form.shortcode} onChange={set('shortcode')} maxLength={7} />
           {form.type === 'till' && <AdminInput label="Till number" inputMode="numeric" value={form.till_number} onChange={set('till_number')} maxLength={8} required />}
         </div>

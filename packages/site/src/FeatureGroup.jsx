@@ -18,7 +18,7 @@ export default function FeatureGroup({ group, index }) {
   return (
     <section id={group.id} className={`${SECTION_OFFSET} py-20 lg:py-28`}>
       <Container>
-        <div className="grid items-end gap-8 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <div className="flex items-center gap-3">
               <span className="font-display text-sm font-semibold text-accent-soft">{String(index + 1).padStart(2, '0')}</span>
@@ -45,7 +45,7 @@ export default function FeatureGroup({ group, index }) {
           </div>
         </div>
 
-        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {group.features.map((feature) => (
             <article key={feature.title} className="flex flex-col rounded-[1.75rem] border border-line bg-surface p-6 sm:p-7">
               <h3 className="!font-display text-xl !font-medium !text-ink">{feature.title}</h3>

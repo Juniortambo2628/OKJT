@@ -81,7 +81,7 @@ export default function LegalPage({ title, intro, sections }) {
       <SectionNav label="Contents" numbered className="lg:hidden" sections={sections.map((s) => ({ id: s.id, label: s.title }))} />
 
       <Container className="pb-16 pt-8 lg:pt-0">
-        <div className="mt-4 grid gap-10 lg:mt-12 lg:grid-cols-12">
+        <div className="mt-4 grid grid-cols-1 gap-10 lg:mt-12 lg:grid-cols-12">
           <aside className="lg:col-span-4 xl:col-span-3"><Sidebar sections={sections} active={active} /></aside>
 
           <article className="okjt-card rounded-[2rem] bg-surface p-6 sm:p-10 lg:col-span-8 xl:col-span-9 xl:p-14">
