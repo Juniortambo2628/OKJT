@@ -20,7 +20,7 @@ if [ -f "$DIR/music.wav" ] && [ "$2" != preview ]; then
 fi
 if [ ! -f "$DIR/music.wav" ]; then
   if [ "$P" = naoa ]; then BARS=${BARS:-12} python3 "$T/music_naoa.py" "$DIR/music44.wav"
-  elif [ -f "$DIR/music.env" ]; then (. "$DIR/music.env"; BARS=${BARS:-$(python3 -c "import math; print(max(12, math.ceil($SECS / 2.5)))")} SEED=$SEED python3 "$T/$SCRIPT" "$DIR/music44.wav"); else BARS=${BARS:-$(python3 -c "import math; print(max(12, math.ceil($SECS / 2.5)))")} python3 "$T/music2.py" "$P" "$DIR/music44.wav"; fi
+  elif [ -f "$DIR/music.env" ]; then (. "$DIR/music.env"; BARS=${BARS:-$(python3 -c "import math; print(max(12, math.ceil($SECS / 2.5)))")} SEED=$SEED python3 "$T/${SCRIPT:-music2.py}" ${PRESET:+"$PRESET"} "$DIR/music44.wav"); else BARS=${BARS:-$(python3 -c "import math; print(max(12, math.ceil($SECS / 2.5)))")} python3 "$T/music2.py" "$P" "$DIR/music44.wav"; fi
   ffmpeg -y -loglevel error -i "$DIR/music44.wav" -ar 32000 "$DIR/music.wav" && rm "$DIR/music44.wav"
 fi
 cd "$T"

@@ -14,4 +14,4 @@ The windows used (flow, from s, to s, scene s): site 0–6.5 (5.0), newevent 0.3
 branding 0.4–7.1 (5.0), school 0.2–6.9 (5.2), checkin 0.2–6.2 (4.6), teams 0.2–6.9 (5.2), live 0.3–5.9 (4.4),
 mentor 1.0–6.8 (4.8), wall 10.0–15.9 (4.6), judge 0–6.3 (5.0). The raw frames are 40 ms apart, so frame i of a
 scene is raw frame round((from + (to − from) · i / (n − 1)) / 0.04), written as `screens/rec_<scene>_NN.jpg`.
-The music: `BARS=27 python3 tools/music2.py reel music44.wav`, resampled to 32 kHz as `music.wav`.
+The music: `music.env` (the reel preset of `tools/music2.py`); `render.sh` makes it when `music.wav` is missing.
