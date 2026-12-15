@@ -251,6 +251,60 @@ Tena-host repo (Nov 2026), both in Kevin's Gmail.
 
 ---
 
+## Hatua: every step of a hackathon for teens, from sign-up to stage
+
+**Status:** live at hatua.okjtech.co.ke (15 December 2026). Built first as the
+platform for Lawyers Hub's GenAlpha Hackathon at the Toto Tech Fest, Africa Law
+Tech Festival (13 December 2026), which still runs on it at
+genalpha.okjtech.co.ke. The same code serves both sites. Payments run through
+Paystack in test mode until the live key is added; don't say paid plans can be
+bought online until then.
+
+**The name.** *Hatua* is Kiswahili for "step"; *hatua kwa hatua*, "step by
+step", is its line.
+
+**The problem.** A hackathon for teenagers asks a lot of a small team on one
+day: consent for every child before they join a team, teams and mentors,
+judges who score alike, a room that knows what's next. On paper it all lands
+at the door, and the teens' answers rarely reach the people who set the
+question.
+
+**Who it is for.** Schools and clubs running their own hackathon or
+innovation day, and programmes that run them for many schools: county
+programmes, school networks, festivals and NGOs. Built for teenagers; works for
+university students and adults too.
+
+**What it does** (the six steps on its product page): set up the event from a
+template; registration and consent (a parent's link, a school representative
+with a list, or the adult themselves; kiosks for walk-ins; passes with codes);
+teams (a one-tap draw, groups kept together, or by hand, with a mentor each);
+the challenge (the organisers' own questions, one at a time, with the mentor
+typing, and a clickable phone prototype); judging (weighted criteria, a
+practice deck first, a shortlist that pitches on stage, a room vote); after the
+day (certificates, a report of every team's answers, personal details deleted
+on a set date). English, Kiswahili and French on public pages.
+
+**Safeguarding.** Codes, not names, on team screens and the wall; what teens
+write is checked for names, numbers, links and unkind words; a safeguarding
+lead sees what organisers see.
+
+**The first event (facts from the product page):** more than 60 students in
+teams, each with a mentor; five shortlisted teams pitched on the main stage;
+every team's answers went to the people writing the rules. The question: how
+should the law keep children safe online, and how can children help shape it?
+What slowed the door that day (registration and consent) led to three ways to
+consent, school lists and kiosks.
+
+**Plans (prices are drafts, in KES):** Starter free (1 live event, 60
+participants); School 4,000 a month or 40,000 a year (5 events a year, 250
+participants, own branding, kiosks); Network 15,000 a month (no event limit,
+1,000 participants, own web address); Enterprise by agreement.
+
+**Articles:** "Hatua kwa hatua: a hackathon, step by step" (draft, not
+published).
+
+---
+
 ## Not yet written up
 
 
