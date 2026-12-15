@@ -1,0 +1,11 @@
+import { chromium, open, BASE, sleep } from './lib.mjs';
+const b = await chromium.launch();
+const { p } = await open(b, 'organiser', 'laptop');
+await p.goto(BASE + '/admin/event/basics', { waitUntil: 'networkidle' });
+await p.fill('#name', 'Nairobi Schools Hackathon');
+const parent = p.getByLabel(/Part of a bigger event/); if (await parent.count()) await parent.fill('');
+await p.getByRole('button', { name: /^Save$/ }).first().click();
+await sleep(1500);
+await p.goto(BASE + '/wall/e2e-wall-token', { waitUntil: 'networkidle' }); await sleep(800);
+await p.screenshot({ path: 'pv_wall.png' });
+await b.close();
