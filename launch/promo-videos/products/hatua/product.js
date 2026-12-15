@@ -5,6 +5,7 @@
    are settled, so no prices are shown.
    Recorded in the real app (HATUA_INSTALL=hatua, scripts/e2e-server.sh) with its sample data; the sample event
    renamed "Nairobi Schools Hackathon". Phones scroll by real touch drags; scenes play at about 1.3x.
+   Logos: the owner's design (Hatua-Logo-1/2, 15 Dec): the teal tile on the photo, white and black on the teal ending.
    Opens on a full-bleed photo of a team with coloured cards, unlike the product page's hall. */
 (function () {
   const seqN = (p, n) => Array.from({ length: n }, (_, i) => `${p}_${String(i).padStart(2, '0')}`);
@@ -35,11 +36,11 @@
     focus: {
       ink: '#F2FAF8', accent: '#5CD6C4', muted: 'rgba(242,250,248,.72)',
       font: 'Ubuntu', serifWeight: 500, eyebrowFont: '"IBM Plex Sans"',
-      wash: 'rgba(6,24,22,.62)', glow: 'rgba(92,214,196,', chipLine: 'rgba(92,214,196,.5)',
+      wash: 'rgba(6,24,22,.62)', coverLogo: 'logo_light.png', glow: 'rgba(92,214,196,', chipLine: 'rgba(92,214,196,.5)',
     },
-    brand: { logo: 'logo_light.png', logoH: 1.6 },
+    brand: { logo: 'logo_onteal.png', logoH: 1.6 },
     theme: {
-      bg: ['#0F3A35', '#061412'],
+      bg: ['#0F766E', '#0A4A45'],
       fontsHref: 'https://fonts.googleapis.com/css2?family=Ubuntu:wght@500;700&family=IBM+Plex+Sans:wght@600&display=swap',
       fontLoads: ['500 40px Ubuntu', '700 40px Ubuntu', '600 20px "IBM Plex Sans"'],
       css: { '--accent': '#5CD6C4' },
@@ -51,7 +52,7 @@
         eyebrow: 'Hatua kwa hatua · step by step', lines: [['serif', 'From sign-up'], ['script', 'to stage.']] },
       ...scenes,
       { id: 'outro', name: 'Hatua', t0: +(t + .1).toFixed(2), t1: +(t + 5).toFixed(2), pos: 'bottom', chapter: false, scale: 1.35,
-        eyebrow: 'Every step of your hackathon', lines: [['script', 'Coming soon.'], ['small', 'by OKJTech']] },
+        eyebrow: 'Every step of your hackathon', lines: [['serif', 'Coming soon.'], ['small', 'by OKJTech']] },
     ],
   };
 })();
