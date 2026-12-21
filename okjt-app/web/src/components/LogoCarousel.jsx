@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { live, useProjects } from '../lib/content';
 import { mediaUrl } from '../lib/media';
+import { clearBackground } from '../lib/logoBackground';
 
 /**
  * Logos this app already has, for products whose Logo isn't uploaded yet
@@ -16,7 +17,8 @@ const KNOWN = [
 export const logoFor = (project) => project.logo || KNOWN.find((k) => k.match.test(project.title))?.src || null;
 
 /**
- * A logo with its empty transparent margins cut away, and its shape
+ * A logo with any solid background cleared (lib/logoBackground) and its
+ * empty transparent margins cut away, and its shape
  * (width ÷ height): { src, ratio }. Logos come from this site, so they can be
  * read on a canvas; if that fails the original is used as it is. Each logo is
  * read once and shared by every copy in the marquee, across visits to the page.
@@ -35,7 +37,10 @@ function trim(url) {
         canvas.height = h;
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         ctx.drawImage(img, 0, 0);
-        const { data } = ctx.getImageData(0, 0, w, h);
+        const pixels = ctx.getImageData(0, 0, w, h);
+        const { data } = pixels;
+        // A logo on a solid background would turn into a white block.
+        if (clearBackground(data, w, h)) ctx.putImageData(pixels, 0, 0);
         let top = h; let left = w; let right = -1; let bottom = -1;
         for (let y = 0; y < h; y += 1) {
           for (let x = 0; x < w; x += 1) {
