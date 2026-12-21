@@ -354,10 +354,14 @@ the work runs; and the advocate's practice that approves the wording.
   licence ends, both sides are reminded, with the agreed renewal fee.
 - **Pages for each person:** your work, one job, and the shoot day (now and
   next, tasks, the contact on set, masked until someone on the job asks).
+- **The licence check:** each licence has a public number (MKR- and the start
+  of its fingerprint). Anyone with it sees whether the work may run, where and
+  until when, and how many have signed; never a name, contact or fee.
+- **Deleting your details:** anyone can ask, with the email or phone they used;
+  their details come off every job, and signed licences stay as signed.
 
-**Designed, not built yet:** the public licence check shows an example (a real
-lookup waits on how documents are issued); the four items waiting on the legal
-review above.
+**Designed, not built yet:** how signed documents are issued; the four items
+waiting on the legal review above.
 
 **Articles:** none yet.
 
