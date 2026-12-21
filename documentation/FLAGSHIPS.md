@@ -305,6 +305,64 @@ published).
 
 ---
 
+## Mkreativity: one link and one signed licence for every shoot and brand deal
+
+**Status:** in development; the public site and the job tools are live at
+mkreativity.okjtech.co.ke (21 December 2026). An advocate is reviewing the
+legal side, and these wait on that review: the licence and release wording,
+how the signed documents are issued (by Mkreativity or by an advocate's
+practice), the plain-words assistant "Lu", consent by QR code at events, the
+contract check's advice, and pricing. Don't describe any of them as working,
+and don't quote prices. The name hasn't been checked against the business-name
+and trademark registers yet. Code: `Juniortambo2628/Mkreativity`; brief:
+`handoff/HANDOFF.md` there.
+
+**The problem.** Most shoots and brand deals in Kenya are agreed in chats and
+calls. Who appears, where the work runs, for how long and who pays is rarely
+written down. Research into the law, the platforms and the pay (Kevin's *Buni
+Research Tracker* sheet) found them going wrong in the same few ways: where the
+work runs, who pays and when, music in the frame, and day rate against usage.
+The product's home page gives one example for each; the 2025 case on it is
+still being checked against the judgment, so don't quote its figures in
+pitches until it is.
+
+**Who it is for.** Models, creators, photographers and crew; brands, agencies
+and organisers; media houses, platforms and printers checking a licence before
+the work runs; and the advocate's practice that approves the wording.
+
+**What it does (built, and live).**
+
+- **One link per job:** the brief, the usage (platforms, countries, dates), the
+  call sheet and how many people. Names, contacts and fees stay inside the job.
+  Owners can make a new link, which retires the old one.
+- **People and fees:** brand, agency, model, creator, crew. Day rate and usage
+  fee always apart, in whole shillings; the withholding tax the brand deducts
+  and a pay-by date for each person. Each person sees their own fee only.
+  Viewers on the team ask to see fees, and an owner allows it.
+- **Signing with a proof record:** a one-time code from the job's link, which
+  quietly creates the signer's account. Each signature keeps who, when, device,
+  IP and the SHA-256 of exactly what they were shown. A change to the plan
+  makes a new version; signed versions never change.
+- **Releases:** the work's purpose; what is recorded of each person (photos,
+  video, voice, name). AI copies are off unless the brief asks, and then each
+  person ticks yes or leaves it at no as they sign.
+- **The extras check:** every track, place or artwork is clear, ask or replace;
+  "clear" needs proof (a file or a link). No version while one is open.
+- **Payments and renewals:** records of what the brand paid directly;
+  **Mkreativity never holds money** (no wallets, no escrow, no collection).
+  Each person gives their own M-Pesa number (encrypted). 30 days before a
+  licence ends, both sides are reminded, with the agreed renewal fee.
+- **Pages for each person:** your work, one job, and the shoot day (now and
+  next, tasks, the contact on set, masked until someone on the job asks).
+
+**Designed, not built yet:** the public licence check shows an example (a real
+lookup waits on how documents are issued); the four items waiting on the legal
+review above.
+
+**Articles:** none yet.
+
+---
+
 ## Not yet written up
 
 
