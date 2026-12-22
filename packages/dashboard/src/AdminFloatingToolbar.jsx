@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MoreHorizontal, ChevronUp, ChevronDown, SlidersHorizontal } from 'lucide-react';
+import { MoreHorizontal, X, ChevronUp, ChevronDown, SlidersHorizontal } from 'lucide-react';
 import AdminToolbarSearch from './AdminToolbarSearch.js';
 import AdminToolbarFilters, { countActiveFilters } from './AdminToolbarFilters.js';
 import AdminToolbarPicker, { pickerSummary } from './AdminToolbarPicker.js';
@@ -40,6 +40,8 @@ import { toolbarBottomClass } from './tabBar.js';
  * @param {node} status - what is happening now (a phase and its countdown, "Paused"): first on the
  *   bar and never tucked away; on phones it takes the bar's first row (see AdminToolbarStatus).
  * @param {string} statusLabel - the status in words, for the button that brings a hidden bar back.
+ * @param {object} selection - the picked row: { label, actions, onClear }. While it is set the bar shows
+ *   its name and its actions instead of the page's own (see AdminRecordTable, useRowSelection).
  * @param {string} z - z-index utility class for the fixed wrapper (default z-50).
  * @param {string} wrapperClassName - extra classes for the fixed wrapper.
  *
@@ -61,6 +63,7 @@ function PlainToolbar({
   picker = null,
   status = null,
   statusLabel = '',
+  selection = null,
   z = 'z-50',
   wrapperClassName = '',
 }) {
@@ -72,12 +75,16 @@ function PlainToolbar({
   const bottom = toolbarBottomClass(!!useDashboard().shell.tabBar);
 
   const visibleActions = useVisibleActions(actions).filter((a) => !a.hidden);
+  const rowActions = useVisibleActions(selection?.actions || []).filter((a) => !a.hidden);
+  // Picking a row brings a hidden bar back: that is where its actions are.
+  const picked = selection ? selection.label : null;
+  useEffect(() => { if (picked) setVisible(true); }, [picked]);
   const searchProps = !search ? null
     : typeof search === 'string' ? { placeholder: search }
     : typeof search === 'object' ? search
     : {};
   const hasLeading = !!searchProps || !!filters || !!picker;
-  if (visibleActions.length === 0 && !children && !hasLeading && !status) return null;
+  if (visibleActions.length === 0 && !children && !hasLeading && !status && !selection) return null;
 
   // While hidden, flag that the list is still being narrowed.
   const narrowed = (searchProps && (searchProps.value ?? searchQuery)) || countActiveFilters(filters) > 0;
@@ -112,6 +119,7 @@ function PlainToolbar({
               boxShadow: '0 12px 40px color-mix(in srgb, var(--okjt-shadow, var(--color-body)) 18%, transparent)',
             }}
           >
+            {selection ? <PickedRow selection={selection} actions={rowActions} /> : (<>
             {status && <AdminToolbarStatus>{status}</AdminToolbarStatus>}
             {status && (hasLeading || children || visibleActions.length > 0) && (
               <div className="hidden sm:block w-px h-6 bg-tone-200/70 mx-0.5" />
@@ -192,6 +200,8 @@ function PlainToolbar({
               </div>
             )}
 
+            </>)}
+
             {/* Visibility toggler */}
             <button aria-label="Hide toolbar"
               onClick={() => setVisible(false)}
@@ -223,6 +233,23 @@ function PlainToolbar({
       )}
     </AnimatePresence>,
     document.body
+  );
+}
+
+/** The bar while a row is picked: which one, what can be done with it, and letting it go. */
+function PickedRow({ selection, actions }) {
+  return (
+    <div role="group" aria-label={`Actions for ${selection.label}`} className="contents">
+      <span className="w-full truncate px-2 text-center text-sm font-semibold sm:w-auto sm:text-left text-[color:var(--okjt-toolbar-ink,var(--color-ink))] sm:max-w-[16rem]" aria-live="polite">{selection.label}</span>
+      {actions.map((action) => (
+        <Button key={action.id} variant={action.variant} icon={action.icon} onClick={action.onClick} disabled={action.disabled} loading={action.loading}>
+          {action.label}
+        </Button>
+      ))}
+      <button type="button" onClick={selection.onClear} aria-label="Clear selection" title="Clear selection" className="rounded-full p-2 text-tone-500 transition-colors hover:text-ink">
+        <X className="h-4 w-4" />
+      </button>
+    </div>
   );
 }
 

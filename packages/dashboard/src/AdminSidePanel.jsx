@@ -119,7 +119,7 @@ export function SidePanelNav({ panel, onPicked, selection, manage = {} }) {
               role="tab"
               aria-selected={active}
               onClick={() => pick(item.id)}
-              className={`relative flex flex-col items-center gap-1 py-2 px-0.5 rounded-xl text-[length:max(10px,var(--okjt-min-text,0px))] font-semibold uppercase tracking-wide transition-colors border ${
+              className={`relative flex flex-col items-center gap-1 py-2 px-0.5 rounded-xl text-[length:max(10px,var(--okjt-min-text,0px))] font-semibold transition-colors border ${
                 active
                   ? 'bg-accent/10 border-accent/30 text-accent-dark'
                   : 'border-transparent text-tone-500 hover:bg-tone-50 hover:text-tone-700'
