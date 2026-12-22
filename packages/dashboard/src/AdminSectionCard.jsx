@@ -50,7 +50,7 @@ const AdminSectionCard = forwardRef(function AdminSectionCard({
     // A plain div: the body below is the card's one named region (a labelled <section> would be a second).
     <div
       data-section-card
-      className={`flex flex-col fit:flex-1 fit:min-h-0 bg-surface rounded-2xl shadow-sm border border-tone-100 ${className}`}
+      className={`${flush ? 'overflow-hidden ' : ''}flex flex-col fit:flex-1 fit:min-h-0 bg-surface rounded-2xl border border-tone-100 ${className}`}
     >
       <div className="shrink-0 flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-5 pt-5 pb-4 border-b border-tone-100">
         <div className="min-w-0">
