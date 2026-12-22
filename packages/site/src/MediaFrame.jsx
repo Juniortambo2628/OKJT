@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMedia } from './SiteProvider.js';
+import PhoneFrame from './PhoneFrame.js';
 
 /** Plays a looping clip only while it's on screen (and never for reduced motion). */
 function useInViewPlayback() {
@@ -46,12 +47,7 @@ export default function MediaFrame({ media, className = '', variant }) {
   const kind = variant || (item.phone ? 'phone' : 'browser');
 
   if (kind === 'phone') {
-    return (
-      <div className={`relative mx-auto aspect-[9/19] w-full max-w-[17rem] overflow-hidden rounded-[2.4rem] border-[7px] border-fill bg-fill shadow-[0_40px_80px_-30px_color-mix(in_srgb,var(--okjt-shadow,var(--color-ink))_70%,transparent)] ${className}`}>
-        <div className="absolute left-1/2 top-2 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-fill" aria-hidden="true" />
-        <div className="h-full overflow-hidden rounded-[1.9rem] bg-surface"><MediaFill media={item} /></div>
-      </div>
-    );
+    return <PhoneFrame className={className}><MediaFill media={item} /></PhoneFrame>;
   }
 
   return (
