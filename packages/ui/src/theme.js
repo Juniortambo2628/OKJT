@@ -125,6 +125,36 @@ export function themeHead(config) {
   return `<meta name="color-scheme" content="${content}">\n<script>${script}</script>\n`;
 }
 
+/** Values `theme.controls` may take. */
+export const CONTROLS = ['classic', 'pill'];
+
+// Outside any cascade layer, so these win over the utilities on the components.
+const PILL_CONTROLS = `.okjt-btn {
+  height: 2.5rem;
+  padding: 0 1.125rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: none;
+}
+.okjt-btn-sm { height: 2rem; padding: 0 0.875rem; font-size: 0.75rem; }
+.okjt-btn-icon { width: 2.5rem; padding: 0; }
+.okjt-btn-icon-sm { width: 2rem; height: 2rem; padding: 0; }
+.okjt-btn-fill {
+  background: var(--okjt-control-fill, var(--color-ink));
+  color: var(--okjt-control-on-fill, var(--color-paper));
+  border: 1px solid transparent;
+}
+.okjt-btn-fill:hover:not(:disabled) { background: color-mix(in srgb, var(--okjt-control-fill, var(--color-ink)) 88%, var(--color-accent)); }
+.okjt-btn-outline {
+  background: color-mix(in srgb, var(--color-contrast) 5%, transparent);
+  color: var(--color-ink);
+  border: 1px solid color-mix(in srgb, var(--color-contrast) 26%, transparent);
+}
+.okjt-btn-outline:hover:not(:disabled) { background: color-mix(in srgb, var(--color-contrast) 12%, transparent); }
+.admin-floating-toolbar { border-radius: 1.75rem; }
+.okjt-btn-danger svg { color: var(--okjt-badge-risk, #dc2626); }`;
+
 function checkUnknown(colors, where) {
   const known = [...Object.keys(COLOR_TOKENS), ...Object.keys(OPTIONAL_COLOR_TOKENS), 'tone'];
   const unknown = Object.keys(colors).filter((name) => !known.includes(name));
@@ -177,6 +207,14 @@ export function compileTheme(config) {
     if (!/^\d+(\.\d+)?(px|rem)$/.test(String(minText))) throw new Error(`okjt config: theme.type.minText must be a size in px or rem, like '12px' (got ${minText})`);
     lines.push(':root {', `  --okjt-min-text: ${minText};`, '}', '');
   }
+
+  // theme.controls: 'pill' gives every kit button, toolbar control and badge one
+  // of two designs, filled or outlined, at one height. Left out, buttons keep
+  // the look they have always had.
+  if (theme.controls != null && !CONTROLS.includes(theme.controls)) {
+    throw new Error(`okjt config: theme.controls must be one of ${CONTROLS.map((c) => `'${c}'`).join(', ')} (got ${theme.controls})`);
+  }
+  if (theme.controls === 'pill') lines.push(PILL_CONTROLS, '');
 
   // theme.colorScheme with no second mode: the page's scheme, as set.
   if (theme.colorScheme && !colorMode) lines.push(':root {', `  color-scheme: ${theme.colorScheme};`, '}', '');

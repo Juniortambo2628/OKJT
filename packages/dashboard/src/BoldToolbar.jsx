@@ -35,9 +35,9 @@ export function countActiveFilterLists(filters = []) {
 }
 
 const actionClass = {
-  primary: 'bg-gradient-to-r from-action to-accent text-white hover:shadow-lg hover:shadow-action/25',
-  secondary: 'border border-contrast/10 bg-contrast/5 text-body hover:bg-contrast/10 hover:text-ink',
-  danger: 'border border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:text-red-200',
+  primary: 'okjt-btn okjt-btn-fill bg-gradient-to-r from-action to-accent text-white hover:shadow-lg hover:shadow-action/25',
+  secondary: 'okjt-btn okjt-btn-outline border border-contrast/10 bg-contrast/5 text-body hover:bg-contrast/10 hover:text-ink',
+  danger: 'okjt-btn okjt-btn-outline okjt-btn-danger border border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:text-red-200',
 };
 
 const Named = ({ name, fallback, className }) => <DashboardIcon icon={name} fallback={fallback} className={className} />;
