@@ -143,6 +143,8 @@ node node_modules/@okjt/ui/tools/style-snapshot.mjs compare before/ after/
 
 | Export | What it is |
 |---|---|
+| `Badge` | A status or tag: the outlined shape with a small line in the status's colour (`tone`) |
+| `labelCase` | A label in Title Case; the kit never uses capitals |
 | `Button`, `buttonClass` | The one button: `primary`, `secondary`, `danger`; `edit` or `action` hide it for viewers |
 | `Modal`, `Overlay`, `PortalWhen` | Dialogs and the layer under them. `Modal` takes `tabs`, a `footer` per tab, `fixedHeight` and `sheet` (a bottom sheet on phones) |
 | `SegmentedControl` | A row of options, one chosen |

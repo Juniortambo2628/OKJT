@@ -49,6 +49,26 @@ being asked:
 7. Run `npm test` in `packages/` and `vendor/bin/phpunit` in
    `packages/laravel-kit/`, then open a pull request.
 
+## Design rules
+
+These hold in every package and every project:
+
+* **Never upper case.** Badges, buttons, menu links, subtitles, eyebrows, table
+  heads and small headings are in Title Case. No `uppercase` class or
+  `text-transform: uppercase`; put a label a component receives through
+  `labelCase()`. A test scans every package for it.
+* **No shadows on cards.** Only what floats over the page (toolbar, dialogs,
+  menus) has one.
+* **Two button designs**, filled and outlined. Badges have the outlined shape
+  with a small vertical line in the status's colour (`Badge`).
+* **One content card.** A dashboard page fits the screen: one card on the left,
+  its sections switched from the side panel, and only the card's body scrolls
+  (`AdminPageLayout sections`).
+* **Tables never scroll sideways** (`AdminRecordTable`, `AdminDataTable fit`).
+  They show what matters and open the rest in a dialog.
+* **Actions live on the floating toolbar**, a picked row's included
+  (`selection`), not in cards, rows or forms.
+
 Lift, don't rewrite: when a project has already built the thing, take its
 version and its tests, and generalise only what is project-specific.
 

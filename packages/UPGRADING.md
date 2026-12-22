@@ -1,5 +1,51 @@
 # Upgrading
 
+## 0.36.1 → 0.37 (ui 0.12, site 0.8, dashboard 0.26, companion 0.2.1)
+
+Kevin's design rules for the kit, and the pieces Mkreativity's new dashboard
+and public pages need. `npm i @okjt/ui@^0.12 @okjt/site@^0.8 @okjt/dashboard@^0.26`
+(raise all three together: the dashboard needs ui 0.12).
+
+**Changes on every project's screens** (asked for, so not behind an option):
+
+- **No capitals.** Badges, buttons, menu links, eyebrows and small headings are
+  in Title Case, never upper case, and up to 2px larger to read as well. The kit
+  puts its own labels through `labelCase()` ("who has seen it" → "Who Has Seen
+  It"; M-Pesa, iTax and KRA keep their capitals). Tests that look for a label by
+  its exact text may need the new casing. In your own code, drop `uppercase` and
+  write labels in Title Case, or use `labelCase` from `@okjt/ui`. If you set
+  `shell.navTitleClass`, take `uppercase` out of it.
+- **No shadows on cards.** Summary cards, `StatCard`, `AdminCard`,
+  `AdminListPanel`, `AdminSectionCard` and the side panel have a border instead.
+  The floating toolbar, dialogs and menus keep theirs: they do float.
+- The footer's `madeBy` logo keeps its proportions (it was squeezed into a
+  square). Give it a logo that reads at 24px tall.
+- `TwoPaneDialog`'s chosen section uses `fill` / `on-ink`, so it reads in a dark
+  theme too.
+
+**New, all optional:**
+
+- `theme.controls: 'pill'` (okjt.config.js): every kit button, toolbar action
+  and badge in one of two designs, filled or outlined, one height, fully round.
+  Colours: `--okjt-control-fill`, `--okjt-control-on-fill`.
+- `Badge` (`tone`: `ok`, `wait`, `risk`, `info`, `neutral`): the outline shape
+  with a short vertical line in the status's colour.
+- `AdminSummaryCards variant="stats"`: just the figures with thin lines between
+  them. With `AdminPageLayout compact` they sit beside the title, and the side
+  panel is narrower, so the content card gets the room.
+- `AdminRecordTable`: a compact table that never scrolls sideways, keeps its head
+  in view, and opens a dialog with a row's full details. Use it in a section with
+  `flush: true` (no padding). `useRowSelection(rows, describe)` puts the picked
+  row's actions on the floating toolbar, through the new `selection` prop of
+  `AdminPageLayout` and `AdminFloatingToolbar`.
+- `AdminDataTable fit`: the same behaviour for tables already on it (no sideways
+  scroll, tighter rows, a head that stays). Mark lesser columns
+  `meta.detailOnly`.
+- `ShowcaseTabs`: a list on the left, a dark card with phones or a summary on the
+  right (TenaFi's "Trusted by"). `DetailDialog`: more about a card, topics on
+  the left, words and a live phone on the right. `PhoneFrame`: a phone with
+  anything inside. `FolderCard`: a card with a folder flap that slides down.
+
 ## 0.36 → 0.36.1 (site 0.7.1, dashboard 0.25.1)
 
 A fix for phones, from naoa-dt: a grid with columns only from a breakpoint up
