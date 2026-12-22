@@ -21,7 +21,7 @@ export default function ActivityPanel() {
   return (
     <div className="space-y-5">
       <section className="space-y-2">
-        <h3 className="text-[length:max(11px,var(--okjt-min-text,0px))] font-bold uppercase tracking-wider text-tone-500">On this page</h3>
+        <h3 className="text-[length:max(12px,var(--okjt-min-text,0px))] font-bold text-tone-500">On This Page</h3>
         {othersHere.length ? (
           <ul className="space-y-1.5">
             {othersHere.map((person) => (
@@ -37,7 +37,7 @@ export default function ActivityPanel() {
       </section>
 
       <section className="space-y-2">
-        <h3 className="text-[length:max(11px,var(--okjt-min-text,0px))] font-bold uppercase tracking-wider text-tone-500">Recent changes</h3>
+        <h3 className="text-[length:max(12px,var(--okjt-min-text,0px))] font-bold text-tone-500">Recent Changes</h3>
         {isLoading ? (
           <p className="text-xs text-tone-400">Loading…</p>
         ) : recent.length ? (

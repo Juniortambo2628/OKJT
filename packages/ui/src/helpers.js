@@ -12,3 +12,4 @@ export { formatNumber, formatDateTime, statusLabel, titleCase, DEFAULT_FORMAT_LO
 export { scheduleUndoable, UNDO_WINDOW_MS } from './undo.js';
 export { installErrorReporter, shouldReport as shouldReportError, MAX_PER_PAGE as ERROR_REPORTS_PER_PAGE } from './errorReporter.js';
 export { IMAGE_MIMES, VIDEO_MIMES, MEDIA_ACCEPT } from './media.js';
+export { labelCase } from './labelCase.js';

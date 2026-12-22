@@ -3,7 +3,7 @@ import DashboardIcon, { toIcon } from './DashboardIcon.js';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, Reorder, motion, useDragControls } from 'framer-motion';
 import { Check, CheckSquare, ChevronUp, GripVertical, ListChecks, PanelRightClose, PanelRightOpen, X } from 'lucide-react';
-import { Button, Overlay, buttonClass, usePermissions, useVisibleActions } from '@okjt/ui';
+import { Button, Overlay, buttonClass, usePermissions, useVisibleActions, labelCase } from '@okjt/ui';
 
 /**
  * The shared page side panel ("overview" panel) of AdminPageLayout. Pages pass
@@ -126,7 +126,7 @@ export function SidePanelNav({ panel, onPicked, selection, manage = {} }) {
               }`}
             >
               {Icon && <Icon className="w-4 h-4" aria-hidden="true" />}
-              {item.label}
+              {labelCase(item.label)}
               {(item.badge > 0 || item.dot) && <span className="absolute top-1 right-1.5 w-1.5 h-1.5 rounded-full bg-accent" />}
             </button>
           );
@@ -147,7 +147,7 @@ export function SidePanelNav({ panel, onPicked, selection, manage = {} }) {
   const row = ({ item, groupStart }, leading) => (
     <>
       {groupStart && (
-        <p className={`${look === 'bold' ? 'px-2.5 pb-1 text-xs font-semibold capitalize text-tone-400' : 'px-2 pb-1 text-[length:max(10px,var(--okjt-min-text,0px))] font-bold uppercase tracking-[0.16em] text-tone-400'} ${groupStart === 'later' ? 'pt-3' : ''}`}>{item.group}</p>
+        <p className={`${look === 'bold' ? 'px-2.5 pb-1 text-xs font-semibold capitalize text-tone-400' : 'px-2 pb-1 text-[length:max(12px,var(--okjt-min-text,0px))] font-bold text-tone-400'} ${groupStart === 'later' ? 'pt-3' : ''}`}>{labelCase(item.group)}</p>
       )}
       <ItemRow
         item={item}

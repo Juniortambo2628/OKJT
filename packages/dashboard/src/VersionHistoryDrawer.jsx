@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { format, formatDistanceToNow, isToday, isYesterday } from 'date-fns';
 import { History, X, RotateCcw, Globe2 } from 'lucide-react';
-import { Overlay, Button, Spinner, SegmentedControl, confirmAction, notifyError, notifySuccess, usePermissions } from '@okjt/ui';
+import { Overlay, Button, Spinner, SegmentedControl, confirmAction, notifyError, notifySuccess, usePermissions, labelCase } from '@okjt/ui';
 import { CollaboratorAvatar } from './CollaboratorAvatars.js';
 import { useDashboard } from './DashboardProvider.js';
 import { useModules } from './modules.js';
@@ -170,7 +170,7 @@ export default function VersionHistoryDrawer({ module, onClose, onRestored }) {
                 lastDay = day;
                 return (
                   <li key={revision.id}>
-                    {header && <h3 className="sticky top-0 z-10 bg-surface/95 backdrop-blur pt-3 pb-1 text-[length:max(11px,var(--okjt-min-text,0px))] font-bold uppercase tracking-wider text-tone-500">{header}</h3>}
+                    {header && <h3 className="sticky top-0 z-10 bg-surface/95 backdrop-blur pt-3 pb-1 text-[length:max(12px,var(--okjt-min-text,0px))] font-bold text-tone-500">{labelCase(header)}</h3>}
                     <ul className="divide-y divide-tone-100">
                       <Entry
                         revision={revision}

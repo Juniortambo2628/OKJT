@@ -173,7 +173,7 @@ export default function ShareModal({ isOpen, onClose }) {
         )}
 
         <div>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-tone-500 mb-2">People with access</h3>
+          <h3 className="text-xs font-bold text-tone-500 mb-2">People with Access</h3>
           {isLoading ? (
             <div className="py-6 flex justify-center"><Spinner /></div>
           ) : (

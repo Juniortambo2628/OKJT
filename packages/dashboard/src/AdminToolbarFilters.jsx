@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { SlidersHorizontal, List, Grid, LayoutGrid, RotateCcw, Check, Bookmark, BookmarkPlus, X } from 'lucide-react';
-import { SegmentedControl } from '@okjt/ui';
+import { SegmentedControl, labelCase } from '@okjt/ui';
 
 const viewIcons = {
   list: List,
@@ -109,11 +109,11 @@ export default function AdminToolbarFilters({ filters }) {
               >
                 {groups.map((group) => (
                   <div key={group.id}>
-                    <p className="text-[length:max(11px,var(--okjt-min-text,0px))] font-semibold uppercase tracking-wider text-tone-500 mb-2">
-                      {group.label || 'Show'}
+                    <p className="text-[length:max(12px,var(--okjt-min-text,0px))] font-semibold text-tone-500 mb-2">
+                      {labelCase(group.label || 'Show')}
                     </p>
                     <SegmentedControl
-                      aria-label={group.label || 'Show'}
+                      aria-label={labelCase(group.label || 'Show')}
                       size="sm"
                       className="flex-wrap"
                       value={group.value}
@@ -139,13 +139,13 @@ export default function AdminToolbarFilters({ filters }) {
 
                 {sort && (
                   <div>
-                    <p className="text-[length:max(11px,var(--okjt-min-text,0px))] font-semibold uppercase tracking-wider text-tone-500 mb-2">
-                      {sort.label || 'Sort by'}
+                    <p className="text-[length:max(12px,var(--okjt-min-text,0px))] font-semibold text-tone-500 mb-2">
+                      {labelCase(sort.label || 'Sort by')}
                     </p>
                     <select
                       value={sort.value || ''}
                       onChange={(e) => sort.onChange?.(e.target.value)}
-                      aria-label={sort.label || 'Sort by'}
+                      aria-label={labelCase(sort.label || 'Sort by')}
                       className="w-full px-3 py-2 rounded-lg border border-tone-200 bg-tone-50 text-sm text-tone-700 focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
                     >
                       {sort.options.map((option) => (
@@ -159,7 +159,7 @@ export default function AdminToolbarFilters({ filters }) {
 
                 {views && (
                   <div>
-                    <p className="text-[length:max(11px,var(--okjt-min-text,0px))] font-semibold uppercase tracking-wider text-tone-500 mb-2">Saved views</p>
+                    <p className="text-[length:max(12px,var(--okjt-min-text,0px))] font-semibold text-tone-500 mb-2">Saved Views</p>
                     <div className="flex flex-wrap gap-1.5">
                       {views.items.map((view) => (
                         <span key={view.id} className="inline-flex items-center rounded-lg bg-tone-50 text-sm text-tone-700">

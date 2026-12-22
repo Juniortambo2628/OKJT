@@ -8,7 +8,7 @@ import {
   flexRender,
 } from '@tanstack/react-table';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search, ArrowUpDown, Eye } from 'lucide-react';
-import { Modal } from '@okjt/ui';
+import { Modal, labelCase } from '@okjt/ui';
 import EmptyState from './EmptyState.js';
 
 /**
@@ -301,7 +301,7 @@ export default function AdminDataTable({
                 </div>
                 {fields.map((cell) => (
                   <div key={cell.id} className="mt-2 flex items-center justify-between gap-4 border-t border-contrast/5 py-2">
-                    <span className="text-xs font-semibold uppercase tracking-widest text-muted">{t(columnLabel(cell.column))}</span>
+                    <span className="text-xs font-semibold text-muted">{labelCase(t(columnLabel(cell.column)))}</span>
                     <div className="min-w-0 text-right text-sm font-semibold text-body [overflow-wrap:anywhere]">{render(cell)}</div>
                   </div>
                 ))}
@@ -322,7 +322,7 @@ export default function AdminDataTable({
                 <dl className="divide-y divide-contrast/5">
                   {cells.map((cell) => (
                     <div key={cell.id} className="flex items-start justify-between gap-4 py-3">
-                      <dt className="text-xs font-semibold uppercase tracking-widest text-muted">{t(columnLabel(cell.column))}</dt>
+                      <dt className="text-xs font-semibold text-muted">{labelCase(t(columnLabel(cell.column)))}</dt>
                       <dd className="min-w-0 text-right text-sm font-semibold text-body [overflow-wrap:anywhere]">{render(cell)}</dd>
                     </div>
                   ))}

@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react';
 import { Container, PillLink, SectionHeading } from './ui.js';
+import { labelCase } from './labelCase.js';
 import { SECTION_OFFSET } from './SectionNav.js';
 
 /**
@@ -25,7 +26,7 @@ export default function PricingSection({ id = 'pricing', eyebrow = 'Pricing', ti
                 : 'border border-line bg-surface'}`}
             >
               {plan.highlight && <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-accent-soft/20 blur-2xl" aria-hidden="true" />}
-              <div className={`text-xs font-semibold uppercase tracking-[0.2em] ${plan.highlight ? 'text-accent-soft' : 'text-accent'}`}>{plan.name}</div>
+              <div className={`text-sm font-semibold ${plan.highlight ? 'text-accent-soft' : 'text-accent'}`}>{labelCase(plan.name)}</div>
               <div className={`mt-3 font-display text-3xl font-light tracking-tight sm:text-4xl ${plan.highlight ? 'text-on-ink' : 'text-ink'}`}>{plan.price}</div>
               <div className={`mt-2 text-sm ${plan.highlight ? 'text-on-ink/70' : 'text-soft'}`}>{plan.tagline}</div>
               <ul className="mt-8 flex-1 space-y-3 text-sm">
