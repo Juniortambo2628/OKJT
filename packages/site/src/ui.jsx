@@ -33,7 +33,7 @@ const PILL_VARIANTS = {
 
 /** The rounded call-to-action link used across the marketing pages. */
 export function PillLink({ to, variant = 'dark', size = 'md', arrow = false, className = '', children, ...rest }) {
-  const sizes = { sm: 'px-4 py-2 text-[length:max(13px,var(--okjt-min-text,0px))]', md: 'px-6 py-3 text-sm', lg: 'px-7 py-3.5 text-sm sm:text-base' };
+  const sizes = { sm: 'px-4 py-2 text-[length:max(13px,var(--okjt-min-text,0px))] leading-4', md: 'px-6 py-3 text-sm', lg: 'px-7 py-3.5 text-sm sm:text-base' };
   return (
     <Link
       to={to}
@@ -49,7 +49,7 @@ export function PillLink({ to, variant = 'dark', size = 'md', arrow = false, cla
 /** Small label above a heading, in Title Case. */
 export function Eyebrow({ light = false, className = '', children }) {
   return (
-    <div className={`text-[length:max(13px,var(--okjt-min-text,0px))] font-semibold ${light ? 'text-white/75' : 'text-accent'} ${className}`}>
+    <div className={`text-[length:max(13px,var(--okjt-min-text,0px))] leading-[0.6875lh] font-semibold ${light ? 'text-white/75' : 'text-accent'} ${className}`}>
       {labelCase(children)}
     </div>
   );

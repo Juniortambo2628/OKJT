@@ -170,7 +170,7 @@ export default function VersionHistoryDrawer({ module, onClose, onRestored }) {
                 lastDay = day;
                 return (
                   <li key={revision.id}>
-                    {header && <h3 className="sticky top-0 z-10 bg-surface/95 backdrop-blur pt-3 pb-1 text-[length:max(12px,var(--okjt-min-text,0px))] font-bold text-tone-500">{labelCase(header)}</h3>}
+                    {header && <h3 className="sticky top-0 z-10 bg-surface/95 backdrop-blur pt-3 pb-1 text-[length:max(12px,var(--okjt-min-text,0px))] leading-[0.6875lh] font-bold text-tone-500">{labelCase(header)}</h3>}
                     <ul className="divide-y divide-tone-100">
                       <Entry
                         revision={revision}

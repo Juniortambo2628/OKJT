@@ -109,7 +109,7 @@ export default function AdminToolbarFilters({ filters }) {
               >
                 {groups.map((group) => (
                   <div key={group.id}>
-                    <p className="text-[length:max(12px,var(--okjt-min-text,0px))] font-semibold text-tone-500 mb-2">
+                    <p className="text-[length:max(12px,var(--okjt-min-text,0px))] leading-[0.6875lh] font-semibold text-tone-500 mb-2">
                       {labelCase(group.label || 'Show')}
                     </p>
                     <SegmentedControl
@@ -139,7 +139,7 @@ export default function AdminToolbarFilters({ filters }) {
 
                 {sort && (
                   <div>
-                    <p className="text-[length:max(12px,var(--okjt-min-text,0px))] font-semibold text-tone-500 mb-2">
+                    <p className="text-[length:max(12px,var(--okjt-min-text,0px))] leading-[0.6875lh] font-semibold text-tone-500 mb-2">
                       {labelCase(sort.label || 'Sort by')}
                     </p>
                     <select
@@ -159,7 +159,7 @@ export default function AdminToolbarFilters({ filters }) {
 
                 {views && (
                   <div>
-                    <p className="text-[length:max(12px,var(--okjt-min-text,0px))] font-semibold text-tone-500 mb-2">Saved Views</p>
+                    <p className="text-[length:max(12px,var(--okjt-min-text,0px))] leading-[0.6875lh] font-semibold text-tone-500 mb-2">Saved Views</p>
                     <div className="flex flex-wrap gap-1.5">
                       {views.items.map((view) => (
                         <span key={view.id} className="inline-flex items-center rounded-lg bg-tone-50 text-sm text-tone-700">

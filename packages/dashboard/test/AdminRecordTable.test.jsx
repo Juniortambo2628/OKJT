@@ -68,6 +68,11 @@ describe('AdminSummaryCards variant="stats"', () => {
     fireEvent.click(button)
     expect(onClick).toHaveBeenCalled()
   })
+  it('a chosen card has the accent ring, not the hairline', () => {
+    render(<AdminSummaryCards cards={[{ label: 'Places', value: 3, onClick() {}, active: true }, { label: 'People', value: 1 }]} />)
+    expect(screen.getByRole('button', { name: /Places/ }).className).toMatch(/ring-accent\/50/)
+    expect(screen.getByRole('button', { name: /Places/ }).className).not.toMatch(/ring-tone-100/)
+  })
   it('no summary card has a shadow', () => {
     const { container } = render(<AdminSummaryCards cards={[{ label: 'Places', value: 3 }]} />)
     expect(container.innerHTML).not.toMatch(/box-shadow|shadow-sm/)

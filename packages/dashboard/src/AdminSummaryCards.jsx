@@ -87,9 +87,9 @@ function PlainSummaryCards({ cards = [], columns = 4 }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05, duration: 0.2 }}
             aria-pressed={stat.onClick ? !!stat.active : undefined}
-            className={`px-3.5 py-3 rounded-2xl border border-tone-100 bg-surface flex items-center gap-3 text-left min-w-0 transition-shadow ${
+            className={`px-3.5 py-3 rounded-2xl bg-surface ring-inset flex items-center gap-3 text-left min-w-0 transition-shadow ${
               stat.onClick ? 'cursor-pointer hover:ring-2 hover:ring-accent/20' : ''
-            } ${stat.active ? 'ring-2 ring-accent/50' : ''}`}
+            } ${stat.active ? 'ring-2 ring-accent/50' : 'ring-1 ring-tone-100'}`}
           >
             <div
               className={`w-9 h-9 rounded-xl items-center justify-center shrink-0 ${iconVisibility}`}

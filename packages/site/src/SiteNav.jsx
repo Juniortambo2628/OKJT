@@ -57,7 +57,7 @@ export default function SiteNav({ overlay = false }) {
 
   const light = overlay && !scrolled && !open && !mega;
   const closeAll = () => { setMega(false); setOpen(false); };
-  const pillLink = ({ isActive }) => `rounded-full px-4 py-2 text-[length:max(13px,var(--okjt-min-text,0px))] font-semibold transition-colors ${
+  const pillLink = ({ isActive }) => `rounded-full px-4 py-2 text-[length:max(13px,var(--okjt-min-text,0px))] leading-[0.6875lh] font-semibold transition-colors ${
     isActive
       ? 'bg-surface text-ink shadow-sm'
       : `${light ? 'text-white/85 hover:text-white' : 'text-soft hover:text-ink'}${mark ? ` ${MARK_HOST}` : ''}`
@@ -116,7 +116,7 @@ export default function SiteNav({ overlay = false }) {
             <PillLink to={links.home.to} variant={light ? 'light' : 'dark'} size="sm">{links.home.label}</PillLink>
           ) : (
             <>
-              <Link to={links.signIn.to} className={`text-[length:max(13px,var(--okjt-min-text,0px))] font-semibold ${light ? 'text-white hover:text-white/80' : 'text-body hover:text-ink'}`}>{labelCase(links.signIn.label)}</Link>
+              <Link to={links.signIn.to} className={`text-[length:max(13px,var(--okjt-min-text,0px))] leading-4 font-semibold ${light ? 'text-white hover:text-white/80' : 'text-body hover:text-ink'}`}>{labelCase(links.signIn.label)}</Link>
               <PillLink to={links.signUp.to} variant={light ? 'light' : 'dark'} size="sm">{links.signUp.label}</PillLink>
             </>
           )}

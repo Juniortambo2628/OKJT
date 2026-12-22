@@ -147,7 +147,7 @@ export function SidePanelNav({ panel, onPicked, selection, manage = {} }) {
   const row = ({ item, groupStart }, leading) => (
     <>
       {groupStart && (
-        <p className={`${look === 'bold' ? 'px-2.5 pb-1 text-xs font-semibold capitalize text-tone-400' : 'px-2 pb-1 text-[length:max(12px,var(--okjt-min-text,0px))] font-bold text-tone-400'} ${groupStart === 'later' ? 'pt-3' : ''}`}>{labelCase(item.group)}</p>
+        <p className={`${look === 'bold' ? 'px-2.5 pb-1 text-xs font-semibold capitalize text-tone-400' : 'px-2 pb-1 text-[length:max(12px,var(--okjt-min-text,0px))] leading-[0.625lh] font-bold text-tone-400'} ${groupStart === 'later' ? 'pt-3' : ''}`}>{labelCase(item.group)}</p>
       )}
       <ItemRow
         item={item}

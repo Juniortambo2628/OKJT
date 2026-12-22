@@ -72,7 +72,7 @@ export default function SiteFooter({ cta = true }) {
               <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
                 {footer.columns.map((column) => (
                   <div key={column.title}>
-                    <div className="text-sm font-semibold text-accent-soft">{labelCase(column.title)}</div>
+                    <div className="text-sm leading-4 font-semibold text-accent-soft">{labelCase(column.title)}</div>
                     <ul className="mt-4 space-y-3 text-sm">
                       {column.links.filter(shown).map((link) => (
                         <li key={link.to}><Link to={link.to} className={`text-white/70 transition-colors hover:text-white${mark ? ` ${MARK_HOST} inline-block` : ''}`}><HoverMark on={mark} place="flush" tone="soft">{link.label}</HoverMark></Link></li>

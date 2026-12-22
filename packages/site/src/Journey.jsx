@@ -69,7 +69,7 @@ export function JourneyChapter({ chapter, index, detailsLabel = 'The nitty-gritt
           <div className="mt-4 flex gap-4 rounded-3xl bg-fill p-5 text-on-ink">
             <Lightbulb className="h-5 w-5 shrink-0 text-accent-soft" aria-hidden="true" />
             <div>
-              <div className="text-[length:max(13px,var(--okjt-min-text,0px))] font-semibold text-accent-soft">{labelCase(tipLabel)}</div>
+              <div className="text-[length:max(13px,var(--okjt-min-text,0px))] leading-[0.6875lh] font-semibold text-accent-soft">{labelCase(tipLabel)}</div>
               <div className="mt-2 text-sm leading-relaxed text-on-ink/85">{chapter.tip}</div>
             </div>
           </div>

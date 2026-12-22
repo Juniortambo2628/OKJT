@@ -9,14 +9,15 @@ and public pages need. `npm i @okjt/ui@^0.12 @okjt/site@^0.8 @okjt/dashboard@^0.
 **Changes on every project's screens** (asked for, so not behind an option):
 
 - **No capitals.** Badges, buttons, menu links, eyebrows and small headings are
-  in Title Case, never upper case, and up to 2px larger to read as well. The kit
+  in Title Case, never upper case, and up to 2px larger to read as well, in the same line height. The kit
   puts its own labels through `labelCase()` ("who has seen it" → "Who Has Seen
   It"; M-Pesa, iTax and KRA keep their capitals). Tests that look for a label by
   its exact text may need the new casing. In your own code, drop `uppercase` and
   write labels in Title Case, or use `labelCase` from `@okjt/ui`. If you set
   `shell.navTitleClass`, take `uppercase` out of it.
 - **No shadows on cards.** Summary cards, `StatCard`, `AdminCard`,
-  `AdminListPanel`, `AdminSectionCard` and the side panel have a border instead.
+  `AdminListPanel`, `AdminSectionCard` and the side panel have a hairline instead,
+  at the same size.
   The floating toolbar, dialogs and menus keep theirs: they do float.
 - The footer's `madeBy` logo keeps its proportions (it was squeezed into a
   square). Give it a logo that reads at 24px tall.
