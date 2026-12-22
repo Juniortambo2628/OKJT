@@ -99,7 +99,7 @@ export default function SiteFooter({ cta = true }) {
                 <span aria-hidden="true">·</span>
                 <span>{footer.madeBy.label}</span>
                 <a href={footer.madeBy.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-white/70 hover:text-white">
-                  <img src={footer.madeBy.logo} alt="" className="h-6 w-6 brightness-0 invert" />
+                  <img src={footer.madeBy.logo} alt="" className="h-6 w-auto max-w-24 object-contain brightness-0 invert" />
                   {footer.madeBy.name}
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </a>
