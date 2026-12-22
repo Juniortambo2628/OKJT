@@ -61,14 +61,14 @@ export default function TwoPaneDialog({ open, title, subtitle, sections, active,
                       type="button"
                       onClick={() => onSelect(s.id)}
                       aria-current={on ? 'step' : undefined}
-                      className={`flex w-full items-start gap-3 rounded-xl px-3 py-2 text-left transition-colors ${on ? 'bg-ink text-white' : 'text-body hover:bg-tint'}`}
+                      className={`flex w-full items-start gap-3 rounded-xl px-3 py-2 text-left transition-colors ${on ? 'bg-fill text-on-ink' : 'text-body hover:bg-tint'}`}
                     >
-                      <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[length:max(11px,var(--okjt-min-text,0px))] font-semibold ${on ? 'bg-white/20' : s.done ? 'bg-positive text-white' : 'bg-line text-soft'}`}>
+                      <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[length:max(11px,var(--okjt-min-text,0px))] font-semibold ${on ? 'bg-on-ink/20' : s.done ? 'bg-positive text-white' : 'bg-line text-soft'}`}>
                         {s.done && !on ? '✓' : i + 1}
                       </span>
                       <span className="min-w-0">
                         <span className="block text-sm font-semibold">{s.label}</span>
-                        {s.hint && <span className={`hidden text-xs sm:block ${on ? 'text-white/70' : 'text-tone-500'}`}>{s.hint}</span>}
+                        {s.hint && <span className={`hidden text-xs sm:block ${on ? 'text-on-ink/70' : 'text-tone-500'}`}>{s.hint}</span>}
                       </span>
                     </button>
                   </li>

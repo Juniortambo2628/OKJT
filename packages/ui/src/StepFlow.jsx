@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { labelCase } from './labelCase.js';
 import { createPortal } from 'react-dom';
 import { Check, ChevronRight } from 'lucide-react';
 import { completionPct, hasProgress, primaryStep, stepsWithCursor } from './stepProgress.js';
@@ -111,7 +112,7 @@ export default function StepFlow({ steps, cursor = null, variant = 'inline', lab
       data-variant={docked ? 'docked' : 'inline'}
     >
       <div className="flex items-center gap-3">
-        {label && <span className="hidden shrink-0 text-[length:max(11px,var(--okjt-min-text,0px))] font-semibold uppercase tracking-[0.15em] text-soft sm:inline">{label}</span>}
+        {label && <span className="hidden shrink-0 text-[length:max(13px,var(--okjt-min-text,0px))] leading-[0.6875lh] font-semibold text-soft sm:inline">{labelCase(label)}</span>}
         <ol className="hidden flex-wrap items-center gap-x-2 gap-y-1 sm:flex">
           {list.map((step, i) => (
             <li key={step.n} className="flex items-center gap-2" data-state={step.state} aria-current={step.state === 'current' ? 'step' : undefined} title={step.hint || undefined}>

@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import { labelCase } from '@okjt/ui';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useCollaboration } from './CollaborationContext.js';
@@ -75,7 +76,7 @@ export default function DashboardSidebar({ isOpen, onClose, collapsed = false })
           <nav aria-label="Main" className={`flex-1 ${shell.navClass} overflow-y-auto`} style={{ scrollbarWidth: 'thin', scrollbarColor: shell.sidebarScrollbar }}>
             {shell.nav.map((section, sectionIndex) => (
               <div key={section.title || sectionIndex} className={sectionIndex > 0 ? 'mt-4' : ''}>
-                {section.title && !rail && <p className={shell.navTitleClass}>{section.title}</p>}
+                {section.title && !rail && <p className={shell.navTitleClass}>{labelCase(section.title)}</p>}
                 {section.title && rail && <div aria-hidden="true" className="mx-3 mb-2 h-px bg-white/10" />}
                 <ul className="space-y-0.5" aria-label={section.title || undefined}>
                   {section.items.map((item) => {

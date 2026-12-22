@@ -30,10 +30,40 @@ const gridColumns = {
  * (percent vs. last month). Icons may be names (iconFor). Its columns default
  * to the card count (at most 4); `stackOnPhones` puts one card per row on
  * phones (for wide figures such as amounts).
+ *
+ * variant="stats": just the figures, as on a landing page's hero: a large light
+ * number, its label under it and a thin line between them. No card, so it takes
+ * little room; with AdminPageLayout's `compact` it sits beside the title. A
+ * figure with `onClick` is a button, underlined while `active`.
  */
 export default function AdminSummaryCards(ownProps) {
   const { variant = 'plain', ...props } = useComponentDefaults('SummaryCards', ownProps);
+  if (variant === 'stats') return <Stats {...props} />;
   return variant === 'bold' ? <BoldSummaryCards {...props} /> : <PlainSummaryCards {...props} />;
+}
+
+function Stats({ cards = [] }) {
+  if (!cards.length) return null;
+  return (
+    <div data-summary="stats" className="flex flex-wrap gap-y-3">
+      {cards.map((card, index) => {
+        const Tag = card.onClick ? 'button' : 'div';
+        return (
+          <Tag
+            key={card.label}
+            type={card.onClick ? 'button' : undefined}
+            onClick={card.onClick}
+            aria-pressed={card.onClick ? !!card.active : undefined}
+            title={card.hint}
+            className={`min-w-0 px-4 text-left sm:px-6 ${index ? 'border-l border-contrast/15' : 'pl-0 sm:pl-0'} ${card.onClick ? 'group' : ''}`}
+          >
+            <span className="block whitespace-nowrap font-display text-2xl font-extralight leading-none text-ink sm:text-3xl">{card.value}</span>
+            <span className={`mt-1.5 block text-xs text-soft ${card.active ? 'underline decoration-accent decoration-2 underline-offset-4' : 'group-hover:text-ink'}`}>{card.label}</span>
+          </Tag>
+        );
+      })}
+    </div>
+  );
 }
 
 function PlainSummaryCards({ cards = [], columns = 4 }) {
@@ -57,10 +87,9 @@ function PlainSummaryCards({ cards = [], columns = 4 }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05, duration: 0.2 }}
             aria-pressed={stat.onClick ? !!stat.active : undefined}
-            className={`px-3.5 py-3 rounded-2xl bg-surface flex items-center gap-3 text-left min-w-0 transition-shadow ${
+            className={`px-3.5 py-3 rounded-2xl bg-surface ring-inset flex items-center gap-3 text-left min-w-0 transition-shadow ${
               stat.onClick ? 'cursor-pointer hover:ring-2 hover:ring-accent/20' : ''
-            } ${stat.active ? 'ring-2 ring-accent/50' : ''}`}
-            style={{ boxShadow: '0 4px 20px color-mix(in srgb, var(--color-accent) 8%, transparent)' }}
+            } ${stat.active ? 'ring-2 ring-accent/50' : 'ring-1 ring-tone-100'}`}
           >
             <div
               className={`w-9 h-9 rounded-xl items-center justify-center shrink-0 ${iconVisibility}`}

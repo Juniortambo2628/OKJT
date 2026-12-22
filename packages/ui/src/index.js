@@ -1,10 +1,11 @@
-export { defineConfig, compileTheme, themeHead, COLOR_TOKENS, FONT_TOKENS, TONE_STEPS, COLOR_SCHEMES, COLOR_MODE_KEY, COLOR_MODE_ATTRIBUTE } from './theme.js';
+export { defineConfig, compileTheme, themeHead, COLOR_TOKENS, FONT_TOKENS, TONE_STEPS, COLOR_SCHEMES, CONTROLS, COLOR_MODE_KEY, COLOR_MODE_ATTRIBUTE } from './theme.js';
 export { RAMPS } from './ramps.js';
 
 // React components (peer dependencies: react, react-dom, framer-motion, lucide-react, react-hot-toast)
 export { PermissionsProvider, usePermissions, useVisibleActions } from './permissions.js';
 export { default as Button } from './Button.js';
 export { buttonClass, BUTTON_BASE, BUTTON_VARIANTS, BUTTON_SIZES, BUTTON_FONTS } from './buttonStyles.js';
+export { default as Badge } from './Badge.js';
 export { default as Overlay, PortalWhen } from './Overlay.js';
 export { default as Modal } from './Modal.js';
 export { default as SegmentedControl } from './SegmentedControl.js';
@@ -25,5 +26,6 @@ export { scheduleUndoable, UNDO_WINDOW_MS } from './undo.js';
 export { default as useUndoableRemoval } from './useUndoableRemoval.js';
 export { installChunkReload, shouldReloadForChunks, isChunkLoadError } from './chunkReload.js';
 export { formatNumber, formatDateTime, statusLabel, titleCase, DEFAULT_FORMAT_LOCALE } from './formats.js';
+export { labelCase } from './labelCase.js';
 export { IMAGE_MIMES, VIDEO_MIMES, MEDIA_ACCEPT } from './media.js';
 export { installErrorReporter } from './errorReporter.js';

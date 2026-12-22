@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Activity, AlertTriangle, Check, RefreshCw, X } from 'lucide-react';
-import { Button } from '@okjt/ui';
+import { Button, labelCase } from '@okjt/ui';
 import AdminCard from './AdminCard.js';
 
 /*
@@ -151,7 +151,7 @@ export default function AdminHealthPanel({
 
       {groups.map((group) => (
         <section key={group.key || 'checks'} className="mt-4 first:mt-0" aria-label={group.key || title}>
-          {group.key && <h3 className="text-xs font-semibold uppercase tracking-wide text-tone-600 mb-2">{group.key}</h3>}
+          {group.key && <h3 className="text-xs font-semibold text-tone-600 mb-2">{labelCase(group.key)}</h3>}
           <ul className="grid grid-cols-1 @md:grid-cols-2 @3xl:grid-cols-3 gap-3 list-none p-0 m-0">
             {group.items.map((check) => {
               const colors = HEALTH_COLORS[check.status] || HEALTH_COLORS.loading;
@@ -176,7 +176,7 @@ export default function AdminHealthPanel({
 
       {counts && (
         <div className="mt-5 p-4 bg-tone-50 rounded-xl">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-tone-600 mb-3">{countsTitle}</h3>
+          <h3 className="text-xs font-semibold text-tone-600 mb-3">{labelCase(countsTitle)}</h3>
           <dl className="grid grid-cols-2 @2xl:grid-cols-4 gap-4 m-0">
             {Object.entries(counts).map(([label, value]) => (
               <div key={label} className="text-center flex flex-col-reverse">

@@ -29,7 +29,7 @@ describe('AdminDataTable (lifted from Tena-host DataTable, F6)', () => {
     render(<AdminDataTable data={guests.slice(0, 1)} columns={[...columns, { accessorKey: 'id', header: 'Guest no.' }]} />)
     const card = within(cards()).getByRole('listitem')
     expect(card).toHaveTextContent('Email')
-    expect(card).toHaveTextContent('Guest no.')
+    expect(card).toHaveTextContent('Guest No.')
   })
 
   it('keeps detailOnly columns out of the table and cards, and shows them in "View details"', async () => {

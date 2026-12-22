@@ -4,6 +4,7 @@ import Photo from './Photo.js';
 import { Container, Eyebrow, Logo, PillLink } from './ui.js';
 import { usePlaces, useSignedIn, useSite } from './SiteProvider.js';
 import { HoverMark, MARK_HOST, useLinkHover } from './HoverMark.js';
+import { labelCase } from './labelCase.js';
 
 /** The closing call to action above the footer (`site.footer.cta`). */
 function FooterCta({ cta }) {
@@ -71,7 +72,7 @@ export default function SiteFooter({ cta = true }) {
               <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
                 {footer.columns.map((column) => (
                   <div key={column.title}>
-                    <div className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-soft">{column.title}</div>
+                    <div className="text-sm leading-4 font-semibold text-accent-soft">{labelCase(column.title)}</div>
                     <ul className="mt-4 space-y-3 text-sm">
                       {column.links.filter(shown).map((link) => (
                         <li key={link.to}><Link to={link.to} className={`text-white/70 transition-colors hover:text-white${mark ? ` ${MARK_HOST} inline-block` : ''}`}><HoverMark on={mark} place="flush" tone="soft">{link.label}</HoverMark></Link></li>
@@ -99,7 +100,7 @@ export default function SiteFooter({ cta = true }) {
                 <span aria-hidden="true">·</span>
                 <span>{footer.madeBy.label}</span>
                 <a href={footer.madeBy.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-white/70 hover:text-white">
-                  <img src={footer.madeBy.logo} alt="" className="h-6 w-6 brightness-0 invert" />
+                  <img src={footer.madeBy.logo} alt="" className="h-6 w-auto max-w-24 object-contain brightness-0 invert" />
                   {footer.madeBy.name}
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </a>

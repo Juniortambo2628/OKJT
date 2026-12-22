@@ -4,10 +4,9 @@ import { TrendingUp } from 'lucide-react';
 export default function StatCard({ icon, label, value, color }) {
     return (
         <div 
-            className="p-6 rounded-2xl transition-all hover:scale-[1.02]"
+            className="p-6 rounded-2xl ring-1 ring-inset ring-tone-100 transition-all hover:scale-[1.02]"
             style={{ 
               background: 'white',
-              boxShadow: '0 4px 20px color-mix(in srgb, var(--color-accent) 8%, transparent)',
             }}
         >
             <div className="flex items-center justify-between mb-4">

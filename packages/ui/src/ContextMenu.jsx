@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { labelCase } from './labelCase.js';
 import { createPortal } from 'react-dom';
 import { Check, ChevronRight } from 'lucide-react';
 
@@ -79,8 +80,8 @@ function MenuList({ items, x, y, anchorWidth = 0, onClose, autoFocus = true, onR
           if (item.type === 'separator') return <div key={`sep-${index}`} role="separator" className="my-1 border-t border-tone-100" />;
           if (item.type === 'header') {
             return (
-              <div key={`h-${index}`} className="px-3 pt-1.5 pb-1 text-[length:max(10px,var(--okjt-min-text,0px))] font-bold uppercase tracking-wider text-tone-400 truncate">
-                {item.label}
+              <div key={`h-${index}`} className="px-3 pt-1.5 pb-1 text-[length:max(12px,var(--okjt-min-text,0px))] leading-[0.625lh] font-bold text-tone-400 truncate">
+                {labelCase(item.label)}
               </div>
             );
           }

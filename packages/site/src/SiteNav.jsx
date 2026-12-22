@@ -4,6 +4,7 @@ import { ChevronDown, Menu, X } from 'lucide-react';
 import { useSignedIn, useSite } from './SiteProvider.js';
 import { Container, Logo, PillLink } from './ui.js';
 import { HoverMark, MARK_HOST, useLinkHover } from './HoverMark.js';
+import { labelCase } from './labelCase.js';
 
 /**
  * The marketing pages' top bar: logo, a pill of page links, and the account
@@ -56,13 +57,13 @@ export default function SiteNav({ overlay = false }) {
 
   const light = overlay && !scrolled && !open && !mega;
   const closeAll = () => { setMega(false); setOpen(false); };
-  const pillLink = ({ isActive }) => `rounded-full px-4 py-2 text-[length:max(11px,var(--okjt-min-text,0px))] font-semibold uppercase tracking-[0.12em] transition-colors ${
+  const pillLink = ({ isActive }) => `rounded-full px-4 py-2 text-[length:max(13px,var(--okjt-min-text,0px))] leading-[0.6875lh] font-semibold transition-colors ${
     isActive
       ? 'bg-surface text-ink shadow-sm'
       : `${light ? 'text-white/85 hover:text-white' : 'text-soft hover:text-ink'}${mark ? ` ${MARK_HOST}` : ''}`
   }`;
   // The label, with the hover dot when it is on (never on the current page).
-  const label = (item, active = false) => <HoverMark on={mark && !active} tone={light ? 'soft' : 'accent'}>{item.label}</HoverMark>;
+  const label = (item, active = false) => <HoverMark on={mark && !active} tone={light ? 'soft' : 'accent'}>{labelCase(item.label)}</HoverMark>;
   // "/#pricing" is a place on the home page, not a page of its own.
   const isPage = (to) => !to.includes('#');
   const toggleClass = `inline-flex items-center justify-center rounded-full p-2 transition-colors ${light ? 'text-white/85 hover:text-white' : 'text-body hover:text-ink'}`;
@@ -115,7 +116,7 @@ export default function SiteNav({ overlay = false }) {
             <PillLink to={links.home.to} variant={light ? 'light' : 'dark'} size="sm">{links.home.label}</PillLink>
           ) : (
             <>
-              <Link to={links.signIn.to} className={`text-xs font-semibold uppercase tracking-[0.12em] ${light ? 'text-white hover:text-white/80' : 'text-body hover:text-ink'}`}>{links.signIn.label}</Link>
+              <Link to={links.signIn.to} className={`text-[length:max(13px,var(--okjt-min-text,0px))] leading-4 font-semibold ${light ? 'text-white hover:text-white/80' : 'text-body hover:text-ink'}`}>{labelCase(links.signIn.label)}</Link>
               <PillLink to={links.signUp.to} variant={light ? 'light' : 'dark'} size="sm">{links.signUp.label}</PillLink>
             </>
           )}

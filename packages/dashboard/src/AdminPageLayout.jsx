@@ -46,7 +46,7 @@ import { useComponentDefaults, useDashboard } from './DashboardProvider.js';
  *                                      like `fill` (the left column scrolls).
  *
  * @param {Array}     [sections]       - The one-card workspace: [{ id, label, icon?, badge?, count?, dot?,
- *                                      group?, description?, title?, actions?, footer?, render() | content }].
+ *                                      group?, description?, title?, actions?, footer?, flush?, render() | content }].
  *                                      The kit builds the side panel switcher from them and shows the
  *                                      active one in a single AdminSectionCard that fits the viewport
  *                                      (only its body scrolls). `children` then sit above the card, for
@@ -59,6 +59,11 @@ import { useComponentDefaults, useDashboard } from './DashboardProvider.js';
  *                                      shell's (7rem, bold 12rem). Set it, e.g. through
  *                                      componentDefaults.PageLayout, if your shell's padding differs.
  * @param {string}    [sectionsTitle]  - The switcher's title (default "Sections")
+ * @param {object}    [selection]      - The picked row's actions, on the toolbar in place of the page's:
+ *                                      { label, actions, onClear } (see AdminRecordTable, useRowSelection)
+ * @param {boolean}   [compact]        - The title and the figures share one row from `lg`, and the side
+ *                                      panel is narrower, so the content card gets the room. Best with
+ *                                      AdminSummaryCards variant="stats".
  * @param {string|false} [sectionParam] - The address parameter (default 'section'; false: none)
  * @param {Function}  [onSectionChange] - Called with the id when the person switches section
  *
@@ -115,6 +120,7 @@ function useSectionsWorkspace({ sections, sectionsTitle, sectionParam = 'section
         description={section.description}
         actions={section.actions}
         footer={section.footer}
+        flush={section.flush}
       >
         {section.render ? section.render() : section.content}
       </AdminSectionCard>
@@ -134,6 +140,8 @@ function PlainPageLayout({
   status,
   statusLabel,
   toolbarHidden = false,
+  selection,
+  compact = false,
   fill = false,
   chromeHeight,
   panel: givenPanel,
@@ -145,9 +153,19 @@ function PlainPageLayout({
   const workspace = useSectionsWorkspace({ sections, sectionsTitle, sectionParam, onSectionChange, panel: givenPanel });
   const pagePanel = workspace ? workspace.panel : givenPanel;
   const defaultPanel = useDashboard().useDefaultPanel();
-  const panel = pagePanel || defaultPanel;
+  const shownPanel = pagePanel || defaultPanel;
+  const panel = shownPanel && compact ? { narrow: true, ...shownPanel } : shownPanel;
   const showToolbar = !toolbarHidden
-    && ((actions && actions.length > 0) || search || filters || toolbarContent || picker || status);
+    && ((actions && actions.length > 0) || search || filters || toolbarContent || picker || status || selection);
+
+  const top = compact && summary
+    ? (
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+        <div className="min-w-0 lg:max-w-2xl">{hero}</div>
+        <div className="shrink-0">{summary}</div>
+      </div>
+    )
+    : <>{hero}{summary}</>;
 
   const fillBody = 'space-y-6 fit:space-y-0 fit:flex fit:flex-col fit:gap-4 fit:flex-1 fit:min-h-0';
   // A page with its own side panel fits the viewport too, so the panel never
@@ -178,7 +196,7 @@ function PlainPageLayout({
         data-layout={fitPage ? 'fill' : 'flow'}
         style={chromeHeight ? { '--okjt-chrome-h': chromeHeight } : undefined}
       >
-        {fitPage ? <div className="fit:shrink-0 space-y-5">{hero}{summary}</div> : <>{hero}{summary}</>}
+        {fitPage ? <div className="fit:shrink-0 space-y-5">{top}</div> : top}
 
         {panel && panel.mobile !== false && <SidePanelMobileBar panel={panel} />}
 
@@ -198,7 +216,7 @@ function PlainPageLayout({
       </motion.div>
 
       {showToolbar && (
-        <AdminFloatingToolbar actions={actions} search={search} filters={filters} picker={picker} status={status} statusLabel={statusLabel}>
+        <AdminFloatingToolbar actions={actions} search={search} filters={filters} picker={picker} status={status} statusLabel={statusLabel} selection={selection}>
           {toolbarContent}
         </AdminFloatingToolbar>
       )}

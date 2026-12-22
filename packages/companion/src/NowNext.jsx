@@ -30,8 +30,8 @@ export default function NowNext({ items, status: given, title = 'Now and next', 
         {status.state === 'after' && <p className="text-tone-600">{doneText}</p>}
         {live && (
           <div>
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-accent">
-              <Radio className="h-4 w-4" aria-hidden="true" /> Happening now
+            <p className="flex items-center gap-2 text-xs font-bold text-accent">
+              <Radio className="h-4 w-4" aria-hidden="true" /> Happening Now
             </p>
             <p className="mt-1 text-xl font-semibold text-ink">{status.current.title}</p>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-tone-600">
@@ -42,7 +42,7 @@ export default function NowNext({ items, status: given, title = 'Now and next', 
         )}
         {status.next && (
           <div className={live ? 'border-t border-tone-100 pt-3' : ''}>
-            <p className="text-xs font-bold uppercase tracking-wider text-tone-600">{status.state === 'before' ? 'First up' : 'Up next'}</p>
+            <p className="text-xs font-bold text-tone-600">{status.state === 'before' ? 'First Up' : 'Up Next'}</p>
             <p className="font-semibold text-ink">{status.next.title}</p>
             <p className="text-sm text-tone-600">
               {[status.next.start && formatTime(status.next.start), status.next.location].filter(Boolean).join(' · ')}

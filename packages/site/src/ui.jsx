@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useSite } from './SiteProvider.js';
+import { labelCase } from './labelCase.js';
 
 /** Page-width wrapper shared by every marketing section. */
 export function Container({ className = '', children }) {
@@ -32,24 +33,24 @@ const PILL_VARIANTS = {
 
 /** The rounded call-to-action link used across the marketing pages. */
 export function PillLink({ to, variant = 'dark', size = 'md', arrow = false, className = '', children, ...rest }) {
-  const sizes = { sm: 'px-4 py-2 text-xs', md: 'px-6 py-3 text-sm', lg: 'px-7 py-3.5 text-sm sm:text-base' };
+  const sizes = { sm: 'px-4 py-2 text-[length:max(13px,var(--okjt-min-text,0px))] leading-4', md: 'px-6 py-3 text-sm', lg: 'px-7 py-3.5 text-sm sm:text-base' };
   return (
     <Link
       to={to}
-      className={`okjt-pill okjt-pill-${variant} inline-flex items-center justify-center gap-2 rounded-full font-semibold uppercase tracking-[0.08em] transition-colors ${sizes[size]} ${PILL_VARIANTS[variant]} ${className}`}
+      className={`okjt-pill okjt-pill-${variant} inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors ${sizes[size]} ${PILL_VARIANTS[variant]} ${className}`}
       {...rest}
     >
-      {children}
+      {labelCase(children)}
       {arrow && <ArrowUpRight className="h-4 w-4" aria-hidden="true" />}
     </Link>
   );
 }
 
-/** Small uppercase label above a heading. */
+/** Small label above a heading, in Title Case. */
 export function Eyebrow({ light = false, className = '', children }) {
   return (
-    <div className={`text-[length:max(11px,var(--okjt-min-text,0px))] font-semibold uppercase tracking-[0.22em] ${light ? 'text-white/75' : 'text-accent'} ${className}`}>
-      {children}
+    <div className={`text-[length:max(13px,var(--okjt-min-text,0px))] leading-[0.6875lh] font-semibold ${light ? 'text-white/75' : 'text-accent'} ${className}`}>
+      {labelCase(children)}
     </div>
   );
 }
@@ -58,7 +59,7 @@ export function Eyebrow({ light = false, className = '', children }) {
 export function Chip({ light = true, children }) {
   return (
     <span className={`inline-flex rounded-full px-3 py-1 text-[length:max(11px,var(--okjt-min-text,0px))] font-semibold ${light ? 'bg-surface text-ink' : 'bg-ink/5 text-body'}`}>
-      {children}
+      {labelCase(children)}
     </span>
   );
 }

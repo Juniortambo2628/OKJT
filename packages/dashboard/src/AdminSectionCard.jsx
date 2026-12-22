@@ -26,6 +26,7 @@ import { forwardRef, useEffect, useId, useRef, useState } from 'react';
  * @param {ReactNode} [actions]      - Buttons on the header's right
  * @param {ReactNode} [footer]       - Pinned under the body (the main action)
  * @param {number}    [headingLevel] - 2 (default) or 3
+ * @param {boolean}   [flush]        - No padding around the body, for a table that fills the card
  * @param {string}    [className]     - Extra classes for the card
  * @param {string}    [bodyClassName] - Extra classes for the body
  * The forwarded ref is the heading (tabIndex -1), so a page can move focus to it.
@@ -36,6 +37,7 @@ const AdminSectionCard = forwardRef(function AdminSectionCard({
   actions,
   footer,
   headingLevel = 2,
+  flush = false,
   className = '',
   bodyClassName = '',
   children,
@@ -50,7 +52,7 @@ const AdminSectionCard = forwardRef(function AdminSectionCard({
     // A plain div: the body below is the card's one named region (a labelled <section> would be a second).
     <div
       data-section-card
-      className={`flex flex-col fit:flex-1 fit:min-h-0 bg-surface rounded-2xl shadow-sm border border-tone-100 ${className}`}
+      className={`${flush ? 'overflow-hidden ' : ''}flex flex-col fit:flex-1 fit:min-h-0 bg-surface rounded-2xl border border-tone-100 ${className}`}
     >
       <div className="shrink-0 flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-5 pt-5 pb-4 border-b border-tone-100">
         <div className="min-w-0">
@@ -67,7 +69,7 @@ const AdminSectionCard = forwardRef(function AdminSectionCard({
         aria-labelledby={titleId}
         tabIndex={scrolls ? 0 : undefined}
         data-scroll-region
-        className={`relative p-5 fit:flex-1 fit:min-h-0 fit:overflow-y-auto overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40 ${bodyClassName}`}
+        className={`relative ${flush ? '' : 'p-5 '}fit:flex-1 fit:min-h-0 fit:overflow-y-auto overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40 ${bodyClassName}`}
       >
         {children}
       </div>

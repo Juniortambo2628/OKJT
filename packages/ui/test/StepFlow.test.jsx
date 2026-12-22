@@ -20,7 +20,7 @@ describe('StepFlow', () => {
     expect([...container.querySelectorAll('ol > li')].map((li) => li.dataset.state)).toEqual(['unstated', 'unstated', 'unstated'])
     expect(container.querySelector('[aria-current]')).toBeNull()
     expect(container.querySelector('[role=presentation]')).toBeNull()
-    expect(screen.getByText('How it works')).toBeInTheDocument()
+    expect(screen.getByText('How It Works')).toBeInTheDocument()
   })
 
   it('shows the current step and its place on phones', () => {
