@@ -23,8 +23,8 @@ export function CookieConsent() {
         This site keeps a few essentials in your browser. With your permission it also counts page visits, anonymously, to see which pages help. <Link to="/cookies" className="text-accent underline">Cookie Policy</Link>
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" onClick={() => answer(true)} className="rounded-full bg-fill px-5 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-on-ink hover:bg-fill-hover">Allow</button>
-        <button type="button" onClick={() => answer(false)} className="rounded-full border border-line-strong px-5 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-body hover:border-accent">Essentials Only</button>
+        <button type="button" onClick={() => answer(true)} className="rounded-full bg-fill px-5 py-2 text-xs font-semibold text-on-ink hover:bg-fill-hover">Allow</button>
+        <button type="button" onClick={() => answer(false)} className="rounded-full border border-line-strong px-5 py-2 text-xs font-semibold text-body hover:border-accent">Essentials Only</button>
       </div>
     </div>
   );

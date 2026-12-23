@@ -13,6 +13,7 @@ import { principleFor } from '../lib/principles';
 import NewsletterSignup from '../components/NewsletterSignup';
 import { formatDate, live, useInsights, usePillars, useProjects, useSettings, useStats } from '../lib/content';
 import { DEFAULT_HERO } from '../lib/defaults';
+import { labelCase } from '@okjt/ui';
 
 /** The bar of sections under the hero. */
 const SECTIONS = [
@@ -50,7 +51,7 @@ function HeroPanel() {
   const story = setting('about_story', 'OKJTechnologies is a web engineering studio in Nairobi. It takes projects from first idea to a live, supported platform: planning, interface design, engineering, launch and ongoing administration.');
 
   return (
-    <div className="glass-strong grid gap-4 rounded-[2rem] p-4 sm:p-5 lg:grid-cols-4">
+    <div className="glass-strong grid grid-cols-1 gap-4 rounded-[2rem] p-4 sm:p-5 lg:grid-cols-4">
       <div className="flex flex-col justify-between rounded-3xl bg-gradient-to-br from-tone-100/80 to-paper/40 p-6 sm:p-8 lg:col-span-2">
         <Eyebrow>About OKJTech</Eyebrow>
         <h2 className="mt-6 !font-display text-4xl !font-light leading-[1.02] tracking-tight !text-ink sm:text-5xl">
@@ -206,7 +207,7 @@ function Flagships() {
   return (
     <>
       {card(lead, 'min-h-[30rem]', 'text-3xl sm:text-5xl')}
-      {rest.length > 0 && <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{rest.map((p) => card(p, 'min-h-[22rem]', 'text-2xl sm:text-3xl'))}</div>}
+      {rest.length > 0 && <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">{rest.map((p) => card(p, 'min-h-[22rem]', 'text-2xl sm:text-3xl'))}</div>}
     </>
   );
 }
@@ -219,7 +220,7 @@ function SiteCheckOffer() {
   const { register, handleSubmit, formState: { errors } } = useForm();
   const submit = handleSubmit(({ url }) => navigate(`/tools/site-check?url=${encodeURIComponent(url.trim())}`));
   return (
-    <div className="glass-strong grid gap-8 rounded-[2rem] p-6 sm:p-10 lg:grid-cols-2 lg:items-center">
+    <div className="glass-strong grid grid-cols-1 gap-8 rounded-[2rem] p-6 sm:p-10 lg:grid-cols-2 lg:items-center">
       <div>
         <Eyebrow>Free Tool</Eyebrow>
         <h2 className="mt-3 !font-display text-3xl !font-light leading-tight tracking-tight !text-ink sm:text-4xl">Can Google read your site?</h2>
@@ -227,12 +228,12 @@ function SiteCheckOffer() {
       </div>
       <form onSubmit={submit} noValidate className="space-y-4">
         <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.15em] text-soft">Web address</span>
+          <span className="mb-1.5 block text-xs font-semibold text-soft">Web Address</span>
           <input type="text" inputMode="url" autoComplete="url" placeholder="example.com" className={field} {...register('url', { required: 'The address of the page to check.' })} />
           {errors.url && <span role="alert" className="mt-1 block text-xs text-red-400">{errors.url.message}</span>}
         </label>
         <div className="flex flex-wrap items-center gap-4">
-          <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-full bg-fill px-7 py-3.5 text-sm font-semibold uppercase tracking-[0.08em] text-on-ink transition-colors hover:bg-fill-hover">
+          <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-full bg-fill px-7 py-3.5 text-sm font-semibold text-on-ink transition-colors hover:bg-fill-hover">
             <Gauge className="h-4 w-4" aria-hidden="true" /> Check the Site
           </button>
           <Link to="/tools/site-check" className="text-sm font-semibold text-accent hover:text-accent-strong">What it checks</Link>
@@ -300,7 +301,7 @@ export default function Home() {
 
       <section id="flagship" className={`${SECTION_OFFSET} pt-24`}>
         <Container>
-          <div className="mb-14 grid gap-6 lg:grid-cols-2 lg:items-end">
+          <div className="mb-14 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-end">
             <SectionHeading align="left" eyebrow="Flagship Products" title="Built and run by OKJTechnologies" className="!max-w-none" />
             <div className="lg:pb-2">
               <p className="max-w-md text-soft">Products of our own, each designed around a whole ecosystem of people: the users, the businesses beside them and the community they serve.</p>
@@ -322,17 +323,17 @@ export default function Home() {
           <SectionHeading eyebrow={setting('insights_tagline', 'Insights')} title={setting('insights_title', 'Notes from the work')} />
           <div className="mt-14">
             {insights.isLoading ? <CardGridSkeleton count={3} /> : latest.length ? (
-              <ol className="grid gap-4 md:grid-cols-3">
+              <ol className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 {latest.map((i, n) => (
                   <li key={i.id}>
                     <Link to={`/insights/${i.slug}`} className="glass group flex h-full flex-col rounded-3xl p-6 transition-colors hover:border-accent/40">
                       <div className="font-display text-4xl font-extralight text-accent-soft">{String(n + 1).padStart(2, '0')}</div>
-                      <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">{i.category || 'Insight'}</div>
+                      <div className="mt-3 text-[11px] font-semibold text-accent">{labelCase(i.category || 'Insight')}</div>
                       <h3 className="mt-2 !font-sans text-base !font-semibold !text-ink">{i.title}</h3>
                       <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-soft">{strip(i.excerpt || i.content)}</p>
                       <div className="mt-4 flex items-center justify-between text-xs text-muted">
                         <span>{formatDate(i.published_at || i.created_at)}</span>
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-accent-strong">Read <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-accent-strong">Read <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
                       </div>
                     </Link>
                   </li>

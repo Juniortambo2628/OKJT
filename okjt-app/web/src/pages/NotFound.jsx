@@ -16,7 +16,7 @@ export default function NotFound() {
         title="This page isn’t here."
         text="It may have moved, or the address may have a typo."
         after={(
-          <div className="glass-strong grid gap-4 rounded-[2rem] p-4 sm:p-5 md:grid-cols-3">
+          <div className="glass-strong grid grid-cols-1 gap-4 rounded-[2rem] p-4 sm:p-5 md:grid-cols-3">
             {[
               ['/', 'Home', 'The studio, the approach and the work.'],
               ['/projects', 'Projects', 'Platforms built for clients, by sector.'],

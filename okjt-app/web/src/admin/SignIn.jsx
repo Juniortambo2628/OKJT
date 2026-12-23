@@ -16,7 +16,7 @@ const aside = (
     <video className="absolute inset-0 h-full w-full object-cover opacity-50" src={clip.src} poster={clip.poster} autoPlay muted loop playsInline aria-hidden="true" />
     <div className="absolute inset-0 bg-gradient-to-t from-ink-deep via-ink-deep/40 to-transparent" />
     <div className="absolute inset-x-10 bottom-10">
-      <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">OKJTech dashboard</div>
+      <div className="text-[11px] font-semibold text-accent">OKJTech Dashboard</div>
       <p className="mt-3 font-display text-3xl font-light leading-tight text-ink">Everything the website says, in one place.</p>
     </div>
   </div>

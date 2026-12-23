@@ -49,7 +49,7 @@ export default function Overview() {
         />
       )}
     >
-      <div className="grid gap-5 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         <AdminCard className="xl:col-span-2">
           <div className="mb-4 flex items-center gap-2 text-sm font-medium text-ink"><TrendingUp className="h-4 w-4 text-accent" aria-hidden="true" /> Page views, last 14 days</div>
           {analytics.isError ? <QueryError what="visits" onRetry={analytics.refetch} error={analytics.error} /> : <Bars points={a?.views_over_time} />}

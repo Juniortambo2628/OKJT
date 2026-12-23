@@ -62,7 +62,7 @@ export default function CrossPost({ record, onClose }) {
       <div className="flex h-full w-full max-w-3xl flex-col border-l border-tone-200 bg-surface shadow-2xl">
         <div className="flex items-center justify-between border-b border-tone-100 px-6 py-4">
           <div className="min-w-0">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Cross-post</div>
+            <div className="text-[11px] font-semibold text-accent">Cross-post</div>
             <h2 className="truncate text-xl font-medium text-ink">{record.title}</h2>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-tone-400 hover:bg-tone-100 hover:text-ink"><X className="h-5 w-5" /></button>
@@ -81,7 +81,7 @@ export default function CrossPost({ record, onClose }) {
               )}
               <div className="flex flex-wrap items-center gap-3 rounded-xl bg-tone-50 px-4 py-3">
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-semibold uppercase tracking-[0.12em] text-tone-500">Original address (canonical)</div>
+                  <div className="text-xs font-semibold text-tone-500">Original Address (Canonical)</div>
                   <div className="truncate text-sm text-ink">{data.url}</div>
                 </div>
                 <button type="button" onClick={() => copy('url', data.url)} className="inline-flex items-center gap-1.5 rounded-full border border-tone-200 px-3.5 py-1.5 text-xs font-medium text-tone-700 hover:border-accent hover:text-ink">

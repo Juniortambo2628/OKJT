@@ -131,11 +131,8 @@ body {
 }
 :is(.okjt-site-nav-solid, .glass, .glass-strong, .okjt-card) .okjt-pill:hover { background: #3a2e1d; }
 
-/* Links and buttons in title case, not capitals (labels stay small caps). */
-.okjt-site :is(a, button).uppercase, .okjt-pill {
-  text-transform: none;
-  letter-spacing: 0.01em;
-}
+/* The nav pill's words sit a touch apart. */
+.okjt-pill { letter-spacing: 0.01em; }
 
 /* Logos are monochrome: white on dark, dark brown on light, their own
    colours on hover. (.logo-light / .logo-dark on any logo image.) */

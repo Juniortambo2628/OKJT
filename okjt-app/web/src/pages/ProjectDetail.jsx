@@ -10,6 +10,7 @@ import { live, useItem, useProjects } from '../lib/content';
 import { sectorOf } from '../lib/sectors';
 import { address, clip, listItems, strip } from '../lib/text';
 import NotFound from './NotFound';
+import { labelCase } from '@okjt/ui';
 
 /** A case study: overview, opportunity, what was built, outcome. */
 export default function ProjectDetail() {
@@ -41,14 +42,14 @@ export default function ProjectDetail() {
   const facts = project && card(
     <>
       <Eyebrow>At a glance</Eyebrow>
-      <dl className="mt-5 grid gap-5 sm:grid-cols-2">
+      <dl className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
         {[
           [project.type === 'flagship' ? 'Built and run by' : 'Client', project.client_name || 'OKJTechnologies'],
           ['Sector', sector?.label],
           ['Impact', project.significant_figure],
           ['Focus', (project.focus_areas ?? []).slice(0, 3).join(', ')],
         ].filter(([, v]) => v).map(([label, value]) => (
-          <div key={label}><dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">{label}</dt><dd className="mt-1 font-display text-xl font-light text-ink">{value}</dd></div>
+          <div key={label}><dt className="text-[11px] font-semibold text-muted">{labelCase(label)}</dt><dd className="mt-1 font-display text-xl font-light text-ink">{value}</dd></div>
         ))}
       </dl>
       {project.url && <a href={project.url} target="_blank" rel="noopener noreferrer" className="okjt-pill okjt-pill-dark mt-6 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold">Visit the Platform <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>}
@@ -105,8 +106,8 @@ export default function ProjectDetail() {
         breadcrumbs: [{ to: '/', label: 'Home' }, { to: '/projects', label: 'Projects' }, { label: project?.title || '…' }],
         cta: { to: '/contact', label: 'Start a Similar Project' },
         actions: project?.url && (
-          <a href={project.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 bg-white/10 px-7 py-3.5 text-sm font-semibold uppercase tracking-[0.08em] text-white backdrop-blur hover:bg-white/20">
-            Visit the platform <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          <a href={project.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 bg-white/10 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur hover:bg-white/20">
+            Visit the Platform <ExternalLink className="h-4 w-4" aria-hidden="true" />
           </a>
         ),
       }}

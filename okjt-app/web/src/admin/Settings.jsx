@@ -72,7 +72,7 @@ export default function Settings() {
       actions={[{ id: 'save', label: dirty ? 'Save changes' : 'Saved', icon: Save, onClick: () => save.run(), disabled: !dirty || save.pending, variant: 'primary' }]}
     >
       {query.isError ? <QueryError what="the settings" onRetry={query.refetch} error={query.error} /> : (
-        <div className="grid gap-5 lg:grid-cols-[15rem_1fr]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[15rem_1fr]">
           {/* Stays in view through long groups, like the dashboard's side panels:
               a column beside the form, a chip bar under the header on phones. */}
           <nav aria-label="Settings groups" className="sticky top-16 z-20 -mx-4 flex gap-2 overflow-x-auto border-b border-accent/10 bg-paper/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:top-20 lg:z-auto lg:mx-0 lg:max-h-[calc(100dvh-6.5rem)] lg:flex-col lg:self-start lg:overflow-x-visible lg:overflow-y-auto lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
@@ -92,7 +92,7 @@ export default function Settings() {
                   <section key={section.title ?? i} className={i ? 'mt-8 border-t border-tone-100 pt-6' : 'mt-6'}>
                     {section.title && <h3 className="text-base font-medium text-ink">{section.title}</h3>}
                     {section.description && <p className="mt-1 text-sm text-tone-500">{section.description}</p>}
-                    <div className={`grid gap-5 md:grid-cols-2 ${section.title || section.description ? 'mt-4' : ''}`}>
+                    <div className={`grid grid-cols-1 gap-5 md:grid-cols-2 ${section.title || section.description ? 'mt-4' : ''}`}>
                       {section.fields.map((field) => (
                         <div key={field.key} className={WIDE.includes(field.type) ? 'md:col-span-2' : ''}>
                           <Field field={field} value={valueOf(field)} onChange={(v) => setDraft((d) => ({ ...d, [field.key]: v }))} />
