@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
-import { AdminCard, AdminPageHero, AdminPageLayout, QueryError, useAdminAction, useUnsavedChangesGuard } from '@okjt/dashboard';
+import { EmptyState, QueryError, useAdminAction, useUnsavedChangesGuard } from '@okjt/dashboard';
+import { labelCase } from '@okjt/ui';
 import api, { unwrap } from '../lib/api';
 import { Field } from './fields';
+import { Page } from './parts';
 import { CATALOGUE, FIELDS, OWN_PAGE } from './settingsCatalogue';
 
 const humanise = (key) => key.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
@@ -28,7 +30,8 @@ function guessField(setting) {
 /**
  * /admin/settings: the words, pictures and switches the website reads, in
  * groups by where they appear (settingsCatalogue.js), each with a plain
- * label and a hint, and lists edited row by row rather than as code.
+ * label and a hint, and lists edited row by row rather than as code. What's
+ * typed in one group stays while you look at another, and is saved together.
  */
 export default function Settings() {
   const query = useQuery({ queryKey: ['/settings'], queryFn: () => api.get('/settings').then((res) => res.data) });
@@ -42,12 +45,9 @@ export default function Settings() {
     ];
   }, [stored]);
 
-  const [active, setActive] = useState(null);
-  const current = groups.find((g) => g.id === active) ?? groups[0];
   const [draft, setDraft] = useState({});
   const dirty = Object.keys(draft).length > 0;
   useUnsavedChangesGuard(dirty);
-  useEffect(() => { setDraft({}); }, [current?.id]);
 
   const save = useAdminAction(
     () => api.put('/settings/batch', {
@@ -60,53 +60,40 @@ export default function Settings() {
     { success: 'Settings saved. The website shows them now.', invalidate: [['/settings'], ['/site-settings/maintenance']], onSuccess: () => setDraft({}) },
   );
 
-  const count = (g) => g.sections.reduce((n, s) => n + s.fields.length, 0);
+  const fieldsOf = (g) => g.sections.flatMap((s) => s.fields);
+  const changed = Object.keys(draft).length;
   const valueOf = (field) => {
     const raw = field.key in draft ? draft[field.key] : stored[field.key]?.value ?? '';
     return field.type === 'switch' ? (typeof raw === 'boolean' ? raw : asBool(raw)) : raw;
   };
 
   return (
-    <AdminPageLayout
-      hero={<AdminPageHero title="Site settings" breadcrumb="Site settings" description="The words, pictures and switches the website reads." />}
-      actions={[{ id: 'save', label: dirty ? 'Save changes' : 'Saved', icon: Save, onClick: () => save.run(), disabled: !dirty || save.pending, variant: 'primary' }]}
-    >
-      {query.isError ? <QueryError what="the settings" onRetry={query.refetch} error={query.error} /> : (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[15rem_1fr]">
-          {/* Stays in view through long groups, like the dashboard's side panels:
-              a column beside the form, a chip bar under the header on phones. */}
-          <nav aria-label="Settings groups" className="sticky top-16 z-20 -mx-4 flex gap-2 overflow-x-auto border-b border-accent/10 bg-paper/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:top-20 lg:z-auto lg:mx-0 lg:max-h-[calc(100dvh-6.5rem)] lg:flex-col lg:self-start lg:overflow-x-visible lg:overflow-y-auto lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-            {groups.map((g) => (
-              <button key={g.id} type="button" onClick={() => { if (!dirty || window.confirm('Leave without saving your changes?')) setActive(g.id); }} aria-current={current?.id === g.id ? 'page' : undefined}
-                className={`shrink-0 rounded-xl px-4 py-2.5 text-left text-sm transition-colors ${current?.id === g.id ? 'bg-[#f3ead5] text-[#1d160d] shadow-sm' : 'text-tone-600 hover:bg-tone-100 hover:text-ink'}`}>
-                {g.title} <span className="opacity-60">· {count(g)}</span>
-              </button>
-            ))}
-          </nav>
-          <AdminCard>
-            {query.isLoading ? <div className="h-64 animate-pulse rounded-xl bg-tone-50" /> : current && (
-              <>
-                <h2 className="text-lg font-medium text-ink">{current.title}</h2>
-                {current.description && <p className="mt-1 text-sm text-tone-500">{current.description}</p>}
-                {current.sections.map((section, i) => (
-                  <section key={section.title ?? i} className={i ? 'mt-8 border-t border-tone-100 pt-6' : 'mt-6'}>
-                    {section.title && <h3 className="text-base font-medium text-ink">{section.title}</h3>}
-                    {section.description && <p className="mt-1 text-sm text-tone-500">{section.description}</p>}
-                    <div className={`grid grid-cols-1 gap-5 md:grid-cols-2 ${section.title || section.description ? 'mt-4' : ''}`}>
-                      {section.fields.map((field) => (
-                        <div key={field.key} className={WIDE.includes(field.type) ? 'md:col-span-2' : ''}>
-                          <Field field={field} value={valueOf(field)} onChange={(v) => setDraft((d) => ({ ...d, [field.key]: v }))} />
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-                ))}
-                {dirty && <p className="mt-6 text-sm text-accent">You have unsaved changes. Use “Save changes” in the toolbar.</p>}
-              </>
-            )}
-          </AdminCard>
-        </div>
-      )}
-    </AdminPageLayout>
+    <Page
+      // The groups depend on what is stored: once it is here the page starts afresh, on the one the address asks for.
+      key={query.data ? 'ready' : 'loading'}
+      title="Site Settings"
+      description="The words, pictures and switches the website reads."
+      stats={query.data && [{ label: 'Groups', value: groups.length }, { label: 'Settings', value: groups.reduce((n, g) => n + fieldsOf(g).length, 0) }, { label: 'Not saved yet', value: changed }]}
+      actions={[{ id: 'save', label: dirty ? 'Save Changes' : 'Saved', icon: Save, onClick: () => save.run(), disabled: !dirty || save.pending, loading: save.pending, variant: 'secondary' }]}
+      sections={!query.data ? [{ id: 'loading', label: 'Settings', render: () => (query.isError ? <QueryError what="the settings" onRetry={query.refetch} error={query.error} /> : <EmptyState loading />) }] : groups.map((g) => ({
+        id: g.id,
+        label: labelCase(g.title),
+        description: g.description,
+        dot: fieldsOf(g).some((f) => f.key in draft),
+        render: () => g.sections.map((section, i) => (
+          <section key={section.title ?? i} className={i ? 'mt-8 border-t border-line pt-6' : ''}>
+            {section.title && <h3 className="text-base font-medium text-ink">{labelCase(section.title)}</h3>}
+            {section.description && <p className="mt-1 text-sm text-tone-500">{section.description}</p>}
+            <div className={`grid grid-cols-1 gap-5 md:grid-cols-2 ${section.title || section.description ? 'mt-4' : ''}`}>
+              {section.fields.map((field) => (
+                <div key={field.key} className={WIDE.includes(field.type) ? 'md:col-span-2' : ''}>
+                  <Field field={field} value={valueOf(field)} onChange={(v) => setDraft((d) => ({ ...d, [field.key]: v }))} />
+                </div>
+              ))}
+            </div>
+          </section>
+        )),
+      }))}
+    />
   );
 }

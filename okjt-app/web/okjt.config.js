@@ -11,13 +11,15 @@
  */
 export default {
   theme: {
+    // Every button and badge in one of two designs, filled or outlined, as in Mkreativity.
+    controls: 'pill',
     colors: {
       ink: '#faf5e8',
       inkDeep: '#0b0906',
       body: '#dcc89a',
       soft: '#bba67e',
       muted: '#978561',
-      faint: '#7a6a4c',
+      faint: '#8f7f60',
       accent: '#ebc882',
       accentStrong: '#f3d9a0',
       accentDark: '#c9a45c',
@@ -32,6 +34,8 @@ export default {
       surface: '#1c170f',
       contrast: '#ffffff',
       action: '#ebc882',
+      // Words on the light gold: dark brown (white on it was 1.6 to 1).
+      onAccent: '#1d160d',
       // Filled controls (buttons, the chosen tab) sit close to the page, in
       // dark brown with gold text; headlines stay cream (ink).
       fill: '#3a3020',
