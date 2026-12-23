@@ -34,7 +34,7 @@ export default function AdminToolbarSearch({ placeholder = 'Search...', value, o
 
   return (
     <div className="relative">
-      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-tone-400 pointer-events-none" />
+      <Search className="absolute left-3 top-1/2 z-[1] -translate-y-1/2 w-4 h-4 text-tone-400 pointer-events-none" />
       <input
         ref={inputRef}
         type="search"
@@ -51,7 +51,7 @@ export default function AdminToolbarSearch({ placeholder = 'Search...', value, o
           type="button"
           aria-label="Clear search"
           onClick={() => { setQuery(''); inputRef.current?.focus(); }}
-          className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-tone-400 hover:text-tone-600"
+          className="absolute right-2 top-1/2 z-[1] -translate-y-1/2 p-0.5 text-tone-400 hover:text-tone-600"
         >
           <X className="w-4 h-4" />
         </button>
