@@ -3,8 +3,8 @@ const WORK = '/assets/images/work';
 /** The proof under the headline: figures already on the case studies, for work the studio did. */
 export const PROOF = [
   { value: 200, suffix: '+', label: 'patients on the hospital system built for Nyalife' },
-  { value: 60, suffix: '+', label: 'students at Hatua’s first hackathon' },
-  { value: 20, suffix: '+', label: 'projects, across 11 sectors' },
+  { value: 75, label: 'children at the Toto Tech Fest hackathon, run on Hatua' },
+  { value: 20, suffix: '+', label: 'production platforms shipped since 2021' },
 ];
 
 /** Who the work is for, in the order big jobs come. `sector` is one of lib/sectors.js. */
@@ -37,7 +37,7 @@ export const AUDIENCES = [
 
 /** The pictures that fly past: people at the events the studio built for, and the products. */
 export const FLYING = [
-  `${WORK}/digital-trade-hackathon/02.webp`, `${WORK}/tena/03.webp`, `${WORK}/digital-trade-hackathon/01.webp`,
+  `${WORK}/digital-trade-hackathon/02.webp`, `${WORK}/tena/10.webp`, `${WORK}/digital-trade-hackathon/01.webp`,
   `${WORK}/naoa/01.webp`, `${WORK}/digital-trade-hackathon/05.webp`, `${WORK}/mkreativity/01.webp`,
   `${WORK}/digital-trade-hackathon/03.webp`, `${WORK}/najenga/04.webp`, `${WORK}/digital-trade-hackathon/06.webp`,
 ];

@@ -201,7 +201,7 @@ game"; "Follow your team. Travel with your tribe."
 
 ## Tena: guest WiFi that hands the guest relationship back to the host
 
-**Status:** live at tena.host. **Co-founded:** Glen (founder & CEO; a Nairobi
+**Status:** live at tena-fi.com (tena.host is gone). **Co-founded:** Glen (founder & CEO; a Nairobi
 host) and Kevin (co-founder & CTO). Confirm with Kevin how Glen wants to be
 named before using his full name. Public copy says "co-founded by
 OKJTechnologies' founder, who leads the technology".
@@ -288,8 +288,8 @@ on a set date). English, Kiswahili and French on public pages.
 write is checked for names, numbers, links and unkind words; a safeguarding
 lead sees what organisers see.
 
-**The first event (facts from the product page):** more than 60 students in
-teams, each with a mentor; five shortlisted teams pitched on the main stage;
+**The first event (the Toto Tech Fest hackathon, 13 December 2026; Kevin's
+portfolio, December 2026):** 75 children in 12 teams, with mentors; five shortlisted teams pitched on the main stage;
 every team's answers went to the people writing the rules. The question: how
 should the law keep children safe online, and how can children help shape it?
 What slowed the door that day (registration and consent) led to three ways to
