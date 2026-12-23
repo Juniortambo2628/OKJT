@@ -37,6 +37,21 @@ describe('AdminFloatingToolbar', () => {
   })
 })
 
+describe('AdminFloatingToolbar mainLabel', () => {
+  const actions = [
+    { id: 'add', label: 'Add a person', icon: Save, onClick: vi.fn(), variant: 'secondary' },
+    { id: 'print', label: 'Print', icon: Trash2, onClick: vi.fn() },
+  ]
+  it('keeps the filled action\'s words on phones, only when asked', () => {
+    const { unmount } = render(<AdminFloatingToolbar actions={actions} />)
+    expect(screen.getByText('Add a person')).toHaveClass('hidden', 'sm:inline')
+    unmount()
+    render(<AdminFloatingToolbar actions={actions} mainLabel />)
+    expect(screen.getByText('Add a person')).not.toHaveClass('hidden')
+    expect(screen.getByText('Print')).toHaveClass('hidden', 'sm:inline')
+  })
+})
+
 describe('AdminFloatingToolbar shared search & filters', () => {
   it('renders the shared search box and filter button alongside actions', () => {
     render(
