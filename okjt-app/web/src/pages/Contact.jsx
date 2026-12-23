@@ -9,13 +9,14 @@ import { live, useContact, useServices, useSettings } from '../lib/content';
 import { DEFAULT_HERO } from '../lib/defaults';
 import { Busy } from '../components/States';
 import { BUDGETS, TIMELINES } from '../lib/brief';
+import { labelCase } from '@okjt/ui';
 
 const field = 'w-full rounded-2xl border border-line bg-paper px-4 py-3 text-sm text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30';
 
 function Field({ label, error, children }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.15em] text-soft">{label}</span>
+      <span className="mb-1.5 block text-xs font-semibold text-soft">{labelCase(label)}</span>
       {children}
       {error && <span role="alert" className="mt-1 block text-xs text-red-400">{error}</span>}
     </label>
@@ -64,7 +65,7 @@ function ContactForm() {
               </div>
             ) : (
               <form onSubmit={submit} noValidate className="space-y-5">
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <Field label="First name" error={errors.first_name?.message}>
                     <input className={field} autoComplete="given-name" {...register('first_name', { required: 'Your first name, please.' })} />
                   </Field>
@@ -82,7 +83,7 @@ function ContactForm() {
                     <option value="Something else">Something else</option>
                   </select>
                 </Field>
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <Field label="Budget">
                     <select className={field} {...register('budget')}>
                       <option value="">Not sure yet</option>
@@ -100,7 +101,7 @@ function ContactForm() {
                   <textarea rows={6} className={field} placeholder="Who will use it, what it should do, and when you need it." {...register('message', { required: 'A few lines about the project.' })} />
                 </Field>
                 {failure && <p role="alert" className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{failure}</p>}
-                <button type="submit" disabled={isSubmitting} className="inline-flex w-full items-center justify-center rounded-full bg-fill px-7 py-3.5 text-sm font-semibold uppercase tracking-[0.08em] text-on-ink transition-colors hover:bg-fill-hover disabled:opacity-60 sm:w-auto">
+                <button type="submit" disabled={isSubmitting} className="inline-flex w-full items-center justify-center rounded-full bg-fill px-7 py-3.5 text-sm font-semibold text-on-ink transition-colors hover:bg-fill-hover disabled:opacity-60 sm:w-auto">
                   {isSubmitting ? <Busy>Sending…</Busy> : 'Send the Brief'}
                 </button>
               </form>

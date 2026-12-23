@@ -11,7 +11,7 @@ import { DEFAULT_HERO } from '../lib/defaults';
 
 const KEY = 'okjt_launch_checklist';
 const field = 'w-full rounded-2xl border border-line bg-paper px-4 py-3 text-sm text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30';
-const submitClass = 'inline-flex items-center justify-center rounded-full bg-fill px-7 py-3.5 text-sm font-semibold uppercase tracking-[0.08em] text-on-ink transition-colors hover:bg-fill-hover disabled:opacity-60';
+const submitClass = 'inline-flex items-center justify-center rounded-full bg-fill px-7 py-3.5 text-sm font-semibold text-on-ink transition-colors hover:bg-fill-hover disabled:opacity-60';
 
 /** Ticked items, kept in this browser only. */
 function useTicks() {
@@ -25,7 +25,7 @@ function SectionCard({ section, ticks, toggle }) {
   const done = section.items.filter((i) => ticks[i.id]).length;
   return (
     <div className="glass-strong rounded-[2rem] p-6 sm:p-8">
-      <div className="mb-4 text-xs font-semibold uppercase tracking-[0.15em] text-soft">{done} of {section.items.length} done</div>
+      <div className="mb-4 text-xs font-semibold text-soft">{done} of {section.items.length} done</div>
       <ul className="space-y-4">
         {section.items.map((item) => (
           <li key={item.id}>
@@ -60,7 +60,7 @@ function EmailChecklist() {
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       <label className="block">
-        <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.15em] text-soft">Email me the checklist</span>
+        <span className="mb-1.5 block text-xs font-semibold text-soft">Email Me the Checklist</span>
         <input type="email" autoComplete="email" className={field} {...register('email', { required: 'An email address to send it to.', pattern: { value: /^\S+@\S+\.\S+$/, message: 'That email address doesn’t look right.' } })} />
         {errors.email && <span role="alert" className="mt-1 block text-xs text-red-400">{errors.email.message}</span>}
       </label>
@@ -112,7 +112,7 @@ export default function LaunchChecklist() {
       {query.isError && <Container className="py-16"><LoadError what="the checklist" /></Container>}
       {sections.length > 0 && (
         <Container className="pb-24">
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div className="glass-strong rounded-[2rem] p-6 sm:p-10">
               <h2 className="!font-display text-3xl !font-light !text-ink">Building for this market?</h2>
               <p className="mt-3 text-soft">OKJTechnologies has built platforms in Kenya with M-Pesa payments, patient records and WhatsApp at their heart.</p>

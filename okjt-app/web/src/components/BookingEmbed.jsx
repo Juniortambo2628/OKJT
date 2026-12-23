@@ -88,9 +88,9 @@ export default function BookingEmbed({ url }) {
           rel="noopener noreferrer"
           className={link
             ? 'inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-strong'
-            : 'inline-flex items-center justify-center gap-2 rounded-full bg-fill px-7 py-3.5 text-sm font-semibold uppercase tracking-[0.08em] text-on-ink transition-colors hover:bg-fill-hover'}
+            : 'inline-flex items-center justify-center gap-2 rounded-full bg-fill px-7 py-3.5 text-sm font-semibold text-on-ink transition-colors hover:bg-fill-hover'}
         >
-          {link ? 'Open the booking page' : 'Choose a Time'}
+          {link ? 'Open the Booking Page' : 'Choose a Time'}
           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
         </a>
       </div>

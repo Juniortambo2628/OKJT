@@ -6,6 +6,7 @@ import MediaFill from './MediaFill';
 import Html from './Html';
 import { FAQS } from '../lib/faqs';
 import Stack from './Stack';
+import { labelCase } from '@okjt/ui';
 
 /**
  * The frame of every public page, after Naoa's "For couples" and "For
@@ -67,13 +68,13 @@ function Frame({ media }) {
 export function JourneyChapter({ chapter, index, detailsLabel = 'The nitty-gritty', tipLabel = 'Good to know' }) {
   const side = chapter.aside || (chapter.media && <Frame media={chapter.media} />);
   return (
-    <article id={chapter.id} className={`${SECTION_OFFSET} grid gap-8 border-t border-line py-14 first:border-t-0 first:pt-0 lg:grid-cols-12 lg:gap-12 lg:py-16`}>
+    <article id={chapter.id} className={`${SECTION_OFFSET} grid grid-cols-1 gap-8 border-t border-line py-14 first:border-t-0 first:pt-0 lg:grid-cols-12 lg:gap-12 lg:py-16`}>
       {side && <div className="min-w-0 lg:sticky lg:top-40 lg:col-span-7 lg:self-start">{side}</div>}
 
       <div className={`min-w-0 ${side ? 'lg:col-span-5' : 'lg:col-span-8 lg:col-start-3'}`}>
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-display text-4xl font-extralight text-accent-soft">{String(index + 1).padStart(2, '0')}</span>
-          {chapter.when && <span className="rounded-full bg-fill px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-on-ink">{chapter.when}</span>}
+          {chapter.when && <span className="rounded-full bg-fill px-3 py-1 text-[11px] font-semibold text-on-ink">{labelCase(chapter.when)}</span>}
         </div>
         <h2 className="mt-3 !font-display text-[1.75rem] !font-light leading-tight tracking-tight !text-ink [overflow-wrap:anywhere] sm:text-4xl">{chapter.title}</h2>
         {chapter.intro && <div className="mt-3 leading-relaxed text-soft">{chapter.intro}</div>}
@@ -140,7 +141,7 @@ export function JourneyChapter({ chapter, index, detailsLabel = 'The nitty-gritt
           <div className="mt-4 flex gap-4 rounded-3xl bg-fill p-5 text-on-ink">
             <Lightbulb className="h-5 w-5 shrink-0 text-accent-soft" aria-hidden="true" />
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-soft">{chapter.tipLabel || tipLabel}</div>
+              <div className="text-[11px] font-semibold text-accent-soft">{labelCase(chapter.tipLabel || tipLabel)}</div>
               <div className="mt-2 text-sm leading-relaxed text-on-ink/85">{chapter.tip}</div>
             </div>
           </div>
@@ -200,7 +201,7 @@ export default function JourneyPage({ hero, glance, label = 'On this page', chap
         <section id="toolkit" className={`${SECTION_OFFSET} py-24`}>
           <Container>
             <SectionHeading eyebrow={toolkit.eyebrow} title={toolkit.title} text={toolkit.text} />
-            <div className="mt-14 grid gap-5 md:grid-cols-2">
+            <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2">
               {toolkit.cards.map((card, i) => (
                 <ImageCard
                   key={card.to + card.title}

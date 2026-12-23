@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, ChevronDown, Gauge } from 'lucide-react';
 import { Container, HoverMark, MARK_HOST, useLinkHover } from '@okjt/site';
 import { live, useServices } from '../lib/content';
+import { labelCase } from '@okjt/ui';
 
 /** The free tools, offered at the foot of the menu. */
 const TOOLS = [
@@ -40,10 +41,10 @@ export default function ServicesMega({ id, onNavigate }) {
     <div id={id} className="absolute inset-x-0 top-full pt-2">
       <Container>
         <div className="rounded-3xl glass p-6 shadow-2xl backdrop-blur-xl lg:p-8">
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {groups.map((group) => (
               <div key={group.key}>
-                <Link to={group.to} onClick={onNavigate} className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent hover:text-accent-strong">{group.title}</Link>
+                <Link to={group.to} onClick={onNavigate} className="text-[11px] font-semibold text-accent hover:text-accent-strong">{labelCase(group.title)}</Link>
                 <ul className="mt-3 space-y-2">
                   {group.items.map((item) => (
                     <li key={item.to}><Link to={item.to} onClick={onNavigate} className={`text-sm text-body transition-colors hover:text-ink ${mark ? `${MARK_HOST} inline-block` : ''}`}><HoverMark on={mark} place="flush">{item.label}</HoverMark></Link></li>
@@ -79,12 +80,12 @@ function MobileList({ onNavigate }) {
         <div className="space-y-4 px-4 pb-2">
           {groups.map((group) => (
             <div key={group.key}>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">{group.title}</div>
+              <div className="text-[11px] font-semibold text-accent">{labelCase(group.title)}</div>
               {group.items.map((item) => <Link key={item.to} to={item.to} onClick={onNavigate} className={`block py-1.5 text-sm text-soft hover:text-ink ${mark ? MARK_HOST : ''}`}><HoverMark on={mark} place="flush">{item.label}</HoverMark></Link>)}
             </div>
           ))}
           <Link to="/services" onClick={onNavigate} className="block text-sm font-semibold text-accent">All Services</Link>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">Free tools</div>
+          <div className="text-[11px] font-semibold text-accent">Free Tools</div>
           {TOOLS.map((tool) => <Link key={tool.to} to={tool.to} onClick={onNavigate} className={`flex items-center gap-2 py-1.5 text-sm text-soft hover:text-ink ${mark ? MARK_HOST : ''}`}><HoverMark on={mark} place="flush" inner="flex items-center gap-2"><Gauge className="h-4 w-4 text-accent" aria-hidden="true" /> {tool.label}</HoverMark></Link>)}
         </div>
       )}

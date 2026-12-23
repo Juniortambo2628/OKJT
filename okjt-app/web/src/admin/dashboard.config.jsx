@@ -62,7 +62,7 @@ export const dashboard = {
     headerBorder: '1px solid var(--color-line)',
     sidebarClass: 'border-r border-line',
     logoClass: 'h-9 w-auto',
-    navTitleClass: 'px-3 mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-tone-400',
+    navTitleClass: 'px-3 mb-1 text-[11px] font-bold text-tone-400',
     // The page you're on: cream with dark brown words.
     navActiveClass: 'bg-[#f3ead5] text-[#1d160d] shadow-sm',
     navIdleClass: 'text-tone-600 hover:text-ink hover:bg-tone-100',

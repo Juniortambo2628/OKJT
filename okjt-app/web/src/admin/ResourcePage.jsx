@@ -8,6 +8,7 @@ import {
 import api, { errorMessage, unwrap } from '../lib/api';
 import { mediaUrl } from '../lib/media';
 import { Field } from './fields';
+import { labelCase } from '@okjt/ui';
 
 const PAGE_SIZE = 25;
 
@@ -49,12 +50,12 @@ function Editor({ resource, record, onClose, onSaved }) {
       <form onSubmit={submit} className="flex h-full w-full max-w-3xl flex-col border-l border-tone-200 bg-surface shadow-2xl">
         <div className="flex items-center justify-between border-b border-tone-100 px-6 py-4">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">{resource.title}</div>
+            <div className="text-[11px] font-semibold text-accent">{labelCase(resource.title)}</div>
             <h2 className="text-xl font-medium text-ink">{isNew ? `New ${resource.noun}` : resource.row(record).title || `Edit ${resource.noun}`}</h2>
           </div>
           <button type="button" onClick={onClose} aria-label="Close without saving" className="rounded-lg p-1.5 text-tone-400 hover:bg-tone-100 hover:text-ink"><X className="h-5 w-5" /></button>
         </div>
-        <div className="grid flex-1 content-start gap-5 overflow-y-auto px-6 py-6 sm:grid-cols-2">
+        <div className="grid grid-cols-1 flex-1 content-start gap-5 overflow-y-auto px-6 py-6 sm:grid-cols-2">
           {resource.fields.map((field) => (
             <div key={field.key} className={field.wide || ['rich', 'image', 'media', 'gallery'].includes(field.type) ? 'sm:col-span-2' : ''}>
               <Field field={field} value={form[field.key]} onChange={(v) => setForm((f) => ({ ...f, [field.key]: v }))} pillars={unwrap(pillars.data) ?? []} />

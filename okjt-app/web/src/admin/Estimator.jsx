@@ -27,7 +27,7 @@ function OptionRow({ option, deadline, onChange, onRemove, canRemove }) {
   const name = option.label || 'this answer';
   return (
     <li className="rounded-xl border border-tone-100 p-3 sm:p-4">
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_8rem_6rem_auto] sm:items-end">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_8rem_6rem_auto] sm:items-end">
         <AdminInput label="Answer" value={option.label} onChange={set('label')} className={inputClass} />
         <AdminInput label="Price (US$)" type="number" min={0} step={100} value={option.cost ?? 0} onChange={set('cost')} className={`${inputClass} tabular-nums`} />
         <AdminInput label="Weeks" type="number" min={0} step={1} value={option.weeks ?? 0} onChange={set('weeks')} className={`${inputClass} tabular-nums`} />
@@ -35,7 +35,7 @@ function OptionRow({ option, deadline, onChange, onRemove, canRemove }) {
           <Trash2 className="h-4 w-4" />
         </button>
       </div>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <AdminInput label="Hint (optional)" value={option.hint ?? ''} onChange={set('hint')} placeholder="Shown under the answer, e.g. customers, staff" className={inputClass} />
         <AdminInput label="Adds to the outline (optional)" value={option.scope ?? ''} onChange={set('scope')} placeholder="A line in the estimate’s list" className={inputClass} />
       </div>
@@ -59,7 +59,7 @@ function QuestionCard({ question, index, onChange }) {
     <AdminCard>
       <div className="flex items-baseline gap-3">
         <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-tone-100 text-xs font-semibold text-tone-600">{index + 1}</span>
-        <div className="grid flex-1 gap-3 sm:grid-cols-[1fr_12rem]">
+        <div className="grid grid-cols-1 flex-1 gap-3 sm:grid-cols-[1fr_12rem]">
           <AdminInput label="Question" value={question.label} onChange={(e) => onChange({ ...question, label: e.target.value })} className={inputClass} />
           <AdminInput label="Step name" value={question.short ?? ''} onChange={(e) => onChange({ ...question, short: e.target.value })} placeholder="Shown in the progress bar" className={inputClass} />
         </div>
@@ -125,12 +125,12 @@ export default function Estimator() {
       {query.isError ? <QueryError what="the estimator" onRetry={query.refetch} error={query.error} /> : !draft ? (
         <AdminCard><div className="h-64 animate-pulse rounded-xl bg-tone-50" /></AdminCard>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
           <div className="space-y-5">
             <AdminCard>
               <h2 className="text-lg font-medium text-ink">How the range is worked out</h2>
               <p className="mt-1 text-sm text-tone-500">The low end adds up the prices of the chosen answers. The high end and the rush rate are set here.</p>
-              <div className="mt-5 grid gap-4 sm:grid-cols-3">
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <AdminInput label="High end above the low end (%)" type="number" min={0} max={300} step={5} value={pct(draft.spread)} onChange={(e) => setDraft((d) => ({ ...d, spread: 1 + num(e.target.value) / 100 }))} className={`${inputClass} tabular-nums`} />
                   <p className="mt-1 text-xs text-tone-500">40% turns $5,000 into $5,000 – $7,000.</p>

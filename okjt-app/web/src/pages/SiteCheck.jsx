@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react';
 import { Container, Eyebrow, PillLink, SectionHeading } from '@okjt/site';
-import { Spinner } from '@okjt/ui';
+import { Spinner, labelCase } from '@okjt/ui';
 import JourneyPage from '../components/Journey';
 import { Busy, LoadError, useElapsed } from '../components/States';
 import api, { errorMessage } from '../lib/api';
@@ -12,7 +12,7 @@ import { useContact, useSettings } from '../lib/content';
 import { DEFAULT_HERO } from '../lib/defaults';
 
 const field = 'w-full rounded-2xl border border-line bg-paper px-4 py-3 text-sm text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30';
-const submitClass = 'inline-flex w-full items-center justify-center rounded-full bg-fill px-7 py-3.5 text-sm font-semibold uppercase tracking-[0.08em] text-on-ink transition-colors hover:bg-fill-hover disabled:opacity-60 sm:w-auto';
+const submitClass = 'inline-flex w-full items-center justify-center rounded-full bg-fill px-7 py-3.5 text-sm font-semibold text-on-ink transition-colors hover:bg-fill-hover disabled:opacity-60 sm:w-auto';
 
 /** How each result shows: its icon, colour and the word read out for it. */
 const STATUS = {
@@ -64,7 +64,7 @@ function CheckForm() {
     <div id="check-form" className="glass-strong rounded-[2rem] p-6 sm:p-10">
       <form onSubmit={submit} noValidate className="space-y-5">
         <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.15em] text-soft">Web address</span>
+          <span className="mb-1.5 block text-xs font-semibold text-soft">Web Address</span>
           <input type="text" inputMode="url" autoComplete="url" placeholder="example.com" readOnly={isSubmitting} className={`${field} read-only:opacity-70`} {...register('url', { required: 'The address of the page to check.' })} />
           {errors.url && <span role="alert" className="mt-1 block text-xs text-red-400">{errors.url.message}</span>}
         </label>
@@ -187,7 +187,7 @@ function SpeedScores({ check, state }) {
           <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {rows.map(([label, value]) => (
               <div key={label}>
-                <dt className="text-xs font-semibold uppercase tracking-[0.15em] text-soft">{label}</dt>
+                <dt className="text-xs font-semibold text-soft">{labelCase(label)}</dt>
                 <dd className={`mt-1 !font-display text-4xl !font-light ${value == null ? 'text-muted' : value >= 90 ? 'text-positive' : value >= 50 ? 'text-accent' : 'text-red-400'}`}>{value ?? '–'}</dd>
               </div>
             ))}
@@ -199,7 +199,7 @@ function SpeedScores({ check, state }) {
           <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4" aria-hidden="true">
             {['Performance', 'Accessibility', 'Best practices', 'SEO'].map((label) => (
               <div key={label}>
-                <div className="text-xs font-semibold uppercase tracking-[0.15em] text-soft">{label}</div>
+                <div className="text-xs font-semibold text-soft">{labelCase(label)}</div>
                 <div className="mt-2 h-10 w-16 animate-pulse rounded-xl bg-line-strong/50 motion-reduce:animate-none" />
               </div>
             ))}
@@ -235,7 +235,7 @@ function EmailReport({ id }) {
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       <label className="block">
-        <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.15em] text-soft">Email me this report</span>
+        <span className="mb-1.5 block text-xs font-semibold text-soft">Email Me This Report</span>
         <input type="email" autoComplete="email" className={field} {...register('email', { required: 'An email address to send it to.', pattern: { value: /^\S+@\S+\.\S+$/, message: 'That email address doesn’t look right.' } })} />
         {errors.email && <span role="alert" className="mt-1 block text-xs text-red-400">{errors.email.message}</span>}
       </label>
@@ -296,7 +296,7 @@ export function SiteCheckReport() {
               </ol>
             </section>
           ))}
-          <div className="mt-12 grid gap-6 lg:grid-cols-2">
+          <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div className="glass-strong rounded-[2rem] p-6 sm:p-10">
               <h2 className="!font-display text-3xl !font-light !text-ink">Want these fixed?</h2>
               <p className="mt-3 text-soft">OKJTech fixes indexing, speed and structure on sites like this one.</p>

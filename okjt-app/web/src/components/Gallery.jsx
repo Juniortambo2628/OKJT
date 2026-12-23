@@ -30,7 +30,7 @@ export default function Gallery({ id = 'gallery', title, eyebrow = 'Gallery', im
     <section id={id} className={`${SECTION_OFFSET} py-20`}>
       <Container>
         <SectionHeading eyebrow={eyebrow} title={title} />
-        <ul className="mt-12 grid auto-rows-[14rem] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-12 grid grid-cols-1 auto-rows-[14rem] gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {images.map((src, i) => (
             <li key={src} className={i % 5 === 0 ? 'sm:col-span-2 sm:row-span-2' : ''}>
               <button type="button" onClick={() => setOpen(i)} aria-label={`Open picture ${i + 1} of ${images.length}`} className="group relative block h-full w-full overflow-hidden rounded-[1.5rem] ring-1 ring-white/10 focus-visible:outline-2 focus-visible:outline-accent">

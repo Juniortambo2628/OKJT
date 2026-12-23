@@ -323,7 +323,7 @@ export function FaqField({ label, value, onChange }) {
         {entries.map((entry, i) => (
           <li key={i} className="rounded-xl border border-tone-100 p-3 sm:p-4">
             <div className="flex items-start justify-between gap-3">
-              <span className="pt-2 text-xs font-semibold uppercase tracking-[0.12em] text-tone-500">Answer {i + 1}</span>
+              <span className="pt-2 text-xs font-semibold text-tone-500">Answer {i + 1}</span>
               <RowButtons index={i} count={entries.length} what={`answer ${i + 1}`} onMove={(by) => set(move(entries, i, by))} onRemove={() => set(entries.filter((_, n) => n !== i))} />
             </div>
             <AdminTextarea label="What the assistant says" rows={3} value={entry.answer} onChange={(e) => update(i, { answer: e.target.value })} className={`${inputClass} !resize-y`} />

@@ -2,13 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Container, Eyebrow, PillLink } from '@okjt/site';
-import { StepFlow } from '@okjt/ui';
+import { StepFlow, labelCase } from '@okjt/ui';
 import JourneyPage from '../components/Journey';
 import { useContact, useSettings } from '../lib/content';
 import { DEFAULT_HERO } from '../lib/defaults';
 import { defaultAnswers, estimate, estimatorConfig, usd } from '../lib/estimator';
 
-const submitClass = 'inline-flex items-center justify-center gap-2 rounded-full bg-fill px-7 py-3.5 text-sm font-semibold uppercase tracking-[0.08em] text-on-ink transition-colors hover:bg-fill-hover';
+const submitClass = 'inline-flex items-center justify-center gap-2 rounded-full bg-fill px-7 py-3.5 text-sm font-semibold text-on-ink transition-colors hover:bg-fill-hover';
 const backClass = 'inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-soft transition-colors hover:bg-tint hover:text-ink disabled:invisible';
 /** How long a choice stays on screen before the wizard moves on, so the visitor sees it register. */
 const ADVANCE_MS = 280;
@@ -24,7 +24,7 @@ function QuestionStep({ question, value, onChoose, headingRef }) {
   return (
     <fieldset>
       <legend ref={headingRef} tabIndex={-1} className="!font-display text-2xl !font-light leading-tight tracking-tight text-ink outline-none sm:text-3xl">{question.label}</legend>
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {question.options.map((option) => (
           <label key={option.id} className="block cursor-pointer">
             <input type="radio" name={question.id} value={option.id} checked={value === option.id} onChange={() => onChoose(question.id, option.id)} className="peer sr-only" />
@@ -55,7 +55,7 @@ function ReviewStep({ config, answers, goTo, headingRef }) {
           return (
             <div key={q.id} className="flex items-center justify-between gap-4 px-4 py-3">
               <div className="min-w-0">
-                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-soft">{q.short || q.label}</dt>
+                <dt className="text-xs font-semibold text-soft">{labelCase(q.short || q.label)}</dt>
                 <dd className="mt-0.5 text-sm text-ink">{option.label}</dd>
               </div>
               <button type="button" onClick={() => goTo(i, { review: true })} className="shrink-0 text-sm font-semibold text-accent hover:text-accent-strong">Change<span className="sr-only"> {q.short || q.label}</span></button>
@@ -151,7 +151,7 @@ export default function Estimate() {
       faqs={FAQS}
     >
       <Container className="py-20">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
           <div id="estimator" className="glass-strong rounded-[2rem] p-6 sm:p-10 lg:col-span-7">
             <StepFlow steps={steps} cursor={step + 1} />
             <div className="mt-8 min-h-[18rem]">
