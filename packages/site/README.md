@@ -155,3 +155,22 @@ or on its own background), `.okjt-pill` and `.okjt-pill-<variant>`
 
 Headings inside the kit's components carry `!` on their font and colour, so a
 host app's own global `h1`–`h3` styles don't change them.
+
+## The studio look
+
+`@okjt/site/studio` has a second set of sections for a studio-like site on a dark
+theme: a full-screen hero, huge photo cards that stack, turn or slide with the
+scroll, and a closing card that grows to fill the screen.
+
+```css
+@import "@okjt/site/studio.css";
+```
+
+```jsx
+import { StackCards, StudioHero } from '@okjt/site/studio';
+
+<StudioHero image="/hero.jpg" eyebrow="Our studio" title="First line" accent="second line." stats={[{ value: 20, suffix: '+', label: 'projects' }]} />
+<StackCards eyebrow="Who it’s for" title="Our clients" cards={[{ title: 'Schools', text: '…', image: '/school.jpg' }]} />
+```
+
+Large photos (1600 px or more) fill a card; give a screenshot as `frame` instead.

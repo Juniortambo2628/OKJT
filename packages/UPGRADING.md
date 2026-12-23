@@ -1,5 +1,24 @@
 # Upgrading
 
+## 0.38 → 0.39 (site 0.9)
+
+The studio look of Mkreativity's public pages, for any project that wants it.
+`npm i @okjt/site@^0.9`. Nothing changes for a site that doesn't import it: it
+is a separate entry, so it isn't loaded either.
+
+**New, optional:** `@okjt/site/studio`, for dark themes. Import its stylesheet
+once, `@import "@okjt/site/studio.css";`, then from `@okjt/site/studio`:
+
+- `StudioHero` / `LiveHero`: a full-screen hero on a photo (`image`) or a clip
+  (`media`), with the title, buttons and figures on the first screen.
+- `StackCards`, `CardDeck`, `CardRail`, `TallPairs`, `FlyThrough`, `ExpandCard`:
+  huge photo cards that move with the scroll. All of them stand still for people
+  who ask for less motion, and with `?shot=1` in the address.
+- `HugeCard`: the card they are built from. `frame={{ src, alt }}` shows a
+  screenshot whole, in a frame, instead of stretching it behind the words.
+- `StatRow`, `SectionTitle`, `Reveal`, `BlurWords`, `CountUp`, `CursorLight`,
+  `useStill`, and the shared styles (`TITLE_XL`, `CARD_TITLE`, …).
+
 ## 0.37 → 0.38 (ui 0.12.1, site 0.8.1, dashboard 0.27)
 
 Small faults found while putting 0.37 into Mkreativity, Najenga, Naoa and
