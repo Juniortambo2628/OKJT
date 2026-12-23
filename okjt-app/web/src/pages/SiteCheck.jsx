@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react';
-import { Container, Eyebrow, PillLink, SectionHeading } from '@okjt/site';
+import { AlertTriangle, CheckCircle2, FileText, Gauge, Info, Search, Share2, Wrench, XCircle } from 'lucide-react';
+import { Container, PillLink } from '@okjt/site';
 import { Spinner, labelCase } from '@okjt/ui';
 import JourneyPage from '../components/Journey';
+import { TabSection } from '../components/Panels';
 import { Busy, LoadError, useElapsed } from '../components/States';
 import api, { errorMessage } from '../lib/api';
 import { useContact, useSettings } from '../lib/content';
@@ -23,6 +24,16 @@ const STATUS = {
 };
 
 const GROUPS = ['Indexing', 'Content', 'Sharing', 'Setup'];
+const GROUP_ICONS = { Indexing: Search, Content: FileText, Sharing: Share2, Setup: Wrench };
+/** "2 to fix, 3 passed": what a group holds, the work first. */
+const groupNote = (items) => {
+  const n = (status) => items.filter((c) => c.status === status).length;
+  const parts = [[n('fail'), 'failed'], [n('warn'), 'to look at'], [n('pass'), 'passed']].filter(([count]) => count);
+  return parts.slice(0, 2).map(([count, words]) => `${count} ${words}`).join(', ') || `${items.length} notes`;
+};
+
+/** A long address breaks after its slashes and dots, never inside a word. */
+const Address = ({ url }) => url.replace(/^https?:\/\//, '').replace(/\/$/, '').split(/(?<=[/.])/).map((part, i) => <span key={i}>{part}<wbr /></span>);
 
 const TOOL_FAQS = [
   { q: 'Is it free?', a: 'Yes. Check as many pages as you like; there is a short limit per minute so the tool stays fast for everyone.' },
@@ -124,12 +135,12 @@ export function SiteCheckTool() {
   );
 }
 
-/** One result row, styled like the Journey's steps. */
+/** One result, in its group's list. */
 function Result({ check }) {
   const status = STATUS[check.status] ?? STATUS.info;
   const Icon = status.icon;
   return (
-    <li className="flex gap-3 p-4 sm:gap-4 sm:p-5">
+    <li className="flex gap-3 border-b border-white/10 py-4 last:border-0">
       <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${status.className}`} aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <h3 className="!font-sans text-base !font-semibold !text-ink"><span className="sr-only">{status.label}: </span>{check.title}</h3>
@@ -181,8 +192,8 @@ function SpeedScores({ check, state }) {
   const seconds = useElapsed(waiting);
   const rows = speed ? [['Performance', speed.performance], ['Accessibility', speed.accessibility], ['Best practices', speed.best_practices], ['SEO', speed.seo]] : [];
   return (
-    <div className="glass mt-6 rounded-3xl p-5 sm:p-6">
-      <Eyebrow>Google PageSpeed, on a phone</Eyebrow>
+    <div>
+      <p className="leading-relaxed text-body">Google’s own test of the page, on a phone.</p>
       {speed ? (
         <>
           <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -241,7 +252,7 @@ function EmailReport({ id }) {
         {errors.email && <span role="alert" className="mt-1 block text-xs text-red-400">{errors.email.message}</span>}
       </label>
       <label className="flex items-start gap-3 text-sm text-soft">
-        <input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--color-accent)] [color-scheme:light]" {...register('subscribe')} />
+        <input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--color-accent)]" {...register('subscribe')} />
         <span>Also send me OKJTech’s occasional notes on building web platforms. Unsubscribe any time.</span>
       </label>
       {failure && <p role="alert" className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{failure}</p>}
@@ -286,17 +297,25 @@ export function SiteCheckReport() {
       faqs={TOOL_FAQS}
     >
       {check && (
-        <Container className="py-20">
-          <SectionHeading eyebrow="The results" title={<span className="[overflow-wrap:anywhere]">{check.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>} text="Fix what failed first, then what to look at. Each fix is written so you can hand it to whoever looks after the site." />
-          <SpeedScores check={check} state={speedState} />
-          {groups.map(([group, items]) => (
-            <section key={group} className="mt-10" aria-labelledby={`group-${group}`}>
-              <h2 id={`group-${group}`} className="!font-display text-2xl !font-light !text-ink">{group}</h2>
-              <ol className="glass mt-4 divide-y divide-line/60 rounded-3xl">
-                {items.map((c) => <Result key={c.id} check={c} />)}
-              </ol>
-            </section>
-          ))}
+        <>
+        <TabSection
+          id="results"
+          className="pt-16 sm:pt-24"
+          eyebrow="The results"
+          title="What to fix, in order."
+          text={<>For <span className="text-ink"><Address url={check.url} /></span>. Fix what failed first, then what to look at. Each fix is written so you can hand it to whoever looks after the site.</>}
+          items={[
+            ...groups.map(([group, items]) => ({
+              id: `group-${group.toLowerCase()}`,
+              name: group,
+              note: groupNote(items),
+              icon: GROUP_ICONS[group],
+              body: <ol>{items.map((c) => <Result key={c.id} check={c} />)}</ol>,
+            })),
+            { id: 'speed', name: 'Speed', note: 'Google PageSpeed, on a phone', icon: Gauge, body: <SpeedScores check={check} state={speedState} /> },
+          ]}
+        />
+        <Container className="pb-20">
           <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div className="glass-strong rounded-[2rem] p-6 sm:p-10">
               <h2 className="!font-display text-3xl !font-light !text-ink">Want these fixed?</h2>
@@ -310,6 +329,7 @@ export function SiteCheckReport() {
             <div className="glass-strong rounded-[2rem] p-6 sm:p-10"><EmailReport id={check.id} /></div>
           </div>
         </Container>
+        </>
       )}
     </JourneyPage>
   );

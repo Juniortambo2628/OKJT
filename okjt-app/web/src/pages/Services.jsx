@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 import { CARD_TITLE_SMALL, TITLE_XL, TallPairs } from '@okjt/site/studio';
-import { Container, Eyebrow } from '@okjt/site';
+import { Container, Eyebrow, PillLink } from '@okjt/site';
+import { Compass, MonitorSmartphone, PenTool } from 'lucide-react';
+import useQuickLook from '../components/Details';
+import { Lines, TabSection } from '../components/Panels';
 import StudioPage, { IndexSection } from '../components/Studio';
 import { CardGridSkeleton } from '../components/States';
 import { categorySlug } from '../site.config';
@@ -17,11 +20,14 @@ const AREAS = {
   'digital-strategy': 'The plan underneath: how it holds up as you grow, and how people find it.',
 };
 
+const ICONS = { 'web-development': MonitorSmartphone, 'ui-ux-design': PenTool, 'digital-strategy': Compass };
+
 /** Every service, by area, with the work that came of them. */
 export default function Services() {
   const { setting } = useSettings();
   const { data, isLoading } = useServices();
   const { data: projects } = useProjects();
+  const { look, dialog } = useQuickLook();
   const services = live(data);
   const groups = useMemo(() => {
     const map = new Map();
@@ -53,16 +59,27 @@ export default function Services() {
       }}
     >
       {isLoading && <Container className="py-24"><CardGridSkeleton count={4} className="sm:grid-cols-2" /></Container>}
-      {groups.map((g) => (
-        <IndexSection
-          key={g.id}
-          id={g.id}
-          eyebrow={`${g.items.length} ${g.items.length === 1 ? 'service' : 'services'}`}
-          title={g.title}
-          text={AREAS[g.id]}
-          rows={g.items.map((s) => ({ title: s.title, text: clip(s.description, 160), to: `/services/${s.slug}` }))}
-        />
-      ))}
+      <TabSection
+        id="areas"
+        eyebrow="What we do"
+        title="One team for all of it."
+        text="Pick an area, then a service for what it covers."
+        items={groups.map((g) => ({
+          id: g.id,
+          name: g.title,
+          note: `${g.items.length} ${g.items.length === 1 ? 'service' : 'services'}`,
+          icon: ICONS[g.id],
+          image: g.items[0]?.image,
+          meta: `${g.items.length} ${g.items.length === 1 ? 'service' : 'services'}`,
+          body: (
+            <>
+              {AREAS[g.id] && <p className="leading-relaxed text-body">{AREAS[g.id]}</p>}
+              <Lines items={g.items.map((s) => ({ title: s.title, text: clip(s.description, 110), to: `/services/${s.slug}`, onOpen: () => look('service', g.items, s, { eyebrow: 'Services', title: g.title }) }))} />
+            </>
+          ),
+          actions: <PillLink to="/contact">Discuss a Project</PillLink>,
+        }))}
+      />
       {work.length > 0 && (
         <TallPairs
           id="at-work"
@@ -73,11 +90,12 @@ export default function Services() {
             tag: p.client_name,
             text: p.tagline,
             frame: { src: mediaUrl(picturesOf(p)[0]), alt: `${p.title} on screen` },
-            more: { label: 'Read the case study', about: p.title, to: `/projects/${p.slug}` },
+            more: { label: 'A quick look', about: p.title, onClick: () => look('project', work, p, { eyebrow: 'At work', title: 'What It Looks Like, Delivered' }) },
           }))}
         />
       )}
       <IndexSection id="how-it-starts" eyebrow="Next step" title="How a project starts" text="Every project follows the same short path from brief to proposal." rows={HOW_IT_STARTS} numbered />
+      {dialog}
     </StudioPage>
   );
 }

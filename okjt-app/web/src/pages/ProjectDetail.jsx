@@ -1,8 +1,9 @@
 import { useParams } from 'react-router-dom';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Hammer, Layers, Lightbulb, TrendingUp } from 'lucide-react';
 import { Container, Eyebrow } from '@okjt/site';
 import { CARD_TITLE_SMALL, LEAD, Reveal, TITLE_APP, TallPairs } from '@okjt/site/studio';
-import StudioPage, { IndexSection, StudioLoading, WideScreen } from '../components/Studio';
+import { Lines, TabSection } from '../components/Panels';
+import StudioPage, { StudioLoading, WideScreen } from '../components/Studio';
 import Gallery from '../components/Gallery';
 import Html from '../components/Html';
 import SimilarWorkPrompt from '../components/SimilarWorkPrompt';
@@ -46,9 +47,9 @@ export default function ProjectDetail() {
   const figures = figuresOf(project.significant_figure);
 
   const story = [
-    { key: 'problem', eyebrow: 'Why', title: 'The opportunity' },
-    { key: 'methodology', eyebrow: 'How', title: 'What was built' },
-    { key: 'outcome', eyebrow: 'What changed', title: 'The outcome' },
+    { key: 'problem', eyebrow: 'Why', title: 'The opportunity', icon: Lightbulb },
+    { key: 'methodology', eyebrow: 'How', title: 'What was built', icon: Hammer },
+    { key: 'outcome', eyebrow: 'What changed', title: 'The outcome', icon: TrendingUp },
   ].filter((s) => strip(project[s.key]));
 
   return (
@@ -81,28 +82,32 @@ export default function ProjectDetail() {
         </Container>
       )}
 
-      {story.map((s, i) => {
-        const [before, after] = aroundList(project[s.key]);
-        return (
-          <div key={s.key}>
-            <IndexSection
-              id={s.key}
-              eyebrow={s.eyebrow}
-              title={s.title}
-              rows={listItems(project[s.key]).map(rowOf)}
-              after={(
+      <TabSection
+        eyebrow="The story"
+        title="Why, how, and what changed."
+        items={[
+          ...story.map((s, i) => {
+            const [before, after] = aroundList(project[s.key]);
+            const rows = listItems(project[s.key]).map(rowOf);
+            return {
+              id: s.key,
+              name: s.title,
+              note: s.eyebrow,
+              icon: s.icon,
+              image: pictures[i + 1] || pictures[0],
+              meta: s.eyebrow,
+              body: (
                 <>
-                  {strip(after) && <Html html={after} className="mt-8 text-lg" />}
-                  {s.key === 'methodology' && project.technologies?.length > 0 && <div className="mt-8"><Stack names={project.technologies} /></div>}
+                  {strip(before) && <Html html={before} />}
+                  {rows.length > 0 && <Lines items={rows} />}
+                  {strip(after) && <Html html={after} />}
                 </>
-              )}
-            >
-              {strip(before) && <Html html={before} className="text-lg" />}
-            </IndexSection>
-            {i < story.length - 1 && pictures[i + 1] && <WideScreen src={pictures[i + 1]} />}
-          </div>
-        );
-      })}
+              ),
+            };
+          }),
+          project.technologies?.length > 0 && { id: 'built-with', name: 'Built with', note: 'The tools underneath', icon: Layers, body: <Stack names={project.technologies} /> },
+        ].filter(Boolean)}
+      />
 
       {project.testimonial_quote && (
         <Container className="py-24">

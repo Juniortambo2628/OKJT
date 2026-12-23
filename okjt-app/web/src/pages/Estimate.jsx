@@ -29,7 +29,7 @@ function QuestionStep({ question, value, onChoose, headingRef }) {
           <label key={option.id} className="block cursor-pointer">
             <input type="radio" name={question.id} value={option.id} checked={value === option.id} onChange={() => onChoose(question.id, option.id)} className="peer sr-only" />
             <span className="flex h-full items-start gap-3 rounded-2xl border border-line bg-paper px-4 py-4 transition-colors hover:border-accent/50 peer-checked:border-accent peer-checked:bg-accent/10 peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40">
-              <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border ${value === option.id ? 'border-accent bg-accent text-white' : 'border-line-strong'}`} aria-hidden="true">
+              <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border ${value === option.id ? 'border-accent bg-accent text-on-ink' : 'border-line-strong'}`} aria-hidden="true">
                 {value === option.id && <CheckCircle2 className="h-3.5 w-3.5" />}
               </span>
               <span>

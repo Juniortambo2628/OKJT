@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import { ClipboardCheck } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Container } from '@okjt/site';
 import JourneyPage from '../components/Journey';
@@ -20,17 +21,17 @@ function useTicks() {
   return [ticks, (id) => setTicks((t) => ({ ...t, [id]: !t[id] }))];
 }
 
-/** One section's items as a list of checkboxes, in the card a chapter's form usually sits in. */
-function SectionCard({ section, ticks, toggle }) {
+/** One section's items as a list of checkboxes. */
+function SectionItems({ section, ticks, toggle }) {
   const done = section.items.filter((i) => ticks[i.id]).length;
   return (
-    <div className="glass-strong rounded-[2rem] p-6 sm:p-8">
-      <div className="mb-4 text-xs font-semibold text-soft">{done} of {section.items.length} done</div>
+    <div>
+      <div className="mb-4 text-sm font-semibold text-accent">{done} of {section.items.length} done</div>
       <ul className="space-y-4">
         {section.items.map((item) => (
           <li key={item.id}>
             <label className="flex cursor-pointer gap-3">
-              <input type="checkbox" checked={!!ticks[item.id]} onChange={() => toggle(item.id)} className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-accent)] [color-scheme:light]" />
+              <input type="checkbox" checked={!!ticks[item.id]} onChange={() => toggle(item.id)} className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-accent)]" />
               <span>
                 <span className={`block text-sm font-semibold ${ticks[item.id] ? 'text-muted line-through' : 'text-ink'}`}>{item.title}</span>
                 <span className="mt-1 block text-sm leading-relaxed text-soft">{item.text}</span>
@@ -65,7 +66,7 @@ function EmailChecklist() {
         {errors.email && <span role="alert" className="mt-1 block text-xs text-red-400">{errors.email.message}</span>}
       </label>
       <label className="flex items-start gap-3 text-sm text-soft">
-        <input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--color-accent)] [color-scheme:light]" {...register('subscribe')} />
+        <input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--color-accent)]" {...register('subscribe')} />
         <span>Also send me OKJTech’s occasional notes on building for African markets. Unsubscribe any time.</span>
       </label>
       {failure && <p role="alert" className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{failure}</p>}
@@ -98,14 +99,17 @@ export default function LaunchChecklist() {
       }}
       glance={total ? [[String(total), 'checks'], [String(sections.length), 'areas'], [String(done), 'done so far']] : undefined}
       label="The checklist"
-      chapters={sections.map((s, i) => ({
+      tabs={{ title: 'Settle these before the day.', text: 'Your ticks stay in this browser, so you can come back to it.' }}
+      chapters={sections.map((s, n) => ({
         id: s.id,
         navLabel: s.title,
+        icon: ClipboardCheck,
         when: `${s.items.length} checks`,
+        note: `${s.items.filter((i) => ticks[i.id]).length} of ${s.items.length} done`,
         title: s.title,
         intro: s.intro,
-        aside: <SectionCard section={s} ticks={ticks} toggle={toggle} />,
-        tip: i === 0 ? 'A practical guide from building platforms in Kenya, not legal advice. For your own situation, check the Data Protection Commissioner’s guidance or ask a lawyer.' : undefined,
+        aside: <SectionItems section={s} ticks={ticks} toggle={toggle} />,
+        tip: n === 0 ? 'A practical guide from building platforms in Kenya, not legal advice. For your own situation, check the Data Protection Commissioner’s guidance or ask a lawyer.' : undefined,
       }))}
       faqs={false}
     >

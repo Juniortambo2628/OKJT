@@ -1,11 +1,12 @@
 import { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { BookOpen } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Container, Eyebrow, SECTION_OFFSET } from '@okjt/site';
 import { CARD_TITLE_SMALL, TITLE_XL, TallPairs } from '@okjt/site/studio';
-import { PillRow } from '../components/Journey';
 import { CardGridSkeleton } from '../components/States';
-import StudioPage, { IndexSection } from '../components/Studio';
+import { Lines, TabSection } from '../components/Panels';
+import StudioPage from '../components/Studio';
 import NewsletterSignup from '../components/NewsletterSignup';
 import { formatDate, live, readingTime, useInsights, useSettings } from '../lib/content';
 import { DEFAULT_HERO } from '../lib/defaults';
@@ -24,6 +25,7 @@ export default function Insights() {
     setParams((p) => { p.delete('unsubscribed'); return p; }, { replace: true });
   }, [params, setParams]);
   const list = live(data);
+  // The topics with the most to read first; those with a single article share one part.
   const topics = useMemo(() => {
     const map = new Map();
     for (const i of list) {
@@ -31,8 +33,12 @@ export default function Insights() {
       if (!map.has(title)) map.set(title, []);
       map.get(title).push(i);
     }
-    return [...map.entries()];
+    const all = [...map.entries()].sort(([, a], [, b]) => b.length - a.length);
+    const single = all.filter(([, items]) => items.length === 1);
+    if (single.length < 2 || single.length === all.length) return all;
+    return [...all.filter(([, items]) => items.length > 1), ['Other topics', single.flatMap(([, items]) => items)]];
   }, [list]);
+  const topicCount = new Set(list.map((i) => i.category || 'Notes')).size;
   const minutes = list.reduce((sum, i) => sum + readingTime(i.content), 0);
 
   const when = (i) => `${formatDate(i.published_at || i.created_at)} · ${readingTime(i.content)} min read`;
@@ -50,7 +56,7 @@ export default function Insights() {
         secondary: { to: '/projects', label: 'See the Work' },
         stats: list.length ? [
           { value: list.length, label: list.length === 1 ? 'article' : 'articles' },
-          { value: topics.length, label: topics.length === 1 ? 'topic' : 'topics' },
+          { value: topicCount, label: topicCount === 1 ? 'topic' : 'topics' },
           { value: minutes, label: 'minutes of reading' },
         ] : undefined,
       }}
@@ -63,17 +69,20 @@ export default function Insights() {
           cards={newest.map((i) => ({ title: i.title, tag: i.category, text: when(i), frame: { src: mediaUrl(i.image), alt: '' }, more: { label: 'Read the article', about: i.title, to: `/insights/${i.slug}` } }))}
         />
       )}
-      {topics.length > 1 && <Container className="pb-8 pt-10"><PillRow title="Every article, by topic" items={topics.map(([title]) => ({ id: slugify(title), label: title }))} /></Container>}
-      {topics.map(([title, items]) => (
-        <IndexSection
-          key={title}
-          id={slugify(title)}
-          tight
-          eyebrow={`${items.length} ${items.length === 1 ? 'article' : 'articles'}`}
-          title={title}
-          rows={items.map((i) => ({ title: i.title, text: when(i), to: `/insights/${i.slug}` }))}
-        />
-      ))}
+      <TabSection
+        id="topics"
+        eyebrow="Every article, by topic"
+        title="Read about what you’re building."
+        items={topics.map(([title, items]) => ({
+          id: slugify(title),
+          name: title,
+          note: `${items.length} ${items.length === 1 ? 'article' : 'articles'}`,
+          icon: BookOpen,
+          image: items.find((i) => i.image)?.image,
+          meta: `${items.length} ${items.length === 1 ? 'article' : 'articles'}`,
+          body: <Lines items={items.map((i) => ({ title: i.title, text: title === 'Other topics' ? `${i.category || 'Notes'} · ${when(i)}` : when(i), to: `/insights/${i.slug}` }))} />,
+        }))}
+      />
       <section id="newsletter" className={`${SECTION_OFFSET} py-16`}><Container><NewsletterSignup source="insights" /></Container></section>
     </StudioPage>
   );
