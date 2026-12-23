@@ -1,5 +1,11 @@
 # Upgrading
 
+## 0.43 → 0.43.1 (dashboard 0.29.2)
+
+`npm i @okjt/dashboard@^0.29.2`. **Fixed, nothing to do:** with `glass.css`, the
+magnifier in the toolbar's search box was hidden behind the box; it shows again.
+Visual tests of a dashboard on glass will want new pictures of the toolbar.
+
 ## 0.42 → 0.43 (ui 0.12.3, dashboard 0.29.1)
 
 A dashboard can have a dark (or light) look people switch to, from Naoa.
