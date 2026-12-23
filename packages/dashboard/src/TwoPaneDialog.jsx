@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 /**
@@ -12,6 +13,9 @@ import { X } from 'lucide-react';
  *
  * The page behind it dims with the ink; a dark theme, whose ink is light, sets
  * --okjt-dialog-backdrop (e.g. rgb(0 0 0 / 0.6)) in its CSS.
+ *
+ * Drawn on the page's body, so a blurred card it was opened from (whose
+ * backdrop-filter would hold anything fixed inside it) can't trap it.
  *
  * Lifted from Naoa (components/admin/TwoPaneDialog), where it was built for its long forms.
  */
@@ -35,9 +39,9 @@ export default function TwoPaneDialog({ open, title, subtitle, sections, active,
     };
   }, [open]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[150] flex items-stretch justify-center bg-[var(--okjt-dialog-backdrop,color-mix(in_oklab,var(--color-ink)_40%,transparent))] sm:items-center sm:p-6">
       <div
         ref={panelRef}
@@ -88,6 +92,7 @@ export default function TwoPaneDialog({ open, title, subtitle, sections, active,
 
         {footer && <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">{footer}</footer>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
