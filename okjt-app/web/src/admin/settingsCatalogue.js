@@ -18,19 +18,20 @@ export const CATALOGUE = [
       {
         title: 'Top of the page',
         fields: [
-          { key: 'hero_tagline', store: 'homepage', label: 'Small line above the headline', placeholder: 'Design-led web engineering from Nairobi' },
-          { key: 'hero_title_line1', store: 'homepage', label: 'Headline, first line', placeholder: 'Full-stack web' },
-          { key: 'hero_title_line2', store: 'homepage', label: 'Headline, second line', placeholder: 'Built end to end.' },
-          { key: 'hero_rotating_words', store: 'homepage', label: 'Words that take turns in the headline', type: 'lines', format: 'comma', item: 'word', hint: 'Shown one after another, in this order. Leave empty to show the first line only.' },
+          { key: 'hero_tagline', store: 'homepage', label: 'Small line above the headline', placeholder: 'Product engineering for African markets' },
+          { key: 'hero_title_line1', store: 'homepage', label: 'Headline, first line', placeholder: 'The systems' },
+          { key: 'hero_title_line2', store: 'homepage', label: 'Headline, second line', placeholder: 'organisations run on.', hint: 'In gold.' },
+          { key: 'hero_lead', store: 'homepage', label: 'Words under the headline', type: 'textarea', rows: 3 },
+          { key: 'hero_rotating_words', store: 'homepage', label: 'Words that take turns in the headline', type: 'lines', format: 'comma', item: 'word', hint: 'Shown one after another, in this order. Leave empty for a headline that stays still.' },
           { key: 'hero_home_video_1', store: 'general', label: 'Background clip or picture', type: 'media' },
           { key: 'hero_home_video_2', store: 'general', label: 'Spare background', type: 'media', hint: 'Used only when the one above is empty.' },
         ],
       },
       {
-        title: '“About OKJTech” panel under the headline',
+        title: '“About OKJTech” under the headline',
         fields: [
           { key: 'about_title', store: 'about', label: 'Title', type: 'textarea', rows: 2, hint: 'Each line here starts a new line on the page.' },
-          { key: 'about_story', store: 'about', label: 'Text', type: 'textarea', rows: 3, hint: 'The first two sentences are shown.' },
+          { key: 'about_story', store: 'about', label: 'Text', type: 'textarea', rows: 3, hint: 'Two or three sentences read best.' },
         ],
       },
       {

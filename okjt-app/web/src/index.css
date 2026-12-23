@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./okjt-theme.css";
+@import "@okjt/site/studio.css";
 
 /* Let Tailwind see the kit's class names. */
 @source "../../../packages/ui/dist";
@@ -130,6 +131,24 @@ body {
   border-color: transparent;
 }
 :is(.okjt-site-nav-solid, .glass, .glass-strong, .okjt-card) .okjt-pill:hover { background: #3a2e1d; }
+
+/* On a studio page (@okjt/site/studio) the scrolled bar is dark frosted glass,
+   as on Mkreativity, so it doesn't cut a cream strip across the photos. */
+.okjt-site:has(.okjt-studio) .okjt-site-nav-solid {
+  --color-tint: #14100a;
+  --color-line: rgb(255 250 235 / 0.14);
+  --color-line-strong: rgb(255 250 235 / 0.28);
+  --color-surface: #14100a;
+  --color-ink: #faf5e8;
+  --color-body: #f3ead5;
+  --color-soft: #d8cbb0;
+  --color-accent: #ebc882;
+  background: rgb(7 5 4 / 0.72);
+  border-color: rgb(255 250 235 / 0.08);
+}
+.okjt-site:has(.okjt-studio) .okjt-site-nav-solid img { filter: brightness(0) invert(1); }
+.okjt-site:has(.okjt-studio) .okjt-site-nav-solid .okjt-pill { background: #f3ead5; color: #1d160d; }
+.okjt-site:has(.okjt-studio) .okjt-site-nav-solid .okjt-pill:hover { background: #fbf6ea; }
 
 /* The nav pill's words sit a touch apart. */
 .okjt-pill { letter-spacing: 0.01em; }
