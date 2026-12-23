@@ -4,6 +4,7 @@ import { live, useProjects } from '../lib/content';
 import { mediaUrl } from '../lib/media';
 import { clearBackground } from '../lib/logoBackground';
 import { inStudioOrder } from '../lib/studio';
+import { rowsOf, sizeFor } from '../lib/logoGrid';
 import useQuickLook from './Details';
 
 /**
@@ -20,7 +21,7 @@ export const logoFor = (project) => project.logo || KNOWN.find((k) => k.match.te
 /**
  * A logo with any solid background cleared (lib/logoBackground) and its
  * empty transparent margins cut away, and its shape
- * (width ÷ height): { src, ratio }. Logos come from this site, so they can be
+ * (width ÷ height) and how much of it is filled: { src, ratio, ink }. Logos come from this site, so they can be
  * read on a canvas; if that fails the original is used as it is. Each logo is
  * read once and kept across visits to the page.
  */
@@ -42,10 +43,11 @@ function trim(url) {
         const { data } = pixels;
         // A logo on a solid background would turn into a white block.
         if (clearBackground(data, w, h)) ctx.putImageData(pixels, 0, 0);
-        let top = h; let left = w; let right = -1; let bottom = -1;
+        let top = h; let left = w; let right = -1; let bottom = -1; let filled = 0;
         for (let y = 0; y < h; y += 1) {
           for (let x = 0; x < w; x += 1) {
             if (data[(y * w + x) * 4 + 3] > 16) {
+              filled += 1;
               if (x < left) left = x;
               if (x > right) right = x;
               if (y < top) top = y;
@@ -60,7 +62,7 @@ function trim(url) {
         out.width = cw;
         out.height = ch;
         out.getContext('2d').drawImage(canvas, left, top, cw, ch, 0, 0, cw, ch);
-        resolve({ src: out.toDataURL('image/png'), ratio: cw / ch });
+        resolve({ src: out.toDataURL('image/png'), ratio: cw / ch, ink: filled / (cw * ch) });
       } catch {
         resolve({ src: url, ratio: img.naturalWidth / img.naturalHeight || 2 });
       }
@@ -72,7 +74,7 @@ function trim(url) {
   return job;
 }
 
-/** Every logo trimmed ({ url: { src, ratio } }), or null until all of them are. */
+/** Every logo trimmed ({ url: { src, ratio, ink } }), or null until all of them are. */
 function useTrimmedAll(urls) {
   const key = urls.join('\n');
   const [state, setState] = useState({ key: null, logos: null });
@@ -89,21 +91,12 @@ function useTrimmedAll(urls) {
   return state.key === key ? state.logos : null;
 }
 
-/**
- * Every logo gets the same visual area, so a wide wordmark and a square
- * mark look equally weighty; heights stay within sensible bounds.
- */
-const AREA = 9000;
-const sizeFor = (ratio) => {
-  let height = Math.sqrt(AREA / ratio);
-  height = Math.min(84, Math.max(40, height));
-  let width = height * ratio;
-  if (width > 220) { width = 220; height = width / ratio; }
-  return { width: Math.round(width), height: Math.round(height) };
-};
+/** Where a row's first logo starts, on six columns with two to a logo, so short rows are centred. */
+const START = { 1: 'col-start-3', 2: 'col-start-2', 3: '' };
 
 /** One product: its logo in white (its own colours on hover), which opens a quick look at it. */
-function Mark({ project, trimmed: { src, ratio }, onOpen }) {
+function Mark({ project, logo, delay, onOpen }) {
+  const { width, height } = sizeFor(logo.ratio, logo.ink);
   return (
     <button
       type="button"
@@ -111,18 +104,21 @@ function Mark({ project, trimmed: { src, ratio }, onOpen }) {
       aria-label={`About ${project.title}`}
       title={project.title}
       onClick={onOpen}
-      className="glass flex h-28 w-full items-center justify-center rounded-3xl p-5 transition-colors hover:border-accent/40 sm:h-36"
+      className="flex h-24 w-full items-center justify-center rounded-2xl [--logo:0.76] focus-visible:outline-2 focus-visible:outline-accent sm:h-32 sm:[--logo:1]"
     >
-      <img src={src} alt="" style={sizeFor(ratio)} className="logo-light max-h-full max-w-full object-contain" />
+      <span className="logo-float flex max-w-full" style={{ animationDelay: `${delay}s` }}>
+        <img src={logo.src} alt="" style={{ width: `calc(${width}px * var(--logo))`, height: `calc(${height}px * var(--logo))` }} className="logo-light max-w-full object-contain" />
+      </span>
     </button>
   );
 }
 
 /**
- * The flagship products' logos in a grid of glass tiles, white. Only products
- * with a logo appear, in the studio's order, and each opens its quick look.
- * The tiles are held open while the logos are fetched and trimmed, then the
- * logos fade in together at their final size, so nothing moves.
+ * The flagship products' logos in three centred rows, white, with nothing
+ * behind them: they float on the page, drifting slightly (still for people who
+ * ask for less motion). Only products with a logo appear, in the studio's
+ * order, and each opens its quick look. The rows are held open while the logos
+ * are fetched and trimmed, then the logos fade in at their final size.
  */
 export default function FlagshipLogos() {
   const { data, isPending } = useProjects();
@@ -138,14 +134,17 @@ export default function FlagshipLogos() {
   return (
     <>
       {dialog}
-      <ul aria-label="Flagship products" aria-busy={!logos || undefined} className="grid grid-cols-2 gap-3 sm:gap-4">
-        {logos
-          ? marks.map(({ project, url }) => (
-            <motion.li key={project.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} className="odd:last:col-span-2">
-              <Mark project={project} trimmed={logos[url]} onOpen={() => look('project', projects, project, { eyebrow: 'Flagship Products', title: 'What the Studio Has Built' })} />
+      <ul aria-label="Flagship products" aria-busy={!logos || undefined} className="grid grid-cols-6 gap-y-4 sm:gap-y-6">
+        {rowsOf(logos ? marks : Array(marks.length || 7).fill(null)).flatMap((row, y) => row.map((mark, x) => {
+          const place = `col-span-2 ${x === 0 ? START[row.length] : ''}`;
+          if (!mark) return <li key={`${y}-${x}`} aria-hidden="true" className={`h-24 sm:h-32 ${place}`} />;
+          const { project, url } = mark;
+          return (
+            <motion.li key={project.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} className={place}>
+              <Mark project={project} logo={logos[url]} delay={-(y * 1.7 + x * 2.6)} onOpen={() => look('project', projects, project, { eyebrow: 'Flagship Products', title: 'What the Studio Has Built' })} />
             </motion.li>
-          ))
-          : Array.from({ length: marks.length || 6 }, (_, i) => <li key={i} aria-hidden="true" className="glass h-28 rounded-3xl odd:last:col-span-2 sm:h-36" />)}
+          );
+        }))}
       </ul>
     </>
   );

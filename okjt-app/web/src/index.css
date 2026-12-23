@@ -166,6 +166,12 @@ body {
 footer img { filter: brightness(0) invert(1); transition: filter 0.25s ease; }
 footer a:hover > img { filter: none; }
 
+/* The flagship logos float (FlagshipLogos): a slow drift, each out of step. */
+@media (prefers-reduced-motion: no-preference) {
+  .logo-float { animation: logo-float 8s ease-in-out infinite; }
+  :is(button:hover, button:focus-visible) > .logo-float { animation-play-state: paused; }
+}
+@keyframes logo-float { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(4px); } }
 @keyframes okjt-appear { from { opacity: 0; } to { opacity: 1; } }
 /* A loading message that only shows once a wait is noticeable. */
 .okjt-appear-late { animation: okjt-appear 0.25s ease-out 0.4s both; }
