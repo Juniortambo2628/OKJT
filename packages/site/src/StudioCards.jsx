@@ -286,27 +286,28 @@ export function ExpandCard({ id, image, media, children }) {
 /**
  * Huge cards in two offset columns, with a slow drift inside each photo.
  *
- * @param {Array} cards  [{ title, accent?, tag?, image | frame, note?, noteLabel?, more? }]
+ * @param {Array} cards  [{ title, accent?, tag?, text?, image | frame, note?, noteLabel?, more? }]
+ * @param {string} [titleClass] - The cards' title style, e.g. CARD_TITLE_SMALL for long names
  */
-export function TallPairs({ id, intro, cards }) {
+export function TallPairs({ id, intro, cards, titleClass }) {
   return (
     <section id={id} className="relative px-3 pb-24 sm:px-4">
       <div className={`mx-auto max-w-5xl py-20 text-center ${GUTTER}`}>{intro}</div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {cards.map((card, i) => <Reveal key={card.title} y={80} className={i % 2 ? 'lg:mt-[30vh]' : ''}><PairCard card={card} i={i} /></Reveal>)}
+        {cards.map((card, i) => <Reveal key={card.title} y={80} className={i % 2 ? 'lg:mt-[30vh]' : ''}><PairCard card={card} i={i} titleClass={titleClass} /></Reveal>)}
       </div>
     </section>
   );
 }
 
-function PairCard({ card, i }) {
+function PairCard({ card, i, titleClass }) {
   const still = useStill();
   const ref = useRef(null);
   const progress = useProgress(ref, ['start end', 'end start']);
   const y = useTransform(progress, [0, 1], ['-6%', '6%']);
   return (
     <div ref={ref}>
-      <HugeCard image={card.image} frame={card.frame} n={i + 1} meta={[card.tag]} title={<>{card.title}{card.accent && <><br /><span className="text-accent">{card.accent}</span></>}</>} more={card.more} photoStyle={still ? {} : { y }}>
+      <HugeCard image={card.image} frame={card.frame} n={i + 1} meta={[card.tag]} title={<>{card.title}{card.accent && <><br /><span className="text-accent">{card.accent}</span></>}</>} titleClass={titleClass} text={card.text} more={card.more} photoStyle={still ? {} : { y }}>
         {card.note && (
           <div className="okjt-frost mt-6 max-w-md rounded-2xl p-4 text-sm leading-relaxed text-ink/90">
             {card.noteLabel && <span className="mr-2"><Chip>{card.noteLabel}</Chip></span>}{card.note}

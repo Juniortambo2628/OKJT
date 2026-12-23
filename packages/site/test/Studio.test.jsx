@@ -28,6 +28,16 @@ describe('@okjt/site/studio (lifted from Mkreativity)', () => {
     expect(screen.getByText('Our Studio')).toBeInTheDocument()
     expect(screen.getByText('20+')).toBeInTheDocument()
   })
+  it('hero: breadcrumbs or a note can sit over the small line', () => {
+    render(<StudioHero image="/a.jpg" above={<nav aria-label="Breadcrumb">Home</nav>} eyebrow="Work" title="Naoa" />)
+    const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(crumbs.compareDocumentPosition(screen.getByText('Work')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+  it('tall pairs: a line of text and a smaller title when the page asks', () => {
+    render(<TallPairs titleClass="small-title" cards={cards} />)
+    expect(screen.getByText('One record')).toBeInTheDocument()
+    expect(screen.getByText('Hospitals')).toHaveClass('small-title')
+  })
   it('a card\'s button is a link or opens a dialog, and says what it is about', () => {
     render(<>{cards.map((c) => <HugeCard key={c.title} {...c} />)}</>)
     expect(screen.getByRole('link', { name: 'See the Work: Hospitals' })).toHaveAttribute('href', '/projects')

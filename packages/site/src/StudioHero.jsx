@@ -40,12 +40,14 @@ export function LiveHero({ image, media, flash = true, children }) {
 /**
  * The hero of a studio page: the small line, the title (a second line in the
  * accent), a few words, the buttons and the numbers, all on the first screen.
+ * `above` is anything over the small line, such as breadcrumbs.
  */
-export function StudioHero({ image, media, flash, eyebrow, title, accent, children, lead, actions, stats, titleClass = TITLE_XL }) {
+export function StudioHero({ image, media, flash, above, eyebrow, title, accent, children, lead, actions, stats, titleClass = TITLE_XL }) {
   return (
     <LiveHero image={image} media={media} flash={flash}>
       <Container>
         <div className={HERO_BOX}>
+          {above}
           {eyebrow && <Reveal now y={10}><Eyebrow>{eyebrow}</Eyebrow></Reveal>}
           <h1 className={`mt-3 max-w-6xl sm:mt-5 ${titleClass} text-ink`}>
             {children ?? <><BlurWords text={title} />{accent && <span className="block text-accent"><BlurWords text={accent} delay={0.35} /></span>}</>}

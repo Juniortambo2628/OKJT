@@ -10,10 +10,12 @@ is a separate entry, so it isn't loaded either.
 once, `@import "@okjt/site/studio.css";`, then from `@okjt/site/studio`:
 
 - `StudioHero` / `LiveHero`: a full-screen hero on a photo (`image`) or a clip
-  (`media`), with the title, buttons and figures on the first screen.
+  (`media`), with the title, buttons and figures on the first screen. `above`
+  takes breadcrumbs or a note, over the small line.
 - `StackCards`, `CardDeck`, `CardRail`, `TallPairs`, `FlyThrough`, `ExpandCard`:
   huge photo cards that move with the scroll. All of them stand still for people
-  who ask for less motion, and with `?shot=1` in the address.
+  who ask for less motion, and with `?shot=1` in the address. `TallPairs` takes
+  `titleClass` for long names, and `text` on each card.
 - `HugeCard`: the card they are built from. `frame={{ src, alt }}` shows a
   screenshot whole, in a frame, instead of stretching it behind the words.
 - `StatRow`, `SectionTitle`, `Reveal`, `BlurWords`, `CountUp`, `CursorLight`,
