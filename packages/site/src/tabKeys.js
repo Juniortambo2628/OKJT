@@ -15,3 +15,11 @@ export function onTabKeys(event, index, count, go) {
   go(next);
   list?.querySelectorAll('[role="tab"]')[next]?.focus();
 }
+
+/** Bring the chosen tab into view in its own row, without moving the page. */
+export function showTab(list) {
+  const tab = list?.querySelector('[aria-selected="true"]');
+  if (!tab || list.scrollWidth <= list.clientWidth) return;
+  const [row, box] = [list.getBoundingClientRect(), tab.getBoundingClientRect()];
+  list.scrollLeft += box.left - row.left - (row.width - box.width) / 2;
+}
