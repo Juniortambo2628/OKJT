@@ -84,7 +84,7 @@ export default function AdminPageLayout(ownProps) {
  * the one card showing the active section. Switching moves focus to the card's
  * heading, so screen reader users hear where they are. Null without sections.
  */
-function useSectionsWorkspace({ sections, sectionsTitle, sectionParam = 'section', onSectionChange, panel }) {
+function useSectionsWorkspace({ sections, sectionsTitle, sectionParam = 'section', onSectionChange, panel, compact = false }) {
   const list = sections?.length ? sections : null;
   const [active, select] = useSection(list ? list.map((s) => s.id) : [], { param: sectionParam });
   const heading = useRef(null);
@@ -104,7 +104,10 @@ function useSectionsWorkspace({ sections, sectionsTitle, sectionParam = 'section
       // (as chips), whatever the panel given with it says.
       mobile: undefined,
       desktopOnly: undefined,
-      items: list.map(({ id, label, icon, badge, count, dot, group, description }) => ({ id, label, icon, badge, count, dot, group, description })),
+      items: list.map(({ id, label, icon, badge, count, dot, group, description }) => ({
+        // Compact: the names only, since the card itself carries the description.
+        id, label, icon, badge, count, dot, group, ...(compact ? { nameOnly: true } : { description }),
+      })),
       activeId: section.id,
       onChange: (id) => {
         switched.current = true;
@@ -150,7 +153,7 @@ function PlainPageLayout({
   sectionParam,
   onSectionChange,
 }) {
-  const workspace = useSectionsWorkspace({ sections, sectionsTitle, sectionParam, onSectionChange, panel: givenPanel });
+  const workspace = useSectionsWorkspace({ sections, sectionsTitle, sectionParam, onSectionChange, panel: givenPanel, compact });
   const pagePanel = workspace ? workspace.panel : givenPanel;
   const defaultPanel = useDashboard().useDefaultPanel();
   const shownPanel = pagePanel || defaultPanel;
