@@ -48,3 +48,36 @@ export const inStudioOrder = (products) => {
   const place = (p) => (ORDER.includes(p.slug) ? ORDER.indexOf(p.slug) : ORDER.length);
   return products.filter((p) => p.slug !== 'okjtech-portfolio').sort((a, b) => place(a) - place(b));
 };
+
+/** The client work the Work page opens with; featured projects fill any gap. */
+const LEADS = ['nyalife-hms', 'dickson-gitonga-advocates', 'africa-law-tech-festival', 'south-ring-autos'];
+export const leadWork = (clients, count = 4) => {
+  const pictured = clients.filter((p) => p.gallery?.some(Boolean));
+  const chosen = LEADS.map((slug) => pictured.find((p) => p.slug === slug)).filter(Boolean);
+  const rest = [...pictured.filter((p) => p.is_featured), ...pictured].filter((p) => !chosen.includes(p));
+  return [...new Set([...chosen, ...rest])].slice(0, count);
+};
+
+/** "200+ patients, 7 staff roles" as figures: [{ value: '200+', label: 'patients' }, …]. A comma inside a number stays. */
+export const figuresOf = (text) => String(text ?? '').split(/,\s+/).map((part) => {
+  const [, value, label] = part.match(/^((?:[A-Za-z$]{1,3}\s?)?\d[\d,.]*\+?)\s+(.+)$/) || [];
+  return value ? { value, label } : null;
+}).filter(Boolean);
+
+/** What gets built (About): the parts of a platform people meet, each with a screen of real work. */
+export const BUILDS = [
+  { title: 'Portals & dashboards', text: 'Places for your clients, staff or members to sign in, book, track and manage their work.', frame: { src: `${WORK}/nyalife-hms/02.webp`, alt: 'A screen of the hospital system built for Nyalife, with demonstration data' } },
+  { title: 'Websites people act on', text: 'Clear, fast sites that explain what you do and turn visits into conversations.', frame: { src: `${WORK}/gm-coaching/01.webp`, alt: 'The GM Coaching website' } },
+  { title: 'Stores & payments', text: 'Selling and ordering online, with M-Pesa, card and Paystack payments built in.', frame: { src: `${WORK}/omnishop-omnispace3d/01.webp`, alt: 'The OmniShop ordering portal' } },
+  { title: 'Care after launch', text: 'Hosting, updates and fixes taken care of, so the platform keeps working as you grow.', frame: { src: `${WORK}/south-ring-autos/01.webp`, alt: 'The South Ring Autos website' } },
+];
+
+/**
+ * A project's pictures, the site's own clean screenshots before any uploaded
+ * ones (often a whole browser window, tabs and all): the first is shown large.
+ */
+export const picturesOf = (project) => {
+  const all = [...new Set((Array.isArray(project?.gallery) ? project.gallery : []).filter(Boolean))];
+  const own = all.filter((src) => src.startsWith(`${WORK}/`));
+  return [...own, ...all.filter((src) => !own.includes(src))];
+};

@@ -4,16 +4,17 @@ import { useForm } from 'react-hook-form';
 import { ArrowUpRight, Gauge } from 'lucide-react';
 import { Container, Eyebrow, PillLink, RollingWord, SectionHeading, SiteLayout, useRolling } from '@okjt/site';
 import {
-  BlurWords, CARD_TITLE_SMALL, CardDeck, CardRail, CursorLight, ExpandCard, FlyThrough, LEAD, Reveal, StackCards, StudioHero, TITLE_XL,
+  BlurWords, CARD_TITLE_SMALL, CardRail, FlyThrough, LEAD, Reveal, StackCards, StudioHero, TITLE_XL,
 } from '@okjt/site/studio';
 import { lines } from '../components/PageHero';
 import LogoCarousel from '../components/LogoCarousel';
 import MediaFill from '../components/MediaFill';
+import { ClosingCard, Products, StudioMark } from '../components/Studio';
 import { CardGridSkeleton, Empty } from '../components/States';
 import { bySector } from '../lib/sectors';
-import { AUDIENCES, FLYING, PROOF, inStudioOrder } from '../lib/studio';
+import { AUDIENCES, FLYING, PROOF } from '../lib/studio';
 import NewsletterSignup from '../components/NewsletterSignup';
-import { formatDate, live, screenOf, useInsights, usePillars, useProjects, useSettings } from '../lib/content';
+import { formatDate, live, useInsights, usePillars, useProjects, useSettings } from '../lib/content';
 import { DEFAULT_HERO } from '../lib/defaults';
 import { mediaUrl } from '../lib/media';
 import { labelCase } from '@okjt/ui';
@@ -80,39 +81,11 @@ function Audiences() {
         ...card,
         who: projects.length > 1 ? `${projects.length} projects` : undefined,
         kinds: projects.slice(0, 3).map((p) => p.title),
-        more: { label: 'See the work', about: card.title, to: projects.length ? `/projects?sector=${sector}#clients` : '/projects' },
+        more: { label: 'See the work', about: card.title, to: `/projects#sector-${sector}` },
       };
     });
   }, [data]);
   return <StackCards id="work" eyebrow="Who it’s built for" title={<>Where the day<br />can’t stop.</>} cards={cards} />;
-}
-
-/** The products OKJTechnologies builds and runs itself, turning in front of their names. */
-function Flagships() {
-  const { data, isLoading } = useProjects();
-  const flagships = inStudioOrder(live(data).filter((p) => p.type === 'flagship' && p.gallery?.some(Boolean)));
-  if (isLoading) return <Container className="py-24"><CardGridSkeleton count={2} className="lg:grid-cols-2" /></Container>;
-  if (!flagships.length) return null;
-  const shown = flagships.slice(0, 7);
-  return (
-    <>
-      <CardDeck
-        id="flagship"
-        eyebrow="Our own products"
-        line={`${shown.map((p) => p.title.split(' ').slice(0, 3).join(' ')).join(' · ')} ·`}
-        pace={60}
-        titleClass={CARD_TITLE_SMALL}
-        cards={shown.map((p) => ({
-          title: p.title,
-          tag: p.category?.split(/[,/]/)[0]?.trim(),
-          text: p.tagline,
-          frame: { src: mediaUrl(screenOf(p)), alt: `${p.title} on screen` },
-          more: { label: 'Read the case study', about: p.title, to: `/projects/${p.slug}` },
-        }))}
-      />
-      <Container className="pt-6 text-center"><PillLink to="/projects/flagship" variant="outline" arrow>How Flagship Products Are Built</PillLink></Container>
-    </>
-  );
 }
 
 /** The principles, sliding sideways. */
@@ -154,8 +127,7 @@ export default function Home() {
 
   return (
     <SiteLayout overlay cta={false}>
-      <div className="okjt-studio" hidden />
-      <CursorLight />
+      <StudioMark />
       <StudioHero
         media={!isPending && <MediaFill src={clip} eager />}
         flash={false}
@@ -198,7 +170,7 @@ export default function Home() {
         <h2 className={`mt-4 ${TITLE_XL} text-ink`}>Ready for<br />the day it<br />has to work.</h2>
       </FlyThrough>
 
-      <Flagships />
+      <Products />
 
       <Principles />
 
@@ -231,17 +203,7 @@ export default function Home() {
         </Container>
       </section>
 
-      <ExpandCard media={<MediaFill src={setting('bg_home_cta') || clip} />}>
-        <div>
-          <Eyebrow>{setting('cta_badge', 'Get in touch')}</Eyebrow>
-          <h2 className={`mt-4 max-w-5xl ${TITLE_XL} text-ink`}>{setting('cta_title', 'Have a platform in mind?')}</h2>
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-body sm:text-lg">{setting('cta_subtitle', 'Share a short brief. It will be mapped against the people the platform needs to serve, scoped into clear stages and returned with a realistic path to launch.')}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <PillLink to="/contact" variant="dark" size="lg">Start a Project</PillLink>
-            <PillLink to="/book" variant="glass" size="lg" arrow>Book a Call</PillLink>
-          </div>
-        </div>
-      </ExpandCard>
+      <ClosingCard />
     </SiteLayout>
   );
 }

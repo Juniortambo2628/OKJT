@@ -15,6 +15,7 @@ class StudioMessageTest extends TestCase
         'hero_title_line1' => 'Engineering',
         'hero_rotating_words' => 'Health Systems,Marketplaces,Fintech,Legal Tech,Event Platforms',
         'hero_title_line2' => 'Built for Africa',
+        'services_title' => 'Web applications, designed and built end to end.',
         'about_title' => "Design-led web engineering,\r\nbuilt around the people it serves.",
     ];
 
@@ -39,6 +40,7 @@ class StudioMessageTest extends TestCase
         $this->assertSame('', (string) $this->words('hero_rotating_words'));
         $this->assertSame('organisations run on.', $this->words('hero_title_line2'));
         $this->assertSame("Big platforms.\nOne accountable team.", $this->words('about_title'));
+        $this->assertSame("From first brief\nto daily support.", $this->words('services_title'));
         $this->assertStringContainsString('One team', $this->words('hero_lead'));
     }
 

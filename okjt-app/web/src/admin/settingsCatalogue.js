@@ -123,7 +123,7 @@ export const CATALOGUE = [
     sections: [
       {
         fields: [
-          { key: 'services_title', store: 'homepage', label: 'Services page title', placeholder: 'Web applications, designed and built end to end.' },
+          { key: 'services_title', store: 'homepage', label: 'Services page title', type: 'textarea', rows: 2, hint: 'The last line shows in gold.' },
           { key: 'services_subtitle', store: 'services', label: 'Services page introduction', type: 'textarea', rows: 3 },
           { key: 'starting_price', store: 'services', label: 'Projects start from', placeholder: '$2,000', hint: 'Shown on Services, How we work and the cost estimator. Leave empty to hide it.' },
           { key: 'insights_subtitle', store: 'insights', label: 'Insights page introduction', type: 'textarea', rows: 3 },

@@ -18,6 +18,7 @@ return new class extends Migration
         'hero_title_line1' => ['Engineering', 'The systems'],
         'hero_rotating_words' => ['Health Systems,Marketplaces,Fintech,Legal Tech,Event Platforms', ''],
         'hero_title_line2' => ['Built for Africa', 'organisations run on.'],
+        'services_title' => ['Web applications, designed and built end to end.', "From first brief\nto daily support."],
         'about_title' => ["Design-led web engineering,\nbuilt around the people it serves.", "Big platforms.\nOne accountable team."],
         'about_story' => [
             'OKJTechnologies is a web engineering studio in Nairobi. It takes projects from first idea to a live, supported platform: planning, interface design, engineering, launch and ongoing administration. The work spans hospitals, law firms, construction teams, event companies, nonprofits and online stores.',

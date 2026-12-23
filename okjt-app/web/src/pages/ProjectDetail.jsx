@@ -1,135 +1,135 @@
 import { useParams } from 'react-router-dom';
-import { ExternalLink, Quote } from 'lucide-react';
-import { Eyebrow } from '@okjt/site';
-import JourneyPage from '../components/Journey';
-import usePageMeta from '../components/usePageMeta';
-import Stack from '../components/Stack';
+import { ExternalLink } from 'lucide-react';
+import { Container, Eyebrow } from '@okjt/site';
+import { CARD_TITLE_SMALL, LEAD, Reveal, TITLE_APP, TallPairs } from '@okjt/site/studio';
+import StudioPage, { IndexSection, StudioLoading, WideScreen } from '../components/Studio';
 import Gallery from '../components/Gallery';
+import Html from '../components/Html';
 import SimilarWorkPrompt from '../components/SimilarWorkPrompt';
+import Stack from '../components/Stack';
+import usePageMeta from '../components/usePageMeta';
 import { live, useItem, useProjects } from '../lib/content';
+import { mediaUrl } from '../lib/media';
 import { sectorOf } from '../lib/sectors';
-import { address, clip, listItems, strip } from '../lib/text';
+import { figuresOf, inStudioOrder, picturesOf } from '../lib/studio';
+import { clip, listItems, strip } from '../lib/text';
 import NotFound from './NotFound';
-import { labelCase } from '@okjt/ui';
 
-/** A case study: overview, opportunity, what was built, outcome. */
+/** "Public website. Loads quickly…": the first words as the row's title. */
+const rowOf = (item) => {
+  const [, head, rest] = item.match(/^(.{3,60}?[.:])\s+(.+)$/) || [];
+  return head ? { title: head.replace(/[.:]$/, ''), text: rest } : { title: item };
+};
+/** The words before the first list, and those after it, so neither is lost or out of order. */
+const aroundList = (html) => {
+  const text = String(html ?? '');
+  const at = text.search(/<ul/i);
+  if (at < 0) return [text, ''];
+  return [text.slice(0, at), text.slice(at).replace(/<ul[\s\S]*?<\/ul>/gi, '')];
+};
+
+/** A case study: the work in its own colours, a screen of it, then the story and the pictures. */
 export default function ProjectDetail() {
   const { slug } = useParams();
   const { data: project, isLoading, error } = useItem(`/projects/${slug}`);
   const { data: all } = useProjects();
   usePageMeta(project?.title, project?.tagline || project?.description);
   if (error?.response?.status === 404) return <NotFound />;
+  if (isLoading || !project) return <StudioLoading />;
 
-  const gallery = (project?.gallery ?? []).filter(Boolean);
-  // Screens of the system itself once there are any; a logo is only a stand-in until then.
-  const pictures = [...new Set((gallery.length ? gallery : [project?.bg_image || project?.image, project?.image]).filter(Boolean))];
-  const frameUrl = project?.url?.replace(/^https?:\/\//, '') || address(`/projects/${slug}`);
-  // Each picture once, in turn; sections past them get a card instead.
-  const picture = (n) => (pictures[n] ? { src: pictures[n], url: frameUrl } : undefined);
-  const sector = project ? sectorOf(project) : null;
-  const related = live(all).filter((p) => p.id !== project?.id && (project?.type === 'flagship' ? p.type === 'flagship' : sectorOf(p).id === sector?.id));
-  const fill = live(all).filter((p) => p.id !== project?.id && !related.includes(p) && p.type === project?.type);
+  const flagship = project.type === 'flagship';
+  const sector = sectorOf(project);
+  const pictures = picturesOf(project);
+  const others = inStudioOrder(live(all)).filter((p) => p.id !== project.id && p.gallery?.some(Boolean));
+  const related = others.filter((p) => (flagship ? p.type === 'flagship' : sectorOf(p).id === sector.id));
+  const more = [...related, ...others.filter((p) => !related.includes(p) && p.type === project.type)].slice(0, 2);
+  const figures = figuresOf(project.significant_figure);
 
-  const story = project ? [
-    { key: 'description', title: 'The project', when: project.type === 'flagship' ? 'Flagship product' : project.client_name || 'Client project' },
-    { key: 'problem', title: 'The opportunity', when: 'Why' },
-    { key: 'methodology', title: 'What was built', when: 'How' },
-    { key: 'outcome', title: 'The outcome', when: 'What changed' },
-  ].filter((s) => strip(project[s.key])) : [];
-
-  /* Left-column cards for sections without a picture of their own. */
-  const card = (children) => <div className="glass rounded-[2rem] p-6 sm:p-8">{children}</div>;
-  const facts = project && card(
-    <>
-      <Eyebrow>At a glance</Eyebrow>
-      <dl className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
-        {[
-          [project.type === 'flagship' ? 'Built and run by' : 'Client', project.client_name || 'OKJTechnologies'],
-          ['Sector', sector?.label],
-          ['Impact', project.significant_figure],
-          ['Focus', (project.focus_areas ?? []).slice(0, 3).join(', ')],
-        ].filter(([, v]) => v).map(([label, value]) => (
-          <div key={label}><dt className="text-[11px] font-semibold text-muted">{labelCase(label)}</dt><dd className="mt-1 font-display text-xl font-light text-ink">{value}</dd></div>
-        ))}
-      </dl>
-      {project.url && <a href={project.url} target="_blank" rel="noopener noreferrer" className="okjt-pill okjt-pill-dark mt-6 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold">Visit the Platform <ExternalLink className="h-4 w-4" aria-hidden="true" /></a>}
-    </>,
-  );
-  const impact = project?.significant_figure && card(
-    <>
-      <Eyebrow>Impact</Eyebrow>
-      <div className="mt-4 font-display text-5xl font-extralight leading-tight tracking-tight text-ink sm:text-6xl">{project.significant_figure}</div>
-      {project.tagline && <p className="mt-4 text-soft">{project.tagline}</p>}
-    </>,
-  );
-  const quote = project?.testimonial_quote && card(
-    <figure>
-      <Quote className="h-7 w-7 text-accent" aria-hidden="true" />
-      <blockquote className="mt-4 font-display text-2xl font-light leading-snug text-ink">“{strip(project.testimonial_quote)}”</blockquote>
-      {project.testimonial_author && <figcaption className="mt-5 text-sm font-semibold text-soft">{project.testimonial_author}</figcaption>}
-    </figure>,
-  );
-  const stackCard = project?.technologies?.length > 0 && <Stack names={project.technologies} />;
-  const asideFor = (key) => ({
-    description: facts,
-    problem: impact || facts,
-    methodology: stackCard || facts,
-    outcome: quote || impact || facts,
-  }[key] || facts);
-
-  const chapters = story.map((s, n) => ({
-    id: s.key === 'description' ? 'overview' : s.key,
-    when: s.when,
-    title: s.title,
-    body: listItems(project[s.key]).length ? project[s.key].replace(/<ul[\s\S]*?<\/ul>/gi, '') : project[s.key],
-    // "Public website. Loads quickly…": the first sentence as the step's title.
-    steps: listItems(project[s.key]).map((item) => {
-      const [, head, rest] = item.match(/^(.{3,60}?[.:])\s+(.+)$/) || [];
-      return head ? { title: head.replace(/[.:]$/, ''), text: rest } : { title: item };
-    }),
-    media: picture(n),
-    aside: picture(n) ? undefined : asideFor(s.key),
-    // The stack sits beside the words when the left column holds a picture.
-    stack: s.key === 'methodology' && (picture(n) || !stackCard) ? project.technologies : undefined,
-    tip: s.key === 'outcome' && project.testimonial_quote && (picture(n) || asideFor('outcome') !== quote) ? `“${strip(project.testimonial_quote)}”${project.testimonial_author ? ` — ${project.testimonial_author}` : ''}` : undefined,
-    tipLabel: 'In their words',
-  }));
-  if (project && !chapters.length) chapters.push({ id: 'overview', when: 'The project', title: project.title, intro: project.tagline, media: picture(0) });
+  const story = [
+    { key: 'problem', eyebrow: 'Why', title: 'The opportunity' },
+    { key: 'methodology', eyebrow: 'How', title: 'What was built' },
+    { key: 'outcome', eyebrow: 'What changed', title: 'The outcome' },
+  ].filter((s) => strip(project[s.key]));
 
   return (
-    <JourneyPage
-      loading={isLoading}
+    <StudioPage
       hero={{
-        media: project?.bg_image || gallery[0] || project?.image,
-        eyebrow: project ? (project.type === 'flagship' ? 'Flagship product' : project.client_name || 'Client project') : '',
-        title: project?.title || '',
-        breadcrumbs: [{ to: '/', label: 'Home' }, { to: '/projects', label: 'Projects' }, { label: project?.title || '…' }],
-        cta: { to: '/contact', label: 'Start a Similar Project' },
-        actions: project?.url && (
-          <a href={project.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 bg-white/10 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur hover:bg-white/20">
+        tint: pictures[0] || project.bg_image || project.image,
+        eyebrow: flagship ? 'Flagship Product' : [project.client_name, sector.label].filter((v) => v && v !== project.title).join(' · '),
+        title: project.title,
+        text: project.tagline,
+        breadcrumbs: [{ to: '/', label: 'Home' }, { to: '/projects', label: 'Work' }, { label: project.title }],
+        cta: { to: `/contact?project=${encodeURIComponent(project.title)}`, label: 'Start a Similar Project' },
+        actions: project.url && (
+          <a href={project.url} target="_blank" rel="noopener noreferrer" className="okjt-pill okjt-pill-glass inline-flex items-center justify-center gap-2 rounded-full border border-white/40 bg-white/10 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/20 sm:text-base">
             Visit the Platform <ExternalLink className="h-4 w-4" aria-hidden="true" />
           </a>
         ),
+        stats: figures.length ? figures : undefined,
       }}
-      glance={project ? [
-        [project.significant_figure || (project.type === 'flagship' ? 'Flagship' : 'Live'), project.significant_figure ? 'impact' : 'status'],
-        [project.client_name || 'OKJTechnologies', project.type === 'flagship' ? 'built and run by' : 'client'],
-        [sector?.label || 'Web platform', 'sector'],
-        [String(project.technologies?.length || 0), 'technologies'],
-      ] : []}
-      label="The case study"
-      chapters={chapters}
-      navExtra={pictures.length ? [{ id: 'gallery', label: 'Gallery' }] : []}
-      toolkit={{
-        eyebrow: 'More work',
-        title: project?.type === 'flagship' ? 'Other flagship products' : `More in ${sector?.label?.toLowerCase() || 'this sector'}`,
-        cards: [...related, ...fill].slice(0, 4).map((p) => ({ to: `/projects/${p.slug}`, image: p.bg_image || p.image, tags: [p.type === 'flagship' ? 'Flagship' : p.client_name, sectorOf(p).label], title: p.title, text: clip(p.tagline || p.description, 140) })),
-      }}
-      onward={{ to: '/contact', tags: ['Next step'], title: 'Something like this, for you?', text: 'Share a short brief. Every brief receives a reply with next steps within two business days.' }}
       faqs={false}
+      closing={{ eyebrow: 'Next step', title: 'Something like this, for you?', text: 'Share a short brief. Every brief receives a reply with next steps within two business days.', to: `/contact?project=${encodeURIComponent(project.title)}` }}
     >
-      <Gallery title={project ? `${project.title.split(':')[0]}, in pictures` : ''} images={pictures} />
+      {pictures[0] && <WideScreen src={pictures[0]} alt={`${project.title} on screen`} />}
+
+      {strip(project.description) && (
+        <Container className="py-20 sm:py-28">
+          <Reveal className="mx-auto max-w-5xl">
+            <Eyebrow>The project</Eyebrow>
+            <p id="overview" className={`mt-4 ${LEAD} text-ink`}>{strip(project.description)}</p>
+          </Reveal>
+        </Container>
+      )}
+
+      {story.map((s, i) => {
+        const [before, after] = aroundList(project[s.key]);
+        return (
+          <div key={s.key}>
+            <IndexSection
+              id={s.key}
+              eyebrow={s.eyebrow}
+              title={s.title}
+              rows={listItems(project[s.key]).map(rowOf)}
+              after={(
+                <>
+                  {strip(after) && <Html html={after} className="mt-8 text-lg" />}
+                  {s.key === 'methodology' && project.technologies?.length > 0 && <div className="mt-8"><Stack names={project.technologies} /></div>}
+                </>
+              )}
+            >
+              {strip(before) && <Html html={before} className="text-lg" />}
+            </IndexSection>
+            {i < story.length - 1 && pictures[i + 1] && <WideScreen src={pictures[i + 1]} />}
+          </div>
+        );
+      })}
+
+      {project.testimonial_quote && (
+        <Container className="py-24">
+          <Reveal as="figure" className="mx-auto max-w-5xl text-center">
+            <blockquote className={`${LEAD} text-ink`}>“{strip(project.testimonial_quote)}”</blockquote>
+            {project.testimonial_author && <figcaption className="mt-6 text-sm text-soft">{project.testimonial_author}</figcaption>}
+          </Reveal>
+        </Container>
+      )}
+
+      <Gallery title={`${project.title.split(':')[0]}, in pictures`} images={pictures} />
+
+      {more.length > 0 && (
+        <TallPairs
+          id="more-work"
+          intro={<><Eyebrow>More work</Eyebrow><h2 className={`mt-4 ${TITLE_APP} text-ink`}>{flagship ? 'Other products of ours' : 'Also built here'}</h2></>}
+          titleClass={CARD_TITLE_SMALL}
+          cards={more.map((p) => ({
+            title: p.title,
+            tag: p.type === 'flagship' ? 'Flagship' : p.client_name,
+            text: p.tagline || clip(p.description, 140),
+            frame: { src: mediaUrl(picturesOf(p)[0]), alt: `${p.title} on screen` },
+            more: { label: 'Read the case study', about: p.title, to: `/projects/${p.slug}` },
+          }))}
+        />
+      )}
       <SimilarWorkPrompt project={project} />
-    </JourneyPage>
+    </StudioPage>
   );
 }

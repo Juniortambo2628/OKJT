@@ -1,18 +1,28 @@
 import { useMemo } from 'react';
-import JourneyPage from '../components/Journey';
+import { CARD_TITLE_SMALL, TITLE_XL, TallPairs } from '@okjt/site/studio';
+import { Container, Eyebrow } from '@okjt/site';
+import StudioPage, { IndexSection } from '../components/Studio';
+import { CardGridSkeleton } from '../components/States';
 import { categorySlug } from '../site.config';
-import { live, usePillars, useProjects, useServices, useSettings } from '../lib/content';
-import { DEFAULT_HERO } from '../lib/defaults';
-import { address, clip } from '../lib/text';
+import { live, useProjects, useServices, useSettings } from '../lib/content';
+import { HOW_IT_STARTS } from '../lib/faqs';
+import { mediaUrl } from '../lib/media';
+import { leadWork, picturesOf } from '../lib/studio';
+import { clip } from '../lib/text';
 
-/** Every service, a chapter per category. */
+/** What each area is for, in a line; an area added in the dashboard shows without one. */
+const AREAS = {
+  'web-development': 'The platform itself: what your clients see, what your staff work in, and everything that joins the two.',
+  'ui-ux-design': 'Decided on screen before it is built, so the people who will use it every day have already tried it.',
+  'digital-strategy': 'The plan underneath: how it holds up as you grow, and how people find it.',
+};
+
+/** Every service, by area, with the work that came of them. */
 export default function Services() {
   const { setting } = useSettings();
   const { data, isLoading } = useServices();
-  const { data: pillars } = usePillars();
   const { data: projects } = useProjects();
   const services = live(data);
-
   const groups = useMemo(() => {
     const map = new Map();
     for (const s of services) {
@@ -22,51 +32,52 @@ export default function Services() {
     }
     return [...map.values()];
   }, [services]);
-
-  const chapters = groups.map((g) => {
-    const pictured = g.items.find((s) => s.image);
-    const pillarNames = [...new Set(g.items.map((s) => s.pillar?.title).filter(Boolean))];
-    return {
-      id: g.id,
-      navLabel: g.title,
-      when: `${g.items.length} ${g.items.length === 1 ? 'service' : 'services'}`,
-      title: g.title,
-      intro: clip(g.items[0]?.description, 200),
-      media: { src: pictured?.image || setting(`bg_services_${g.id.replace(/-/g, '_')}`), url: address(`/services?category=${encodeURIComponent(g.title)}`) },
-      steps: g.items.map((s) => ({ title: s.title, text: clip(s.description, 140), to: `/services/${s.slug}` })),
-      details: pillarNames.length ? pillarNames.map((name) => `Built on the principle: ${name}`) : undefined,
-      detailsLabel: 'Where it comes from',
-    };
-  });
-  const flagship = live(projects).find((p) => p.type === 'flagship' && (p.bg_image || p.image));
+  const work = leadWork(live(projects).filter((p) => p.type !== 'flagship'));
+  const price = setting('starting_price');
 
   return (
-    <JourneyPage
-      loading={isLoading}
+    <StudioPage
       hero={{
-        media: setting('hero_services_media') || DEFAULT_HERO,
+        media: setting('hero_services_media'),
         eyebrow: 'Services',
-        title: setting('services_title', 'Web applications, designed and built end to end.'),
+        title: setting('services_title', 'From first brief\nto daily support.'),
         text: setting('services_subtitle', 'Each service covers a part of the same journey: shaping the idea, designing the experience, building the platform and keeping it running.'),
         breadcrumbs: [{ to: '/', label: 'Home' }, { label: 'Services' }],
         cta: { to: '/contact', label: 'Discuss a Project' },
         secondary: { to: '/projects', label: 'See the Work' },
+        stats: services.length ? [
+          { value: services.length, label: `services in ${groups.length} areas` },
+          { value: 1, label: 'team from brief to launch' },
+          ...(price ? [{ value: price, label: 'is where projects start' }] : []),
+        ] : undefined,
       }}
-      glance={[
-        [String(services.length), 'services'],
-        [String(groups.length), groups.length === 1 ? 'area of work' : 'areas of work'],
-        [String(live(pillars).length), 'principles behind them'],
-        setting('starting_price') ? [setting('starting_price'), 'projects start from'] : ['1', 'team from brief to launch'],
-      ]}
-      label="The services"
-      chapters={chapters}
-      toolkit={{
-        eyebrow: 'The Approach',
-        title: 'The principles behind the services',
-        text: 'Every service is shaped by the same principles. Open one to see how.',
-        cards: live(pillars).slice(0, 4).map((p) => ({ to: `/our-approach/${p.slug}`, image: p.image, tags: ['Principle'], title: p.title, text: clip(p.overview, 140) })),
-      }}
-      onward={{ to: '/projects', image: flagship?.bg_image || flagship?.image, tags: ['The work'], title: 'The services, at work', text: 'Case studies of the platforms designed, built and run for clients and as flagship products.' }}
-    />
+    >
+      {isLoading && <Container className="py-24"><CardGridSkeleton count={4} className="sm:grid-cols-2" /></Container>}
+      {groups.map((g) => (
+        <IndexSection
+          key={g.id}
+          id={g.id}
+          eyebrow={`${g.items.length} ${g.items.length === 1 ? 'service' : 'services'}`}
+          title={g.title}
+          text={AREAS[g.id]}
+          rows={g.items.map((s) => ({ title: s.title, text: clip(s.description, 160), to: `/services/${s.slug}` }))}
+        />
+      ))}
+      {work.length > 0 && (
+        <TallPairs
+          id="at-work"
+          intro={<><Eyebrow>At work</Eyebrow><h2 className={`mt-4 ${TITLE_XL} text-ink`}>What it looks<br />like, delivered.</h2></>}
+          titleClass={CARD_TITLE_SMALL}
+          cards={work.map((p) => ({
+            title: p.title,
+            tag: p.client_name,
+            text: p.tagline,
+            frame: { src: mediaUrl(picturesOf(p)[0]), alt: `${p.title} on screen` },
+            more: { label: 'Read the case study', about: p.title, to: `/projects/${p.slug}` },
+          }))}
+        />
+      )}
+      <IndexSection id="how-it-starts" eyebrow="Next step" title="How a project starts" text="Every project follows the same short path from brief to proposal." rows={HOW_IT_STARTS} numbered />
+    </StudioPage>
   );
 }
