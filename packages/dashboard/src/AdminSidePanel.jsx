@@ -213,7 +213,7 @@ function ItemRow({ item, active, leading, selecting, checked, onClick }) {
         onClick={onClick}
         aria-current={!selecting && active ? 'true' : undefined}
         aria-pressed={selecting ? checked : undefined}
-        className={`flex-1 min-w-0 text-left flex gap-3 p-2 rounded-xl transition-colors border ${
+        className={`flex-1 min-w-0 text-left flex ${item.nameOnly ? 'items-center ' : ''}gap-3 p-2 rounded-xl transition-colors border ${
           selecting && checked
             ? 'bg-accent/[0.07] border-accent/30'
             : !selecting && active

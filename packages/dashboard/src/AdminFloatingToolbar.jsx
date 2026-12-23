@@ -42,6 +42,8 @@ import { toolbarBottomClass } from './tabBar.js';
  * @param {string} statusLabel - the status in words, for the button that brings a hidden bar back.
  * @param {object} selection - the picked row: { label, actions, onClear }. While it is set the bar shows
  *   its name and its actions instead of the page's own (see AdminRecordTable, useRowSelection).
+ * @param {boolean} mainLabel - the filled action (variant 'secondary') keeps its words on phones; the
+ *   others stay icons. For every page: componentDefaults.FloatingToolbar = { mainLabel: true }.
  * @param {string} z - z-index utility class for the fixed wrapper (default z-50).
  * @param {string} wrapperClassName - extra classes for the fixed wrapper.
  *
@@ -64,6 +66,7 @@ function PlainToolbar({
   status = null,
   statusLabel = '',
   selection = null,
+  mainLabel = false,
   z = 'z-50',
   wrapperClassName = '',
 }) {
@@ -157,7 +160,7 @@ function PlainToolbar({
               >
                 {/* Custom controls (e.g. the designer's tools) need the room, so
                     action labels then only show on very wide screens. */}
-                <span className={children ? 'hidden 2xl:inline' : 'hidden sm:inline'}>{action.label}</span>
+                <span className={children ? 'hidden 2xl:inline' : mainLabel && action.variant === 'secondary' ? undefined : 'hidden sm:inline'}>{action.label}</span>
               </Button>
             ))}
 

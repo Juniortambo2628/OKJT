@@ -1,9 +1,9 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import MediaFrame from './MediaFrame.js';
 import PhoneFrame from './PhoneFrame.js';
 import { labelCase } from './labelCase.js';
-import { onTabKeys } from './tabKeys.js';
+import { onTabKeys, showTab } from './tabKeys.js';
 
 /** The item's logo, icon or first letter. */
 function Mark({ item, large = false }) {
@@ -20,7 +20,7 @@ const TILT = ['lg:translate-y-2.5 lg:-rotate-3', 'lg:rotate-3'];
 
 function Screen({ screen, className }) {
   return (
-    <figure className={`m-0 w-full motion-reduce:transform-none ${className}`}>
+    <figure className={`m-0 w-full motion-reduce:![rotate:none] motion-reduce:![translate:none] ${className}`}>
       {screen.content
         ? <PhoneFrame scroll label={screen.label || screen.caption}>{screen.content}</PhoneFrame>
         : <MediaFrame media={screen.media} variant="phone" />}
@@ -49,9 +49,13 @@ function Screen({ screen, className }) {
  */
 export default function ShowcaseTabs({ items, label, heading, value, onChange, panelClassName = '' }) {
   const id = useId();
+  const row = useRef(null);
   const [own, setOwn] = useState(items[0]?.id);
+  const chosen = value ?? own;
+  // Phones: the row follows the choice, also when it comes from the arrows or from outside.
+  useEffect(() => showTab(row.current), [chosen]);
   if (!items.length) return null;
-  const found = items.findIndex((item) => item.id === (value ?? own));
+  const found = items.findIndex((item) => item.id === chosen);
   const index = found < 0 ? 0 : found;
   const active = items[index];
   const go = (n) => { const next = items[(n + items.length) % items.length].id; setOwn(next); onChange?.(next); };
@@ -63,7 +67,7 @@ export default function ShowcaseTabs({ items, label, heading, value, onChange, p
       {/* min-w-0: the row scrolls inside the page on phones instead of widening it. */}
       <div className="min-w-0 lg:col-span-5">
         {heading}
-        <div role="tablist" aria-label={label} className={`-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] lg:mx-0 lg:block lg:space-y-1 lg:overflow-visible lg:border-l lg:border-line-strong lg:px-0 lg:pb-0 ${heading ? 'mt-8 lg:mt-10' : ''}`}>
+        <div ref={row} role="tablist" aria-label={label} className={`-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] lg:mx-0 lg:block lg:space-y-1 lg:overflow-visible lg:border-l lg:border-line-strong lg:px-0 lg:pb-0 ${heading ? 'mt-8 lg:mt-10' : ''}`}>
           {items.map((item, n) => {
             const on = n === index;
             return (

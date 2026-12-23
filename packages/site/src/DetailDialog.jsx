@@ -3,8 +3,12 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import MediaFrame from './MediaFrame.js';
 import PhoneFrame from './PhoneFrame.js';
 import { labelCase } from './labelCase.js';
-import { onTabKeys } from './tabKeys.js';
+import { onTabKeys, showTab } from './tabKeys.js';
 import { Eyebrow } from './ui.js';
+
+// Live phone screens: as tall as the dialog has room for, not a phone's full
+// height, so the bottom of the screen is never cut off (from Mkreativity's tour).
+const LIVE_PHONE = '!aspect-auto h-[min(33rem,calc(100dvh-20rem))] max-w-[16rem] !shadow-none sm:h-[min(29rem,calc(100dvh-18rem))]';
 
 /**
  * More about a card, in a dialog with two sides: topics down the left, the
@@ -27,6 +31,7 @@ import { Eyebrow } from './ui.js';
 export default function DetailDialog({ open, onClose, eyebrow, title, items = [], initial, action }) {
   const dialog = useRef(null);
   const scroller = useRef(null);
+  const row = useRef(null);
   const id = useId();
   const [activeId, setActiveId] = useState(initial);
   const found = items.findIndex((item) => item.id === activeId);
@@ -47,7 +52,10 @@ export default function DetailDialog({ open, onClose, eyebrow, title, items = []
       if (el.close) el.close(); else el.removeAttribute('open');
     };
   }, [open, initial]);
-  useEffect(() => { scroller.current?.scrollTo?.({ top: 0 }); }, [activeId]);
+  useEffect(() => {
+    scroller.current?.scrollTo?.({ top: 0 });
+    showTab(row.current);
+  }, [activeId, open]);
 
   if (!open || !active) return null;
   const go = (n) => setActiveId(items[n].id);
@@ -73,7 +81,7 @@ export default function DetailDialog({ open, onClose, eyebrow, title, items = []
 
         <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
           {many && (
-            <div role="tablist" aria-label={typeof title === 'string' ? title : 'Topics'} className="flex shrink-0 gap-1 overflow-x-auto border-b border-line p-3 [scrollbar-width:none] lg:w-64 lg:flex-col lg:gap-0 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-5 lg:py-6">
+            <div ref={row} role="tablist" aria-label={typeof title === 'string' ? title : 'Topics'} className="flex shrink-0 gap-1 overflow-x-auto border-b border-line p-3 [scrollbar-width:none] lg:w-64 lg:flex-col lg:gap-0 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-5 lg:py-6">
               {items.map((item, n) => {
                 const Icon = item.icon;
                 const on = n === index;
@@ -116,7 +124,7 @@ export default function DetailDialog({ open, onClose, eyebrow, title, items = []
               </div>
               {active.phone && (active.phone.media
                 ? <MediaFrame media={active.phone.media} variant="phone" className="max-w-[16rem]" />
-                : <PhoneFrame scroll label={active.phone.label} className="max-w-[16rem]">{active.phone.content}</PhoneFrame>)}
+                : <PhoneFrame scroll label={active.phone.label} className={LIVE_PHONE}>{active.phone.content}</PhoneFrame>)}
             </div>
           </div>
         </div>

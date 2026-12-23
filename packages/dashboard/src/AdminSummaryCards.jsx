@@ -55,9 +55,10 @@ function Stats({ cards = [] }) {
             onClick={card.onClick}
             aria-pressed={card.onClick ? !!card.active : undefined}
             title={card.hint}
-            className={`min-w-0 px-4 text-left sm:px-6 ${index ? 'border-l border-contrast/15' : 'pl-0 sm:pl-0'} ${card.onClick ? 'group' : ''}`}
+            // Phones: a label breaks over two lines before a figure drops to a second row.
+            className={`min-w-0 max-w-max grow basis-[min-content] px-3 text-left sm:max-w-none sm:grow-0 sm:basis-auto sm:px-6 ${index ? 'border-l border-contrast/15' : 'pl-0 sm:pl-0'} ${card.onClick ? 'group' : ''}`}
           >
-            <span className="block whitespace-nowrap font-display text-2xl font-extralight leading-none text-ink sm:text-3xl">{card.value}</span>
+            <span className="block whitespace-nowrap font-display text-lg font-extralight leading-none text-ink sm:text-3xl">{card.value}</span>
             <span className={`mt-1.5 block text-xs text-soft ${card.active ? 'underline decoration-accent decoration-2 underline-offset-4' : 'group-hover:text-ink'}`}>{card.label}</span>
           </Tag>
         );

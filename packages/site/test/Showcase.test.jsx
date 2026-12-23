@@ -28,6 +28,27 @@ describe('ShowcaseTabs (lifted from TenaFi\'s "Trusted by")', () => {
     expect(onChange).toHaveBeenCalledWith('one')
     expect(screen.getByRole('tabpanel')).toHaveTextContent('A summary')
   })
+  it('keeps the chosen name in view when the row scrolls and the choice comes from outside', () => {
+    const wide = vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(900)
+    const box = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function () {
+      if (this.getAttribute('role') === 'tablist') return { left: 0, width: 300 }
+      return { left: this.id.endsWith('two') || /Café/.test(this.textContent) ? 500 : 0, width: 100 }
+    })
+    const page = (value) => <SiteProvider site={{ media: { a: { src: '/a.png', alt: '', phone: true } } }}><ShowcaseTabs label="Clients" items={items} value={value} onChange={() => {}} /></SiteProvider>
+    const { rerender } = render(page('one'))
+    const row = screen.getByRole('tablist')
+    row.scrollLeft = 0
+    rerender(page('two'))
+    expect(row.scrollLeft).toBe(400)
+    wide.mockRestore(); box.mockRestore()
+  })
+  it('holds the phones straight for people who ask for less motion', () => {
+    inSite(<ShowcaseTabs label="Clients" items={items} />)
+    // Tailwind 4 leans with `rotate` and moves with `translate`, which transform: none leaves alone.
+    const phone = screen.getByAltText('Sign-up page').closest('[class*="motion-reduce"]')
+    expect(phone.className).toMatch(/motion-reduce:!\[rotate:none\]/)
+    expect(phone.className).toMatch(/motion-reduce:!\[translate:none\]/)
+  })
 })
 
 describe('DetailDialog, opened from a FolderCard', () => {
@@ -43,14 +64,20 @@ describe('DetailDialog, opened from a FolderCard', () => {
       </>
     )
   }
+  it('puts its title in Title Case', () => {
+    inSite(<Page />)
+    expect(screen.getByRole('button', { name: /Set up the Job/ })).toHaveTextContent('Read More')
+  })
   it('opens on the first topic, steps to a live phone, and closes', () => {
     inSite(<Page />)
     expect(screen.queryByRole('dialog')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /Set up the job/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Set up the job/i }))
     expect(screen.getByRole('dialog', { name: 'Set up the job' })).toHaveTextContent('Because')
     expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(screen.getByRole('tab', { name: 'Try It' })).toHaveAttribute('aria-selected', 'true')
+    // As tall as the dialog has room for, not a phone's full height.
+    expect(screen.getByRole('group', { name: 'Example: signing' }).className).toMatch(/!aspect-auto h-\[min\(/)
     expect(screen.getByRole('group', { name: 'Example: signing' })).toContainElement(screen.getByRole('button', { name: 'Sign' }))
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('dialog')).toBeNull()

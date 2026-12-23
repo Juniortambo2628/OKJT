@@ -1,3 +1,5 @@
+import { labelCase } from './labelCase.js';
+
 /**
  * A card made like a folder: a picture inside, and a flap with a tab over its
  * lower half holding the number, title and text. Hovering or focusing slides the
@@ -22,9 +24,9 @@ export default function FolderCard({ number, title, text, image, alt = '', onOpe
         {/* The tab: the flap's raised corner, with the number on it. */}
         <span className="block h-9 w-28 rounded-t-2xl bg-surface px-5 pt-3 text-sm font-semibold text-accent">{number}</span>
         <span className="block h-52 rounded-tr-3xl bg-surface px-5 pb-5 pt-3">
-          <span className="block font-display text-2xl leading-tight text-ink">{title}</span>
+          <span className="block font-display text-2xl leading-tight text-ink">{labelCase(title)}</span>
           {text && <span className="mt-2 line-clamp-3 block text-sm leading-relaxed text-soft">{text}</span>}
-          {onOpen && <span className="mt-3 block text-sm font-semibold text-accent">{openLabel}</span>}
+          {onOpen && <span className="mt-3 block text-sm font-semibold text-accent">{labelCase(openLabel)}</span>}
         </span>
       </span>
     </Tag>

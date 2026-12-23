@@ -13,6 +13,13 @@ test('labelCase puts labels in Title Case', () => {
   assert.equal(labelCase('“ask first”'), '“Ask First”');
 });
 
+test('labelCase counts a number as a word', () => {
+  assert.equal(labelCase('1 of 4 signed'), '1 of 4 Signed');
+  assert.equal(labelCase('up to 5'), 'Up to 5');
+  assert.equal(labelCase('01 the plan'), '01 The Plan');
+  assert.equal(labelCase('3pm on set'), '3pm on Set');
+});
+
 test('labelCase leaves names, codes and anything but a string alone', () => {
   assert.equal(labelCase('your M-Pesa and iTax details'), 'Your M-Pesa and iTax Details');
   assert.equal(labelCase('from 3pm'), 'From 3pm');

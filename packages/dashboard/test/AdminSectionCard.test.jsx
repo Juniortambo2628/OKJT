@@ -123,6 +123,15 @@ describe('AdminPageLayout sections', () => {
     expect(screen.getByRole('region', { name: 'Lines' })).toBeInTheDocument()
   })
 
+  it('compact: the section links show names only, and the card keeps the description', () => {
+    const described = [{ id: 'a', label: 'Brief', description: 'What the work is for', content: <p>One</p> }, { id: 'b', label: 'Usage', content: <p>Two</p> }]
+    const { unmount } = render(<AdminPageLayout hero={<h1>T</h1>} sections={described} sectionsTitle="Job" />)
+    expect(screen.getAllByText('What the work is for')).toHaveLength(2)
+    unmount()
+    render(<AdminPageLayout compact hero={<h1>T</h1>} sections={described} sectionsTitle="Job" />)
+    expect(screen.getAllByText('What the work is for')).toHaveLength(1)
+  })
+
   it('changes nothing for pages without sections (same markup as before the option existed)', () => {
     const page = (props) => renderToStaticMarkup(<AdminPageLayout hero={<h1>T</h1>} {...props}><p>Body</p></AdminPageLayout>)
     // Calibration: the comparison does see a change when there is one.

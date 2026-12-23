@@ -1,5 +1,36 @@
 # Upgrading
 
+## 0.37 → 0.38 (ui 0.12.1, site 0.8.1, dashboard 0.27)
+
+Small faults found while putting 0.37 into Mkreativity, Najenga, Naoa and
+Tena-host. `npm i @okjt/ui@^0.12.1 @okjt/site@^0.8.1 @okjt/dashboard@^0.27`.
+
+**Fixed, nothing to do:**
+
+- `labelCase` counts a number as a word: "1 of 4 signed" → "1 of 4 Signed" (it
+  was "1 Of 4 Signed"). Tests that hold the old casing need the new one.
+- `TwoPaneDialog` leaves the focus where someone is typing when the page passes a
+  new `onClose` (an inline arrow function, say). It used to jump to the dialog.
+- `ShowcaseTabs` and `DetailDialog`: on a phone, the row of names follows the
+  chosen one, also when the choice comes from the arrows or from `value`.
+- `ShowcaseTabs`: the phones stand straight for people who ask for less motion.
+- `DetailDialog`: a live phone is as tall as the dialog has room for, so the
+  bottom of its screen isn't cut off on a laptop, and it has no shadow.
+- `FolderCard`'s title and link, and the activity panel's "Version History" and
+  "Invite Collaborators", are in Title Case.
+- `AdminSummaryCards variant="stats"`, phones only: slightly smaller figures,
+  and a label breaks over two lines before a figure drops to a second row.
+- `AdminPageLayout compact`: the section links show names only; the card itself
+  carries the description.
+
+**New, both optional:**
+
+- `AdminFloatingToolbar mainLabel`: the filled action keeps its words on phones
+  while the others stay icons. For every page:
+  `componentDefaults: { FloatingToolbar: { mainLabel: true } }`.
+- `--okjt-dialog-backdrop`: what dims the page behind `TwoPaneDialog`. The default
+  is the ink, which is light in a dark theme; set e.g. `rgb(0 0 0 / 0.6)` there.
+
 ## 0.36.1 → 0.37 (ui 0.12, site 0.8, dashboard 0.26, companion 0.2.1)
 
 Kevin's design rules for the kit, and the pieces Mkreativity's new dashboard

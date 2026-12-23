@@ -59,6 +59,10 @@ describe('AdminRecordTable', () => {
 })
 
 describe('AdminSummaryCards variant="stats"', () => {
+  it('on phones breaks a label before it drops a figure to another row', () => {
+    const { container } = render(<AdminSummaryCards variant="stats" cards={[{ label: 'Still to sign', value: 3 }]} />)
+    expect(container.querySelector('[data-summary=stats] > *')).toHaveClass('basis-[min-content]', 'max-w-max', 'sm:basis-auto', 'sm:max-w-none')
+  })
   it('shows figures without cards; one with onClick is a button', () => {
     const onClick = vi.fn()
     const { container } = render(<AdminSummaryCards variant="stats" cards={[{ label: 'Places', value: 3 }, { label: 'Chosen', value: 1, onClick, active: true }]} />)

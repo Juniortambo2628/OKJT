@@ -10,28 +10,35 @@ import { X } from 'lucide-react';
  *
  *   <TwoPaneDialog open title sections={[{ id, label, hint, done }]} active onSelect onClose footer>
  *
+ * The page behind it dims with the ink; a dark theme, whose ink is light, sets
+ * --okjt-dialog-backdrop (e.g. rgb(0 0 0 / 0.6)) in its CSS.
+ *
  * Lifted from Naoa (components/admin/TwoPaneDialog), where it was built for its long forms.
  */
 export default function TwoPaneDialog({ open, title, subtitle, sections, active, onSelect, onClose, footer, children }) {
   const titleId = useId();
   const panelRef = useRef(null);
+  const close = useRef(onClose);
+  close.current = onClose;
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e) => { if (e.key === 'Escape') close.current(); };
     document.addEventListener('keydown', onKey);
+    // Only on opening: a page that passes a new onClose each render must not
+    // pull the focus out of the field someone is typing in.
     const previous = document.activeElement;
     panelRef.current?.focus();
     return () => {
       document.removeEventListener('keydown', onKey);
       previous?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[150] flex items-stretch justify-center bg-ink/40 sm:items-center sm:p-6">
+    <div className="fixed inset-0 z-[150] flex items-stretch justify-center bg-[var(--okjt-dialog-backdrop,color-mix(in_oklab,var(--color-ink)_40%,transparent))] sm:items-center sm:p-6">
       <div
         ref={panelRef}
         tabIndex={-1}
