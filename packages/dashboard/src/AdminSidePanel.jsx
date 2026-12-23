@@ -458,7 +458,7 @@ export function SidePanelAside({ panel }) {
       aria-label={panel.title}
       data-side-panel={bold ? 'expanded' : true}
       className={bold
-        ? 'hidden lg:flex w-72 2xl:w-80 shrink-0 flex-col self-start overflow-hidden rounded-2xl border border-tone-100 bg-surface lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6.5rem)] fit:max-h-full fit:self-stretch'
+        ? `hidden lg:flex ${panel.narrow ? 'w-60 xl:w-64' : 'w-72 2xl:w-80'} shrink-0 flex-col self-start overflow-hidden rounded-2xl border border-tone-100 bg-surface lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6.5rem)] fit:max-h-full fit:self-stretch`
         : `hidden lg:flex flex-col ${panel.narrow ? 'w-56 xl:w-64' : 'w-80 xl:w-[22rem]'} shrink-0 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6.5rem)] fit:max-h-full self-start fit:self-stretch bg-surface rounded-2xl border border-tone-100 overflow-hidden`}
     >
       {/* Pinned: title (and a compact tab grid, which is a toolbar, not a list) */}

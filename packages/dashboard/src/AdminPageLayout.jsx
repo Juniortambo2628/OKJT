@@ -72,7 +72,8 @@ import { useComponentDefaults, useDashboard } from './DashboardProvider.js';
  * filters, view, actions, selection); a panel with `desktopOnly` has no phone
  * bar; `onClick`, `className` and `bodyClassName` go on the page, and the
  * content column scrolls itself on tall-enough desktops (`fill`: an
- * AdminListPanel scrolls its rows instead).
+ * AdminListPanel scrolls its rows instead). `compact` puts its title and
+ * figures in one row too, with a narrower panel.
  */
 export default function AdminPageLayout(ownProps) {
   const { variant = 'plain', ...props } = useComponentDefaults('PageLayout', ownProps);
@@ -227,13 +228,14 @@ function PlainPageLayout({
   );
 }
 
-function BoldPageLayout({ hero, summary = null, toolbar = null, panel: givenPanel, fill: givenFill = false, chromeHeight, onClick, className = '', bodyClassName = '', sections, sectionsTitle, sectionParam, onSectionChange, children }) {
-  const workspace = useSectionsWorkspace({ sections, sectionsTitle, sectionParam, onSectionChange, panel: givenPanel || undefined });
+function BoldPageLayout({ hero, summary = null, toolbar = null, panel: givenPanel, fill: givenFill = false, compact = false, chromeHeight, onClick, className = '', bodyClassName = '', sections, sectionsTitle, sectionParam, onSectionChange, children }) {
+  const workspace = useSectionsWorkspace({ sections, sectionsTitle, sectionParam, onSectionChange, panel: givenPanel || undefined, compact });
   const pagePanel = workspace ? workspace.panel : givenPanel;
   // The section card scrolls its own body, like an AdminListPanel.
   const fill = givenFill || !!workspace;
   const defaultPanel = useDashboard().useDefaultPanel();
-  const panel = pagePanel === false ? null : pagePanel || defaultPanel;
+  const shownPanel = pagePanel === false ? null : pagePanel || defaultPanel;
+  const panel = shownPanel && compact ? { narrow: true, ...shownPanel } : shownPanel;
   // Header 4rem + the content area's padding (2rem top, 6rem bottom for the toolbar).
   // A site with a different shell passes chromeHeight.
   const classes = `${chromeHeight ? 'fit:h-[calc(100dvh-var(--okjt-chrome-h))]' : 'fit:h-[calc(100dvh-12rem)]'} fit:flex fit:flex-col ${className}`.trim();
@@ -244,10 +246,18 @@ function BoldPageLayout({ hero, summary = null, toolbar = null, panel: givenPane
 
   return (
     <div onClick={onClick} className={classes} data-layout={fill ? 'fill' : 'fit'} style={chromeHeight ? { '--okjt-chrome-h': chromeHeight } : undefined}>
-      <div className="fit:shrink-0">
-        {hero}
-        {summary && <div className="mb-6">{summary}</div>}
-      </div>
+      {compact ? (
+        // The hero's own margin goes: the row has one for both.
+        <div className="fit:shrink-0 mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+          <div className={`min-w-0 *:mb-0 ${summary ? 'lg:max-w-2xl' : 'flex-1'}`}>{hero}</div>
+          {summary && <div className="shrink-0">{summary}</div>}
+        </div>
+      ) : (
+        <div className="fit:shrink-0">
+          {hero}
+          {summary && <div className="mb-6">{summary}</div>}
+        </div>
+      )}
 
       {toolbar && <AdminFloatingToolbar variant="bold" {...toolbar} />}
 
