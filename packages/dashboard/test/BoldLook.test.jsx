@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import {
-  AdminFloatingToolbar, AdminPageHero, AdminSummaryCards, DashboardProvider, EmptyState,
+  AdminFloatingToolbar, AdminPageHero, AdminPageLayout, AdminSummaryCards, DashboardProvider, EmptyState,
   SidePanelAside, countActiveFilterLists,
 } from '../dist/index.js'
 
@@ -102,4 +102,67 @@ describe('Side panel, bold', () => {
     expect(screen.getByText('Receipts')).toHaveClass('capitalize')
     expect(screen.getByText('6')).toBeInTheDocument()
   })
+})
+
+describe('AdminPageLayout, bold and compact', () => {
+  const page = (props) => (
+    <AdminPageLayout variant="bold" hero={<h1>Expenses</h1>} summary={<p>Ksh 197,500</p>} toolbar={null}
+      panel={{ id: 'spending', title: 'Spending', items: [{ id: 'all', label: 'All' }, { id: 'none', label: 'No receipt' }], activeId: 'all' }} {...props}>
+      rows
+    </AdminPageLayout>
+  )
+  const top = () => screen.getByText('Ksh 197,500').parentElement.parentElement
+  const aside = () => screen.getByRole('complementary', { name: 'Spending' })
+
+  it('puts the title and figures in one row beside a narrow panel, when asked', () => {
+    withKit(page({ compact: true }), { componentDefaults: { SidePanel: { variant: 'bold' } } })
+    expect(top().className).toContain('lg:flex-row')
+    expect(top()).toContainElement(screen.getByRole('heading', { name: 'Expenses' }))
+    expect(aside().className).toContain('w-60')
+  })
+
+  it('stays as it was without it', () => {
+    withKit(page(), { componentDefaults: { SidePanel: { variant: 'bold' } } })
+    expect(top().className).toBe('fit:shrink-0')
+    expect(aside().className).toContain('w-72')
+  })
+})
+
+describe('AdminFloatingToolbar, bold: one picked row', () => {
+  it('names the row and shows its actions with their words, and brings a hidden bar back', () => {
+    const onClear = vi.fn()
+    const bar = (selection) => (
+      <MemoryRouter>
+        <DashboardProvider dashboard={{}}>
+          <AdminFloatingToolbar variant="bold" actions={[{ id: 'new', label: 'New', onClick: () => {} }]} selection={selection} />
+        </DashboardProvider>
+      </MemoryRouter>
+    )
+    const { rerender } = render(bar(undefined))
+    fireEvent.click(screen.getByRole('button', { name: 'Hide toolbar' }))
+    rerender(bar({ label: 'Cement, 40 bags', onClear, actions: [
+      { id: 'edit', label: 'Edit', onClick: () => {} }, { id: 'gone', label: 'Hidden', hidden: true },
+    ] }))
+    expect(screen.getByText('Cement, 40 bags')).toHaveAttribute('aria-live', 'polite')
+    expect(screen.getByText('Edit').className).toBe('')
+    expect(screen.queryByRole('button', { name: 'Hidden' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }))
+    expect(onClear).toHaveBeenCalled()
+  })
+
+  it('keeps the filled action’s words on phones only when asked (mainLabel)', () => {
+    const actions = [{ id: 'add', label: 'Add Expense', variant: 'primary', onClick: () => {} }, { id: 'csv', label: 'Export', onClick: () => {} }]
+    const { unmount } = withKit(<AdminFloatingToolbar variant="bold" actions={actions} />)
+    expect(screen.getByText('Add Expense')).toHaveClass('hidden', 'sm:inline')
+    unmount()
+    withKit(<AdminFloatingToolbar variant="bold" mainLabel actions={actions} />)
+    expect(screen.getByText('Add Expense').className).toBe('')
+    expect(screen.getByText('Export')).toHaveClass('hidden', 'sm:inline')
+  })
+})
+
+it('snaps the panel’s phone chips inside the row’s edge, not on the screen’s', () => {
+  withKit(<AdminPageLayout variant="bold" panel={{ id: 'p', title: 'Checks', items: [{ id: 'a', label: 'All' }, { id: 'b', label: 'Waiting' }], activeId: 'a' }}>x</AdminPageLayout>, { componentDefaults: { SidePanel: { variant: 'bold' } } })
+  const chips = screen.getAllByRole('navigation', { name: 'Checks' }).find((row) => row.className.includes('snap-x'))
+  expect(chips.className).toContain('scroll-px-4')
 })
