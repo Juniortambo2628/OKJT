@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { PermissionsProvider } from '@okjt/ui'
 import {
-  DashboardProvider, CollaborationProvider, useCollaboration, CollaboratorAvatar, ShareModal, VersionHistoryDrawer,
+  DashboardProvider, CollaborationProvider, useCollaboration, CollaboratorAvatar, ShareModal, VersionHistoryDrawer, ActivityPanel,
   moduleForPathIn, initials,
 } from '../dist/index.js'
 
@@ -46,6 +46,13 @@ describe('working together', () => {
   it("names a person's page from the project's modules", () => {
     render(<CollaboratorAvatar person={{ id: 1, name: 'Ann Lee', current_module: 'expenses' }} />, { wrapper: setup({}) })
     expect(screen.getByTitle('Ann Lee — on Expenses')).toHaveTextContent('AL')
+  })
+
+  it('names its two buttons in Title Case', async () => {
+    const api = { get: vi.fn(async () => ({ data: { data: [] } })), post: vi.fn(async () => ({ data: { presence: [], badges: {} } })) }
+    render(<CollaborationProvider><ActivityPanel /></CollaborationProvider>, { wrapper: setup(api) })
+    expect(await screen.findByRole('button', { name: 'Version History' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Invite Collaborators' })).toBeInTheDocument()
   })
 
   it("lists collaborators and invites with the project's roles", async () => {

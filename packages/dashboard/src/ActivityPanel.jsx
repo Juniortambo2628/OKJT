@@ -55,10 +55,10 @@ export default function ActivityPanel() {
         ) : (
           <p className="text-xs text-tone-500">No changes recorded here yet.</p>
         )}
-        <Button size="sm" icon={History} fullWidth onClick={openHistory}>Version history</Button>
+        <Button size="sm" icon={History} fullWidth onClick={openHistory}>Version History</Button>
       </section>
 
-      <Button size="sm" icon={Share2} fullWidth onClick={() => setShareOpen(true)}>Invite collaborators</Button>
+      <Button size="sm" icon={Share2} fullWidth onClick={() => setShareOpen(true)}>Invite Collaborators</Button>
     </div>
   );
 }
