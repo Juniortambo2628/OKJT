@@ -1,8 +1,7 @@
-import { CheckCircle2, Lightbulb } from 'lucide-react';
 import { Container, Eyebrow, PillLink } from '@okjt/site';
 import { CARD_TITLE_SMALL, TITLE_XL, TallPairs } from '@okjt/site/studio';
-import { labelCase } from '@okjt/ui';
 import Html from './Html';
+import { Lines, Reading, TabSection, Ticks, Tip } from './Panels';
 import { CardGridSkeleton } from './States';
 import StudioPage, { IndexSection, StudioLoading, WideScreen, linesOf } from './Studio';
 import { mediaUrl } from '../lib/media';
@@ -25,31 +24,8 @@ export function PillRow({ title, items, className = '' }) {
   );
 }
 
-function Ticks({ title, items }) {
-  return (
-    <div className="mt-10">
-      <Eyebrow>{title}</Eyebrow>
-      <ul className="mt-4 space-y-3 text-body">
-        {items.map((item) => <li key={item} className="flex gap-3"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />{item}</li>)}
-      </ul>
-    </div>
-  );
-}
-
-function Tip({ title, children }) {
-  return (
-    <div className="okjt-frost mt-10 flex gap-4 rounded-2xl p-5">
-      <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
-      <div>
-        <p className="text-sm text-accent">{labelCase(title)}</p>
-        <p className="mt-1 text-sm leading-relaxed text-ink/90">{children}</p>
-      </div>
-    </div>
-  );
-}
-
 /** One part of the page. `aside` (a form, a checklist) or `body` (rich text) leads the right side; the rest follows it. */
-function Chapter({ chapter: c, tight }) {
+function Chapter({ chapter: c }) {
   return (
     <IndexSection
       id={c.id}
@@ -59,12 +35,11 @@ function Chapter({ chapter: c, tight }) {
       left={c.action && <PillLink to={c.action.to} variant="outline" arrow>{c.action.label}</PillLink>}
       rows={c.steps}
       numbered={c.numbered}
-      tight={tight}
       after={(
         <>
-          {c.details?.length > 0 && <Ticks title={c.detailsLabel || 'Good to know'} items={c.details} />}
+          {c.details?.length > 0 && <div className="mt-10"><Ticks title={c.detailsLabel || 'Good to know'} items={c.details} /></div>}
           {c.showcase?.length > 0 && <PillRow className="mt-10" title="Standout projects" items={c.showcase} />}
-          {c.tip && <Tip title="Good to know">{c.tip}</Tip>}
+          {c.tip && <div className="mt-10"><Tip>{c.tip}</Tip></div>}
         </>
       )}
     >
@@ -73,29 +48,54 @@ function Chapter({ chapter: c, tight }) {
   );
 }
 
+/** The same part as one side of a two-sided row. */
+const tabOf = (c) => ({
+  id: c.id,
+  name: c.navLabel || c.title,
+  note: c.note || c.when,
+  icon: c.icon,
+  image: c.image,
+  meta: c.when,
+  title: c.title,
+  body: (
+    <>
+      {c.intro && <p className="leading-relaxed text-body">{c.intro}</p>}
+      {c.aside}
+      {c.body && <Html html={c.body} />}
+      {c.steps?.length > 0 && <Lines items={c.steps} numbered={c.numbered} />}
+      {c.details?.length > 0 && <Ticks title={c.detailsLabel || 'Good to know'} items={c.details} />}
+      {c.showcase?.length > 0 && <PillRow title="Standout projects" items={c.showcase} />}
+      {c.tip && <Tip>{c.tip}</Tip>}
+    </>
+  ),
+  actions: c.action && <PillLink to={c.action.to} variant="outline" arrow>{c.action.label}</PillLink>,
+});
+
 /**
  * A page told in parts, in the studio look. For pages that are mostly the
  * same kind of thing said several times (steps, documents, tools).
  *   hero     StudioPage's, with `glance` [[value, label]] as its figures
- *   label    what the parts are called; four or more get a row of links ("Contents")
- *   chapters [{ id, title, navLabel?, when?, intro?, action?, body?, aside?, steps?, numbered?, details?, showcase?, tip? }]
+ *   label    what the parts are called ("Contents")
+ *   chapters [{ id, title, navLabel?, note?, icon?, image?, when?, intro?, action?, body?, aside?, steps?, numbered?, details?, showcase?, tip? }]
+ *   tabs     { title, text? }: the parts on two sides, the list on the left and the chosen one on the right;
+ *            for pages with a lot in sections (a single part stays as it is)
  *   screen   a picture at full width before the parts
  *   toolkit  { eyebrow, title, cards: [{ to, image?, tag, title, text }] }: huge cards when every one has a picture, else rows
- *   tight    closer together with smaller titles, for reading (documents, articles)
+ *   reading  a long text (a document, an article): all of it in one card, its headings beside it
  */
-export default function JourneyPage({ hero, glance, label = 'On this page', chapters = [], navExtra = [], screen, toolkit, tight = false, contents = true, faqs, closing, children, loading }) {
+export default function JourneyPage({ hero, glance, label = 'On this page', chapters = [], screen, toolkit, tabs, reading = false, faqs, closing, children, loading }) {
   // A record's page has no title until it arrives.
   if (loading && !hero.title) return <StudioLoading />;
-  const parts = [...chapters.map((c) => ({ id: c.id, label: c.navLabel || c.title })), ...navExtra];
   const cards = toolkit?.cards ?? [];
   const pictured = cards.length > 0 && cards.every((c) => c.image);
   return (
     <StudioPage hero={{ ...hero, stats: figures(glance).length ? figures(glance) : undefined }} faqs={faqs} closing={closing}>
       {screen && <WideScreen src={screen} />}
-      {contents && parts.length > 3 && <Container className="pt-16 sm:pt-20"><PillRow title={label} items={parts} /></Container>}
       {loading
         ? <Container className="py-24"><CardGridSkeleton count={2} className="lg:grid-cols-2" /></Container>
-        : chapters.map((c) => <Chapter key={c.id} chapter={c} tight={tight} />)}
+        : reading ? chapters.length > 0 && <Reading label={label} parts={chapters} />
+          : tabs && chapters.length > 1 ? <TabSection eyebrow={label} title={tabs.title} text={tabs.text} items={chapters.map(tabOf)} />
+            : chapters.map((c) => <Chapter key={c.id} chapter={c} />)}
       {children}
       {pictured && (
         <TallPairs

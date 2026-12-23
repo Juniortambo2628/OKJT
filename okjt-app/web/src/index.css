@@ -109,8 +109,8 @@ body {
 .okjt-section-nav a, .okjt-section-nav button { box-shadow: 0 1px 2px rgb(29 22 13 / 0.08); }
 .okjt-section-nav [aria-current] { box-shadow: inset 0 0 0 1.5px #1d160d; }
 
-/* Buttons: cream with dark brown words, or clear glass. On cream (the top
-   bar, a card) they turn dark brown so they still stand out. */
+/* Buttons: cream with dark brown words, or clear glass. On the cream top
+   bar they turn dark brown so they still stand out. */
 .okjt-pill-dark, .okjt-pill-light {
   background: #f3ead5;
   color: #1d160d;
@@ -125,12 +125,12 @@ body {
   color: #faf5e8;
 }
 .okjt-pill-outline:hover, .okjt-pill-glass:hover { background: rgb(255 255 255 / 0.14); }
-:is(.okjt-site-nav-solid, .glass, .glass-strong, .okjt-card) .okjt-pill {
+.okjt-site-nav-solid .okjt-pill {
   background: #241c11;
   color: #f3d9a0;
   border-color: transparent;
 }
-:is(.okjt-site-nav-solid, .glass, .glass-strong, .okjt-card) .okjt-pill:hover { background: #3a2e1d; }
+.okjt-site-nav-solid .okjt-pill:hover { background: #3a2e1d; }
 
 /* On a studio page (@okjt/site/studio) the scrolled bar is dark frosted glass,
    as on Mkreativity, so it doesn't cut a cream strip across the photos. */
@@ -205,11 +205,9 @@ footer a:hover > img { filter: none; }
 }
 
 @layer components {
-  /* Cards: solid cream with dark brown words, on the near-black page. Inside
-     a card the theme's colours flip, so every text, line, field and pill in
-     it reads dark on cream without each page restyling it. Also the kit's
-     own cards (.okjt-card: the explorer's summary, questions, legal text). */
-  .glass, .glass-strong, .okjt-card,
+  /* The dashboard's cards: solid cream with dark brown words, on the
+     near-black page. Inside one the theme's colours flip, so every text,
+     line, field and pill in it reads dark on cream. */
   .admin-theme :is([class~="bg-surface"], [class~="bg-surface/50"], [class~="bg-surface/80"], [class~="bg-surface/90"], [class~="bg-surface/95"], .admin-floating-toolbar) {
     --color-ink: #1d160d;
     --color-body: #3b2f1f;
@@ -243,41 +241,53 @@ footer a:hover > img { filter: none; }
     --color-positive-dark: #3b5323;
     --color-action: #241c11;
   }
-  /* The public cards' own look (dashboard cards keep the kit's shape). */
-  .glass, .glass-strong, .okjt-card {
+  /* The public pages' cards and forms: Mkreativity's dark blurred glass
+     (Kevin, 23 December 2026), over the page's dim photo. Fields are dark,
+     buttons are the cream one. Also the kit's own cards (.okjt-card). */
+  .glass, .glass-strong, .okjt-card, .okjt-float {
+    --color-line: rgb(255 250 235 / 0.16);
+    --color-line-strong: rgb(255 250 235 / 0.3);
+    --color-on-accent: #1d160d; --color-paper: rgb(0 0 0 / 0.3);
+    --color-tint: rgb(255 255 255 / 0.08);
+    --color-surface: rgb(255 255 255 / 0.06);
+    --color-tone-100: rgb(255 255 255 / 0.08);
+    --color-soft: #cdbb96;
+    --color-muted: #b3a07a;
+    --color-faint: #a08d69;
+    --color-fill: #f3ead5;
+    --color-fill-hover: #fbf6ea;
+    --color-on-ink: #1d160d;
     color: var(--color-body);
-    background: linear-gradient(160deg, #fbf6ea 0%, #f3e9d3 100%);
-    border: 1px solid rgb(255 250 235 / 0.7);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 40px 80px -40px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(0 0 0 / 0.25);
+    background: linear-gradient(160deg, rgb(255 250 235 / 0.1), rgb(255 250 235 / 0.04));
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+    border: 1px solid rgb(255 250 235 / 0.16);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12) !important;
   }
-  .glass-strong {
-    background: linear-gradient(160deg, #fbf6ea 0%, #efe3c8 100%);
-  }
-  /* On photo cards (anywhere, even inside a cream card) badges are dark
+  .okjt-card.bg-surface\/75, .okjt-card.bg-surface\/50 { background: linear-gradient(160deg, rgb(255 250 235 / 0.08), rgb(255 250 235 / 0.03)); }
+  /* What floats over the page (the menu, the assistant, notices) is
+     solid, so the page behind never runs through its words. */
+  .okjt-float { background: #14100a; }
+  .okjt-site :is(select, input, textarea) { color-scheme: dark; }
+  .okjt-site select option { background: #14100a; color: #faf5e8; }
+  /* On photo cards (anywhere, even inside a card) badges are dark
      pills with light words over the picture. */
   .okjt-card-shade ~ :not(.okjt-card) { --color-surface: #241c11; --color-ink: #faf5e8; }
-  /* Kit cards that set their own see-through surface take the cream too. */
-  .okjt-card.bg-surface\/75, .okjt-card.bg-surface\/50 { background: linear-gradient(160deg, #fbf6ea 0%, #f3e9d3 100%); }
 }
 
 
-/* A hole in a cream card: the page's dark brown shows through, sunk in
-   with an inner shadow, and the words go back to the dark-page colours. */
-.okjt-hole {
-  --color-ink: #faf5e8;
-  --color-body: #dcc89a;
-  --color-soft: #bba67e;
-  --color-muted: #978561;
-  --color-accent: #ebc882;
-  --color-accent-soft: #c9a45c;
-  --color-line: #3a3221;
-  color: var(--color-body);
-  background: radial-gradient(circle at 80% 0%, rgb(235 200 130 / 0.07), transparent 60%), #0e0b07;
-  border: 1px solid rgb(0 0 0 / 0.55);
-  box-shadow: inset 0 10px 28px -6px rgb(0 0 0 / 0.95), inset 0 -1px 0 rgb(255 250 235 / 0.06), 0 1px 0 rgb(255 255 255 / 0.55);
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+/* The names down the left of a two-sided row read clearly over that photo. */
+.okjt-site .okjt-showcase { --color-muted: #cdbb96; --color-faint: #a9976f; }
+
+/* Behind every studio page: one dim, still photo, so the glass has something
+   to blur (StudioMark). */
+.okjt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(7 5 4 / 0.58), rgb(7 5 4 / 0.8)), url(/brand/backdrop.webp) center / cover no-repeat;
 }
-.okjt-hole:hover { border-color: rgb(235 200 130 / 0.4); }
 
 /* A photo that can't load shows the brand's dark placeholder, not the
    kit's warm gradient (Photo's .okjt-photo). */

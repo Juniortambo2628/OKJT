@@ -36,7 +36,7 @@ function loadCal() {
 
 /**
  * The booking calendar. A Cal.com address shows its calendar here, on the
- * site's cream card; any other booking page (Calendly, Google) opens in a new
+ * site's glass card; any other booking page (Calendly, Google) opens in a new
  * tab. The plain link stays below the calendar in case it can't load.
  * Until the calendar is ready a spinner says so; after 15 s it points to the
  * plain link.
@@ -53,7 +53,7 @@ export default function BookingEmbed({ url }) {
     const Cal = loadCal();
     target.current.innerHTML = '';
     Cal('inline', { elementOrSelector: target.current, calLink: link, layout: 'month_view' });
-    Cal('ui', { theme: 'light', hideEventTypeDetails: false, layout: 'month_view' });
+    Cal('ui', { theme: 'dark', hideEventTypeDetails: false, layout: 'month_view' });
     Cal('on', { action: 'linkReady', callback: ready });
     // In case that event never comes: the calendar's frame having loaded is enough.
     const observer = new MutationObserver(() => {
@@ -71,7 +71,7 @@ export default function BookingEmbed({ url }) {
         <div className="relative">
           <div ref={target} className="min-h-[34rem] w-full overflow-hidden rounded-[1.5rem]" />
           {state !== 'ready' && (
-            <div role="status" aria-live="polite" className="absolute inset-0 grid place-items-center rounded-[1.5rem] bg-paper">
+            <div role="status" aria-live="polite" className="absolute inset-0 grid place-items-center rounded-[1.5rem]">
               <div className="flex flex-col items-center gap-3 px-6 text-center text-sm text-soft">
                 <Spinner size="lg" className="motion-reduce:animate-none" />
                 {state === 'slow' ? 'The calendar is taking a while. You can also open the booking page below.' : 'Loading the calendar…'}

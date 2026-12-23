@@ -1,5 +1,7 @@
+import { MessageSquareQuote, MonitorCheck } from 'lucide-react';
 import JourneyPage from '../components/Journey';
 import ClientLogos from '../components/ClientLogos';
+import useQuickLook from '../components/Details';
 import { live, useClients, useProjects, useSettings, useStats, useTestimonials } from '../lib/content';
 import { DEFAULT_HERO } from '../lib/defaults';
 import { bySector, sectorOf } from '../lib/sectors';
@@ -9,6 +11,7 @@ import { clip } from '../lib/text';
 /** Platforms in daily use, what clients say, and who they are. */
 export default function ClientImpact() {
   const { setting } = useSettings();
+  const { look, dialog } = useQuickLook();
   const { data: projects, isLoading } = useProjects();
   const { data: testimonials } = useTestimonials();
   const { data: clients } = useClients();
@@ -22,15 +25,17 @@ export default function ClientImpact() {
   const chapters = [
     shown.length > 0 && {
       id: 'in-use',
+      icon: MonitorCheck,
       when: 'Every day',
       title: 'Platforms in daily use',
       intro: 'Clinics, law firms, workshops, event companies and nonprofits run on these.',
-      steps: shown.map((p) => ({ title: p.client_name && !p.title.includes(p.client_name) ? `${p.title} · ${p.client_name}` : p.title, text: clip(p.tagline || p.description, 140), to: `/projects/${p.slug}` })),
+      steps: shown.map((p) => ({ title: p.client_name && !p.title.includes(p.client_name) ? `${p.title} · ${p.client_name}` : p.title, text: clip(p.tagline || p.description, 140), to: `/projects/${p.slug}`, onOpen: () => look('project', shown, p, { eyebrow: 'Client work', title: 'Platforms in Daily Use' }) })),
       details: [...new Set(shown.map((p) => sectorOf(p).label))],
       detailsLabel: 'Sectors',
     },
     quotes.length > 0 && {
       id: 'in-their-words',
+      icon: MessageSquareQuote,
       when: `${quotes.length} ${quotes.length === 1 ? 'client' : 'clients'}`,
       title: 'In their words',
       intro: 'What clients say about working together, in their own words.',
@@ -56,8 +61,8 @@ export default function ClientImpact() {
         [String(quotes.length), 'testimonials'],
       ]}
       label="The impact"
+      tabs={{ title: 'Used every day, and what clients say.' }}
       chapters={chapters}
-      navExtra={orgs.length ? [{ id: 'clients', label: 'Organisations' }] : []}
       toolkit={{
         eyebrow: 'By sector',
         title: 'The work, sector<br />by sector.',
@@ -67,6 +72,7 @@ export default function ClientImpact() {
       closing={{ title: 'Your platform next?' }}
     >
       <ClientLogos clients={orgs} text="Some of the organisations whose platforms OKJTechnologies has designed, built and looked after." />
+      {dialog}
     </JourneyPage>
   );
 }

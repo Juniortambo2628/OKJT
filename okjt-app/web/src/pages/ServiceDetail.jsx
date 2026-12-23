@@ -1,5 +1,9 @@
 import { useParams } from 'react-router-dom';
-import StudioPage, { IndexSection, StudioLoading, WideScreen } from '../components/Studio';
+import { FileText, Layers, ListChecks, Milestone } from 'lucide-react';
+import { PillLink } from '@okjt/site';
+import useQuickLook from '../components/Details';
+import { Lines, TabSection } from '../components/Panels';
+import StudioPage, { StudioLoading, WideScreen } from '../components/Studio';
 import Html from '../components/Html';
 import usePageMeta from '../components/usePageMeta';
 import { live, useItem, useServices } from '../lib/content';
@@ -14,11 +18,16 @@ export default function ServiceDetail() {
   const { slug } = useParams();
   const { data: service, isLoading, error } = useItem(`/services/${slug}`);
   const { data: all } = useServices();
+  const { look, dialog } = useQuickLook();
   usePageMeta(service?.title, service?.description);
   if (error?.response?.status === 404) return <NotFound />;
   if (isLoading || !service) return <StudioLoading />;
   const related = live(all).filter((s) => s.id !== service.id && (service.pillar_id ? s.pillar_id === service.pillar_id : s.category === service.category));
   const parts = sectionsOf(service.content || '');
+  // A short description shares its part with how a project starts, rather than sitting in a panel of its own.
+  const short = parts.length === 1 && !listItems(parts[0].body).length;
+  const start = <Lines items={HOW_IT_STARTS} numbered />;
+  const discuss = <PillLink to="/contact">Discuss This Service</PillLink>;
 
   return (
     <StudioPage
@@ -33,20 +42,44 @@ export default function ServiceDetail() {
       }}
     >
       {service.image && <WideScreen src={service.image} />}
-      {parts.map((part, i) => (
-        <IndexSection key={part.title ?? 'overview'} id={part.title ? slugify(part.title) : 'overview'} eyebrow={i === 0 ? 'The service' : undefined} title={part.title || 'What it is'} rows={listItems(part.body).map((item) => ({ title: item }))}>
-          <Html html={withoutLists(part.body)} className="text-lg" />
-        </IndexSection>
-      ))}
-      <IndexSection
-        id="how-it-starts"
-        eyebrow="Next step"
-        title="How a project starts"
-        text="Design, engineering, launch and ongoing care are one piece of work, with one point of contact throughout."
-        rows={HOW_IT_STARTS}
-        numbered
+      <TabSection
+        eyebrow="The service"
+        title="What you get, and how it starts."
+        items={[
+          ...parts.map((part) => ({
+            id: part.title ? slugify(part.title) : 'overview',
+            name: part.title || (short ? 'What it is, and how it starts' : 'What it is'),
+            icon: part.title ? ListChecks : FileText,
+            body: (
+              <>
+                <Html html={withoutLists(part.body)} />
+                {listItems(part.body).length > 0 && <Lines items={listItems(part.body).map((title) => ({ title }))} />}
+                {short && start}
+              </>
+            ),
+            actions: short ? discuss : null,
+          })),
+          !short && {
+            id: 'how-it-starts',
+            name: 'How a project starts',
+            icon: Milestone,
+            body: (
+              <>
+                <p className="leading-relaxed text-body">Design, engineering, launch and ongoing care are one piece of work, with one point of contact throughout.</p>
+                {start}
+              </>
+            ),
+            actions: discuss,
+          },
+          related.length > 0 && {
+            id: 'related',
+            name: 'Services that go with it',
+            icon: Layers,
+            body: <Lines items={related.map((s) => ({ title: s.title, text: clip(s.description, 120), to: `/services/${s.slug}`, onOpen: () => look('service', related, s, { eyebrow: 'Services', title: 'Services That Go With It' }) }))} />,
+          },
+        ].filter(Boolean)}
       />
-      {related.length > 0 && <IndexSection id="related" eyebrow="Related" title="Services that go with it" rows={related.slice(0, 5).map((s) => ({ title: s.title, text: clip(s.description, 140), to: `/services/${s.slug}` }))} />}
+      {dialog}
     </StudioPage>
   );
 }

@@ -18,7 +18,7 @@ export function CookieConsent() {
   if (answered) return null;
   const answer = (analytics) => { saveConsent(analytics); setAnswered(true); };
   return (
-    <div role="dialog" aria-label="Cookies" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-3xl glass p-5 shadow-2xl backdrop-blur-xl sm:bottom-5">
+    <div role="dialog" aria-label="Cookies" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl okjt-float rounded-3xl p-5 backdrop-blur-xl sm:bottom-5">
       <p className="text-sm leading-relaxed text-body">
         This site keeps a few essentials in your browser. With your permission it also counts page visits, anonymously, to see which pages help. <Link to="/cookies" className="text-accent underline">Cookie Policy</Link>
       </p>
@@ -107,7 +107,7 @@ export function Assistant() {
   return (
     <div className="fixed bottom-5 right-5 z-40">
       {open && (
-        <div role="dialog" aria-label="OKJTech assistant" className="mb-3 flex h-[28rem] w-[min(22rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-3xl glass shadow-2xl">
+        <div role="dialog" aria-label="OKJTech assistant" className="mb-3 flex h-[28rem] w-[min(22rem,calc(100vw-2.5rem))] flex-col overflow-hidden okjt-float rounded-3xl">
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-ink"><Bot className="h-4 w-4 text-accent" aria-hidden="true" /> OKJTech assistant</div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close the assistant" className="rounded-full p-1 text-soft hover:text-ink"><X className="h-4 w-4" /></button>

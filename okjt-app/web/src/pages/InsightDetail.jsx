@@ -24,7 +24,7 @@ export default function InsightDetail() {
 
   const chapters = insight ? parts.map((part) => ({
     id: part.title ? slugify(part.title) : 'introduction',
-    title: part.title || 'Introduction',
+    title: part.title || undefined,
     body: part.body,
   })) : [];
 
@@ -42,8 +42,8 @@ export default function InsightDetail() {
         breadcrumbs: [{ to: '/', label: 'Home' }, { to: '/insights', label: 'Insights' }, { label: insight?.title || '…' }],
       }}
       screen={insight?.image}
-      tight
-      contents={false}
+      reading
+      label="In this article"
       chapters={chapters}
       toolkit={{
         eyebrow: 'Keep reading',

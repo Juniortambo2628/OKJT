@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import { Container, Eyebrow, FaqSection, PillLink, SECTION_OFFSET, SiteLayout } from '@okjt/site';
 import { CARD_TITLE_SMALL, CardDeck, CursorLight, ExpandCard, GUTTER, LEAD, RADIUS, Reveal, StudioHero, TITLE_APP, TITLE_XL } from '@okjt/site/studio';
+import useQuickLook from './Details';
 import MediaFill from './MediaFill';
 import { CardGridSkeleton, PageLoading } from './States';
 import { live, useProjects, useSettings } from '../lib/content';
@@ -13,9 +14,9 @@ import { inStudioOrder, picturesOf } from '../lib/studio';
 /** A row's title, and a part's title on a page made for reading. */
 const TITLE_ROW = '!font-display text-2xl !font-light leading-tight tracking-tight !text-ink sm:text-3xl';
 
-/** What every studio page starts with: the light by the pointer, and the mark that turns the top bar dark (index.css). */
+/** What every studio page starts with: the photo behind it, the light by the pointer, and the mark that turns the top bar dark (index.css). */
 export function StudioMark() {
-  return <><div className="okjt-studio" hidden /><CursorLight /></>;
+  return <><div className="okjt-studio" hidden /><div className="okjt-backdrop" aria-hidden="true" /><CursorLight /></>;
 }
 
 /** "Title<br />more" from the CMS and the pages: line breaks, no markup. */
@@ -167,6 +168,7 @@ export function WideScreen({ src, alt = '' }) {
 /** The products OKJTechnologies builds itself, turning in front of their names. */
 export function Products() {
   const { data, isLoading } = useProjects();
+  const { look, dialog } = useQuickLook();
   const products = inStudioOrder(live(data).filter((p) => p.type === 'flagship' && p.gallery?.some(Boolean))).slice(0, 7);
   if (isLoading) return <Container className="py-24"><CardGridSkeleton count={2} className="lg:grid-cols-2" /></Container>;
   if (!products.length) return null;
@@ -183,9 +185,10 @@ export function Products() {
           tag: p.category?.split(/[,/]/)[0]?.trim(),
           text: p.tagline,
           frame: { src: mediaUrl(picturesOf(p)[0]), alt: `${p.title} on screen` },
-          more: { label: 'Read the case study', about: p.title, to: `/projects/${p.slug}` },
+          more: { label: 'A quick look', about: p.title, onClick: () => look('project', products, p, { eyebrow: 'Our own products', title: 'Products We Build and Run' }) },
         }))}
       />
+      {dialog}
       <Container className="pt-6 text-center"><PillLink to="/projects/flagship" variant="outline" arrow>How Flagship Products Are Built</PillLink></Container>
     </>
   );

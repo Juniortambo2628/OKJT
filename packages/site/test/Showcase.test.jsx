@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { Link, MemoryRouter } from 'react-router-dom'
 import { DetailDialog, FolderCard, ShowcaseTabs, SiteProvider } from '../dist/index.js'
 
 const inSite = (node) => render(<SiteProvider site={{ media: { a: { src: '/a.png', alt: 'Sign-up page', phone: true } } }}>{node}</SiteProvider>)
@@ -21,6 +22,15 @@ describe('ShowcaseTabs (lifted from TenaFi\'s "Trusted by")', () => {
     fireEvent.keyDown(first, { key: 'ArrowDown' })
     expect(screen.getByRole('tab', { name: /Example Café/ })).toHaveFocus()
   })
+  it('opens on the first item until someone picks, also when it arrives after the others', () => {
+    const page = (list) => <SiteProvider site={{ media: { a: { src: '/a.png', alt: '', phone: true } } }}><ShowcaseTabs label="Clients" items={list} /></SiteProvider>
+    const { rerender } = render(page([items[1]]))
+    rerender(page(items))
+    expect(screen.getByRole('tab', { name: /Example House/ })).toHaveAttribute('aria-selected', 'true')
+    fireEvent.click(screen.getByRole('tab', { name: /Example Café/ }))
+    rerender(page([{ id: 'zero', name: 'Example Inn', render: () => <p>New</p> }, ...items]))
+    expect(screen.getByRole('tab', { name: /Example Café/ })).toHaveAttribute('aria-selected', 'true')
+  })
   it('can be controlled', () => {
     const onChange = vi.fn()
     inSite(<ShowcaseTabs label="Clients" items={items} value="two" onChange={onChange} />)
@@ -41,6 +51,29 @@ describe('ShowcaseTabs (lifted from TenaFi\'s "Trusted by")', () => {
     rerender(page('two'))
     expect(row.scrollLeft).toBe(400)
     wide.mockRestore(); box.mockRestore()
+  })
+  it('an address with #item opens that item, and the mark to scroll to is on the page', () => {
+    render(<MemoryRouter initialEntries={['/clients#two']}><Link to="#one">House</Link><Link to="#other">Other</Link><SiteProvider site={{ media: { a: { src: '/a.png', alt: '', phone: true } } }}><ShowcaseTabs hash label="Clients" items={items} /></SiteProvider></MemoryRouter>)
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('A summary')
+    expect(document.getElementById('one')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('House'))
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Once Online')
+    fireEvent.click(screen.getByRole('tab', { name: /Example Café/ }))
+    fireEvent.click(screen.getByText('House'))
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Once Online')
+    fireEvent.click(screen.getByText('Other'))
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Once Online')
+  })
+  it('keep: the other panels stay on the page, hidden, each named by its own tab', () => {
+    inSite(<ShowcaseTabs keep label="Notes" items={[{ id: 'one', name: 'First', render: () => <input aria-label="Note" /> }, { id: 'two', name: 'Second', render: () => <a href="/two">Read it</a> }]} />)
+    expect(screen.getAllByRole('tabpanel')).toHaveLength(1)
+    expect(document.querySelector('a[href="/two"]')).not.toBeVisible()
+    fireEvent.change(screen.getByLabelText('Note'), { target: { value: 'kept' } })
+    fireEvent.click(screen.getByRole('tab', { name: 'Second' }))
+    expect(screen.getByRole('tabpanel', { name: 'Second' })).toHaveTextContent('Read it')
+    expect(screen.getByRole('tab', { name: 'Second' })).toHaveAttribute('aria-controls', screen.getByRole('tabpanel').id)
+    fireEvent.click(screen.getByRole('tab', { name: 'First' }))
+    expect(screen.getByLabelText('Note')).toHaveValue('kept')
   })
   it('holds the phones straight for people who ask for less motion', () => {
     inSite(<ShowcaseTabs label="Clients" items={items} />)
@@ -64,6 +97,23 @@ describe('DetailDialog, opened from a FolderCard', () => {
       </>
     )
   }
+  it('gives focus back to the button that opened it, also when the page drops the dialog', () => {
+    function Drops() {
+      const [open, setOpen] = useState(false)
+      return <><button onClick={() => setOpen(true)}>Look</button>{open && <DetailDialog open onClose={() => setOpen(false)} title="A look" items={[{ id: 'a', label: 'a', content: 'A', action: <a href="/a">Read A</a> }, { id: 'b', label: 'b', content: 'B' }]} action={<i>General</i>} />}</>
+    }
+    inSite(<Drops />)
+    const look = screen.getByRole('button', { name: 'Look' })
+    look.focus()
+    fireEvent.click(look)
+    expect(screen.getByRole('link', { name: 'Read A' })).toBeInTheDocument()
+    expect(screen.queryByText('General')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByText('General')).toBeInTheDocument()
+    screen.getByRole('button', { name: 'Close' }).focus()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(look).toHaveFocus()
+  })
   it('puts its title in Title Case', () => {
     inSite(<Page />)
     expect(screen.getByRole('button', { name: /Set up the Job/ })).toHaveTextContent('Read More')

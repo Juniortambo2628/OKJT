@@ -53,7 +53,7 @@ export default function NewsletterSignup({ source, title = 'Notes on building fo
             {errors.email && <span role="alert" className="mt-1 block text-xs text-red-400">{errors.email.message}</span>}
           </label>
           <label className="flex items-start gap-3 text-sm text-soft">
-            <input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--color-accent)] [color-scheme:light]" {...register('consent', { required: 'Tick the box to agree to the emails.' })} />
+            <input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--color-accent)]" {...register('consent', { required: 'Tick the box to agree to the emails.' })} />
             <span>Email me OKJTechnologies’ newsletter. Unsubscribe any time with the link in every email; see the <Link to="/privacy" className="font-semibold text-accent hover:text-accent-strong">privacy policy</Link>.</span>
           </label>
           {errors.consent && <span role="alert" className="-mt-2 block text-xs text-red-400">{errors.consent.message}</span>}

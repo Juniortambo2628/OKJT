@@ -39,7 +39,7 @@ export default function SimilarWorkPrompt({ project }) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 40 }}
           transition={{ duration: 0.35 }}
-          className="glass-strong fixed inset-x-3 bottom-[5.25rem] z-40 mx-auto max-w-2xl rounded-3xl p-4 sm:bottom-5 sm:flex sm:items-center sm:gap-4 sm:p-5 sm:pr-3"
+          className="okjt-float fixed inset-x-3 bottom-[5.25rem] z-40 mx-auto max-w-2xl rounded-3xl p-4 sm:bottom-5 sm:flex sm:items-center sm:gap-4 sm:p-5 sm:pr-3"
         >
           <span className="hidden h-11 w-11 shrink-0 place-items-center rounded-full bg-fill text-on-ink sm:grid"><Sparkles className="h-5 w-5" aria-hidden="true" /></span>
           <div className="flex min-w-0 flex-1 items-start gap-3">

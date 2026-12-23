@@ -1,6 +1,8 @@
+import { Building2, Milestone, ShieldCheck } from 'lucide-react';
 import { Container, PillLink } from '@okjt/site';
 import { LEAD, RADIUS, Reveal, StackCards, TITLE_APP } from '@okjt/site/studio';
-import StudioPage, { IndexSection, Statement } from '../components/Studio';
+import { Lines, TabSection } from '../components/Panels';
+import StudioPage, { Statement } from '../components/Studio';
 import MediaFill from '../components/MediaFill';
 import { live, useProjects, useSettings, useStats, useTeam, useTestimonials } from '../lib/content';
 import { bySector } from '../lib/sectors';
@@ -50,22 +52,31 @@ export default function About() {
     >
       <StackCards id="what" eyebrow="What gets built" title={<>What people<br />log in to.</>} cards={BUILDS} />
 
-      {sectors.length > 0 && (
-        <IndexSection
-          id="who"
-          eyebrow="Who it’s for"
-          title="Organisations that need it to work, every day"
-          text="Clinics, law firms, builders, event companies, shops and nonprofits already run on platforms built here."
-          rows={sectors.slice(0, 7).map((g) => ({ title: g.label, text: names(g) || g.line, to: `/projects#sector-${g.id}` }))}
-        />
-      )}
-
       <Statement eyebrow="Working together" action={<PillLink to="/how-we-work" variant="outline" arrow>How We Work</PillLink>} text="Simple from the first message to launch day, with one point of contact throughout.">
         The person you brief is the person you call on launch day.
       </Statement>
 
-      <IndexSection id="how" eyebrow="Four steps" title="How working together goes" rows={STEPS} numbered />
-      <IndexSection id="why" eyebrow="Why OKJTech" title="Built well, explained plainly, looked after" rows={WHY} />
+      <TabSection
+        eyebrow="Good to know first"
+        title="Who it’s for, and how it goes."
+        items={[
+          sectors.length > 0 && {
+            id: 'who',
+            name: 'Who it’s for',
+            note: 'Clinics to nonprofits',
+            icon: Building2,
+            title: 'Organisations that need it to work, every day',
+            body: (
+              <>
+                <p className="leading-relaxed text-body">Clinics, law firms, builders, event companies, shops and nonprofits already run on platforms built here.</p>
+                <Lines items={sectors.slice(0, 7).map((g) => ({ title: g.label, text: names(g) || g.line, to: `/projects#sector-${g.id}` }))} />
+              </>
+            ),
+          },
+          { id: 'how', name: 'How working together goes', note: 'Four steps', icon: Milestone, body: <Lines items={STEPS} numbered />, actions: <PillLink to="/how-we-work" variant="outline" arrow>How We Work</PillLink> },
+          { id: 'why', name: 'Why OKJTech', note: 'What you can count on', icon: ShieldCheck, title: 'Built well, explained plainly, looked after', body: <Lines items={WHY} /> },
+        ].filter(Boolean)}
+      />
 
       {quote && (
         <Container className="py-24">

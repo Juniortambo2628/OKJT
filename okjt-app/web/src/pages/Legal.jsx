@@ -35,15 +35,12 @@ export default function Legal({ title, settingKey }) {
 
   useEffect(() => { document.querySelector('meta[name="robots"]')?.setAttribute('content', 'index, follow'); }, []);
 
-  const chapters = html ? parts.map((part, i) => ({
+  const chapters = html ? parts.map((part) => ({
     id: part.title ? slugify(unnumber(part.title)) : 'introduction',
-    navLabel: part.title ? unnumber(part.title) : 'Introduction',
-    when: i === 0 ? title : undefined,
     title: part.title ? unnumber(part.title) : 'Introduction',
     body: part.body,
   })) : [{
     id: 'updating',
-    when: title,
     title: 'This document is being updated',
     intro: `Please check back shortly. Questions in the meantime: ${contact.email}.`,
   }];
@@ -69,7 +66,7 @@ export default function Legal({ title, settingKey }) {
         title: 'The other documents',
         cards: DOCUMENTS.filter((d) => d.key !== settingKey).map((d) => ({ to: d.to, title: d.title, text: clip(d.text, 140) })),
       }}
-      tight
+      reading
       closing={false}
       faqs={false}
     />

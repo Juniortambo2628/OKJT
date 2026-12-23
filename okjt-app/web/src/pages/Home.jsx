@@ -12,6 +12,7 @@ import { ClosingCard, Products, StudioMark, linesOf } from '../components/Studio
 import { CardGridSkeleton, Empty } from '../components/States';
 import { bySector } from '../lib/sectors';
 import { AUDIENCES, FLYING, PROOF } from '../lib/studio';
+import useQuickLook from '../components/Details';
 import NewsletterSignup from '../components/NewsletterSignup';
 import { formatDate, live, useInsights, usePillars, useProjects, useSettings } from '../lib/content';
 import { DEFAULT_HERO } from '../lib/defaults';
@@ -71,6 +72,7 @@ function SiteCheckOffer() {
 
 /** Who the platforms are for: huge cards that stack, each with the work done for that sector. */
 function Audiences() {
+  const { look, dialog } = useQuickLook();
   const { data } = useProjects();
   const cards = useMemo(() => {
     const groups = Object.fromEntries(bySector(live(data)).map((g) => [g.id, g.projects]));
@@ -80,20 +82,25 @@ function Audiences() {
         ...card,
         who: projects.length > 1 ? `${projects.length} projects` : undefined,
         kinds: projects.slice(0, 3).map((p) => p.title),
-        more: { label: 'See the work', about: card.title, to: `/projects#sector-${sector}` },
+        more: projects.length
+          ? { label: 'See the work', about: card.title, onClick: () => look('project', projects, undefined, { eyebrow: 'Who it’s built for', title: card.title }) }
+          : { label: 'See the work', about: card.title, to: '/projects' },
       };
     });
-  }, [data]);
-  return <StackCards id="work" eyebrow="Who it’s built for" title={<>Where the day<br />can’t stop.</>} cards={cards} />;
+  }, [data, look]);
+  return <>{dialog}<StackCards id="work" eyebrow="Who it’s built for" title={<>Where the day<br />can’t stop.</>} cards={cards} /></>;
 }
 
 /** The principles, sliding sideways. */
 function Principles() {
+  const { look, dialog } = useQuickLook();
   const { setting } = useSettings();
   const { data } = usePillars();
   const pillars = live(data);
   if (!pillars.length) return null;
   return (
+    <>
+    {dialog}
     <CardRail
       id="approach"
       eyebrow={setting('vp_section_tagline', 'The Approach')}
@@ -104,9 +111,10 @@ function Principles() {
         title: p.title,
         text: firstSentence(p.content || p.overview),
         frame: { src: mediaUrl(p.image), alt: '' },
-        more: { label: 'Read the principle', about: p.title, to: `/our-approach/${p.slug}` },
+        more: { label: 'Read the principle', about: p.title, onClick: () => look('principle', pillars, p, { eyebrow: 'The approach', title: 'How the Work Gets Done' }) },
       }))}
     />
+    </>
   );
 }
 

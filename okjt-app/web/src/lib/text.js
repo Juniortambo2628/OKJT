@@ -8,7 +8,7 @@ export const firstSentence = (text) => (strip(text).match(/^.*?[.!?](\s|$)/)?.[0
 export const clip = (text, length = 160) => {
   const plain = strip(text);
   if (plain.length <= length) return plain;
-  return `${plain.slice(0, length).replace(/\s+\S*$/, '')}…`;
+  return `${plain.slice(0, length).replace(/\s+\S*$/, '').replace(/[\s,;:.–—-]+$/, '')}…`;
 };
 
 /** Rich text cut at its h2 headings: [{ title, body }]; the part before the first heading has no title. */

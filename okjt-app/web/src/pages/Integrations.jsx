@@ -1,3 +1,4 @@
+import { Activity, CreditCard, KeyRound, Landmark, MessageCircle, MessageSquareText, ReceiptText, ShieldCheck, Smartphone } from 'lucide-react';
 import JourneyPage from '../components/Journey';
 import { live, useProjects, useSettings } from '../lib/content';
 import { DEFAULT_HERO } from '../lib/defaults';
@@ -18,6 +19,7 @@ const STATUS = { kit: 'In the OKJT kit', live: 'Live', planned: 'Planned' };
 const INTEGRATIONS = [
   {
     id: 'mpesa',
+    icon: Smartphone,
     status: 'kit',
     title: 'M-Pesa payments and reconciliation',
     intro: 'A payment prompt on the customer’s phone (STK push through Safaricom’s Daraja API). The money goes straight to the business’s own paybill or till; it never passes through us.',
@@ -30,6 +32,7 @@ const INTEGRATIONS = [
   },
   {
     id: 'commerce',
+    icon: ReceiptText,
     status: 'kit',
     title: 'Quotes, invoices and receipts',
     intro: 'A quote priced from the business’s own products, a link to pay it by M-Pesa, and the invoice issued the moment the money arrives.',
@@ -42,6 +45,7 @@ const INTEGRATIONS = [
   },
   {
     id: 'etims',
+    icon: Landmark,
     status: 'planned',
     title: 'KRA eTIMS invoicing',
     intro: 'Paid invoices sent to the Kenya Revenue Authority’s electronic tax invoice system, with KRA’s control number and QR code printed on the invoice.',
@@ -50,6 +54,7 @@ const INTEGRATIONS = [
   },
   {
     id: 'paystack',
+    icon: CreditCard,
     status: 'kit',
     title: 'Paystack and card payments',
     intro: 'Card and mobile-money checkout through Paystack, for plans and subscriptions as well as one-off payments.',
@@ -61,6 +66,7 @@ const INTEGRATIONS = [
   },
   {
     id: 'sms',
+    icon: MessageSquareText,
     status: 'kit',
     title: 'SMS through Africa’s Talking',
     intro: 'Text messages for people who may not read email: acknowledgements, quotes with a link to pay, and alerts for staff.',
@@ -72,6 +78,7 @@ const INTEGRATIONS = [
   },
   {
     id: 'whatsapp',
+    icon: MessageCircle,
     status: 'kit',
     title: 'WhatsApp messages',
     intro: 'Updates and alerts on WhatsApp, where many customers already talk to the business, sent from the business’s own WhatsApp number through Meta’s Cloud API.',
@@ -83,6 +90,7 @@ const INTEGRATIONS = [
   },
   {
     id: 'realtime',
+    icon: Activity,
     status: 'kit',
     title: 'Realtime dashboards',
     intro: 'Dashboards that show who else is working and what has changed, so a team works from the same picture.',
@@ -94,6 +102,7 @@ const INTEGRATIONS = [
   },
   {
     id: 'sign-in',
+    icon: KeyRound,
     status: 'kit',
     title: 'Google sign-in and passkeys',
     intro: 'Signing in with a Google account or a passkey on the phone, as well as a password with an optional second step.',
@@ -132,6 +141,7 @@ export default function Integrations() {
         ['0', 'payments passing through us'],
       ]}
       label="The integrations"
+      tabs={{ title: 'Built once, tested, and shared.' }}
       chapters={[
         ...INTEGRATIONS.map(({ status, details, detailsLabel, ...rest }) => ({
           ...rest,
@@ -141,6 +151,7 @@ export default function Integrations() {
         })),
         {
           id: 'how',
+          icon: ShieldCheck,
           navLabel: 'How we build them',
           when: 'Every integration',
           title: 'How we build them',

@@ -1,4 +1,5 @@
 import JourneyPage from '../components/Journey';
+import { Hammer, Handshake, Rocket, Wallet } from 'lucide-react';
 import { useContact, useSettings } from '../lib/content';
 import { DEFAULT_HERO } from '../lib/defaults';
 
@@ -31,9 +32,11 @@ export default function HowWeWork() {
         ['4', 'payment milestones'],
       ]}
       label="How a project runs"
+      tabs={{ title: 'Four stages, start to finish.' }}
       chapters={[
         {
           id: 'start',
+          icon: Handshake,
           navLabel: 'The first conversation',
           when: 'Week one',
           title: 'The first conversation',
@@ -48,6 +51,7 @@ export default function HowWeWork() {
         },
         {
           id: 'payments',
+          icon: Wallet,
           navLabel: 'Payments',
           when: 'Through the project',
           title: 'Paid in four milestones',
@@ -63,6 +67,7 @@ export default function HowWeWork() {
         },
         {
           id: 'build',
+          icon: Hammer,
           navLabel: 'The build',
           when: 'Weeks two onwards',
           title: 'While it is built',
@@ -75,6 +80,7 @@ export default function HowWeWork() {
         },
         {
           id: 'after',
+          icon: Rocket,
           navLabel: 'Launch and after',
           when: 'Launch',
           title: 'Launch, and after',

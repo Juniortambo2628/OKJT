@@ -4,7 +4,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { Chip, Eyebrow } from './ui.js';
 import { labelCase } from './labelCase.js';
 import { Reveal, useStill } from './StudioMotion.js';
-import { CARD, CARD_META, CARD_PAD, CARD_PHOTO, CARD_SHADE, CARD_TEXT, CARD_TITLE, CARD_TOP, CARD_W, GUTTER, TITLE_XL } from './studioStyle.js';
+import { CARD, CARD_META, CARD_PAD, CARD_PHOTO, CARD_SHADE, CARD_TEXT, CARD_TITLE, CARD_TOP, CARD_W, GUTTER, RADIUS, SHOWCASE_TITLE, TITLE_XL } from './studioStyle.js';
 
 const url = (src) => (src ? `url("${src}")` : undefined);
 
@@ -66,6 +66,36 @@ export function SectionTitle({ eyebrow, children, className = '', titleClass = T
     <div className={`${center ? 'text-center' : ''} ${className}`}>
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <h2 className={`mt-4 ${titleClass} text-ink`}>{children}</h2>
+    </div>
+  );
+}
+
+/**
+ * What the card on the right of a two-sided row holds (ShowcaseTabs, with
+ * SHOWCASE as its `panelClassName`): a picture with the name on it, what's
+ * inside, then the actions. From Mkreativity's "Your work".
+ *
+ * @param {string} [image]    - A photo, behind the name; without one the name stands on its own
+ * @param {object} [frame]    - { src, alt }: a screenshot instead, in a frame beside the name, over a soft blur of itself
+ * @param {string} [meta]     - Small words over the picture
+ * @param {ReactNode} [tag]   - A badge in the picture's corner
+ * @param {ReactNode} [actions] - Buttons, under everything
+ */
+export function ShowcaseCard({ image, frame, meta, title, tag, children, actions, as: Title = 'h3' }) {
+  const top = (meta || tag) && <div className="flex items-center justify-between gap-3"><p className={CARD_META}>{meta}</p>{tag}</div>;
+  return (
+    <div className="flex h-full flex-col gap-5">
+      {image || frame ? (
+        <div className={`relative shrink-0 overflow-hidden ${frame ? 'h-32' : 'h-48'} sm:h-56 ${RADIUS}`}>
+          <div className={`absolute bg-cover ${frame ? 'inset-[-12%] bg-top opacity-70 blur-2xl' : 'inset-0 bg-center'}`} style={{ backgroundImage: url(frame?.src ?? image) }} aria-hidden="true" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/50" aria-hidden="true" />
+          {frame && <img src={frame.src} alt={frame.alt ?? ''} loading="lazy" className="absolute -bottom-px left-[46%] top-8 hidden w-[62%] rounded-tl-2xl border border-white/20 object-cover object-left-top sm:block" />}
+          {top && <div className="absolute inset-x-5 top-5">{top}</div>}
+          <Title className={`absolute bottom-5 left-5 ${frame ? 'right-5 sm:right-auto sm:max-w-[42%]' : 'right-5'} ${SHOWCASE_TITLE}`}>{title}</Title>
+        </div>
+      ) : <div>{top}<Title className={`${top ? 'mt-3' : ''} ${SHOWCASE_TITLE}`}>{title}</Title></div>}
+      <div className="flex-1 space-y-5">{children}</div>
+      {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
     </div>
   );
 }

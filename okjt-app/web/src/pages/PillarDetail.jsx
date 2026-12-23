@@ -1,4 +1,5 @@
 import { useParams } from 'react-router-dom';
+import { Briefcase, Layers, ListChecks, Quote } from 'lucide-react';
 import JourneyPage from '../components/Journey';
 import usePageMeta from '../components/usePageMeta';
 import { live, useItem, usePillars, useProjects } from '../lib/content';
@@ -21,6 +22,7 @@ export default function PillarDetail() {
   const chapters = [
     ...parts.map((part, i) => ({
       id: part.title ? slugify(part.title) : 'principle',
+      icon: Quote,
       when: i === 0 ? 'The principle' : undefined,
       title: part.title || pillar?.title || '',
       intro: i === 0 && !part.title ? clip(pillar?.overview, 240) : undefined,
@@ -28,6 +30,7 @@ export default function PillarDetail() {
     })),
     pillar && principleFor(pillar) && !listItems(pillar.content).length && {
       id: 'what-goes-in',
+      icon: ListChecks,
       when: 'In practice',
       title: principleFor(pillar).lead,
       steps: principleFor(pillar).points,
@@ -36,6 +39,7 @@ export default function PillarDetail() {
     },
     pillar && principleFor(pillar) && {
       id: 'standout',
+      icon: Briefcase,
       when: 'The work',
       title: 'Standout projects',
       intro: `Projects where ${pillar.title.toLowerCase()} made the difference.`,
@@ -43,6 +47,7 @@ export default function PillarDetail() {
     },
     services.length > 0 && {
       id: 'in-practice',
+      icon: Layers,
       when: 'In practice',
       title: `Services built on ${pillar?.title?.toLowerCase() || 'it'}`,
       intro: 'Where this principle shows up in the work.',
@@ -69,6 +74,7 @@ export default function PillarDetail() {
         ['1', 'team from brief to launch'],
       ] : []}
       label="The principle"
+      tabs={{ title: 'What it means for your project.' }}
       chapters={chapters}
       screen={pillar?.image}
       toolkit={{
