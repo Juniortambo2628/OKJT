@@ -3,7 +3,7 @@ import JourneyPage from '../components/Journey';
 import usePageMeta from '../components/usePageMeta';
 import { live, useItem, usePillars, useProjects } from '../lib/content';
 import { principleFor, standoutProjects } from '../lib/principles';
-import { address, clip, listItems, sectionsOf, slugify } from '../lib/text';
+import { clip, listItems, sectionsOf, slugify } from '../lib/text';
 import NotFound from './NotFound';
 
 /** One principle: its text in chapters, then the services built on it. */
@@ -25,7 +25,6 @@ export default function PillarDetail() {
       title: part.title || pillar?.title || '',
       intro: i === 0 && !part.title ? clip(pillar?.overview, 240) : undefined,
       body: part.body,
-      media: i === 0 && pillar?.image ? { src: pillar.image, url: address(`/our-approach/${slug}`) } : undefined,
     })),
     pillar && principleFor(pillar) && !listItems(pillar.content).length && {
       id: 'what-goes-in',
@@ -34,7 +33,6 @@ export default function PillarDetail() {
       steps: principleFor(pillar).points,
       details: principleFor(pillar).receive,
       detailsLabel: 'What you receive',
-      media: (() => { const x = standoutProjects(principleFor(pillar), live(projects), 1)[0]; return x ? { src: x.bg_image || x.image, url: address(`/projects/${x.slug}`) } : undefined; })(),
     },
     pillar && principleFor(pillar) && {
       id: 'standout',
@@ -51,13 +49,13 @@ export default function PillarDetail() {
       steps: services.map((s) => ({ title: s.title, text: clip(s.description, 140), to: `/services/${s.slug}` })),
     },
   ].filter(Boolean);
-  if (pillar && !chapters.length) chapters.push({ id: 'principle', when: 'The principle', title: pillar.title, intro: pillar.overview, media: pillar.image ? { src: pillar.image, url: address(`/our-approach/${slug}`) } : undefined });
+  if (pillar && !chapters.length) chapters.push({ id: 'principle', when: 'The principle', title: pillar.title, intro: pillar.overview});
 
   return (
     <JourneyPage
       loading={isLoading}
       hero={{
-        media: pillar?.image,
+        tint: pillar?.image,
         eyebrow: 'Approach',
         title: pillar?.title || '',
         text: clip(pillar?.overview, 220),
@@ -67,17 +65,17 @@ export default function PillarDetail() {
       }}
       glance={pillar ? [
         [String(live(all).findIndex((p) => p.id === pillar.id) + 1).padStart(2, '0'), `of ${live(all).length} principles`],
-        [String(services.length), services.length === 1 ? 'service built on it' : 'services built on it'],
+        ...(services.length ? [[String(services.length), services.length === 1 ? 'service built on it' : 'services built on it']] : []),
         ['1', 'team from brief to launch'],
       ] : []}
       label="The principle"
       chapters={chapters}
+      screen={pillar?.image}
       toolkit={{
         eyebrow: 'The other principles',
-        title: 'How the rest of the work gets done',
-        cards: others.slice(0, 4).map((p) => ({ to: `/our-approach/${p.slug}`, image: p.image, tags: ['Principle'], title: p.title, text: clip(p.overview, 140) })),
+        title: 'How the rest gets done',
+        cards: others.slice(0, 4).map((p) => ({ to: `/our-approach/${p.slug}`, title: p.title, text: clip(p.overview, 140) })),
       }}
-      onward={{ to: '/contact', tags: ['Next step'], title: 'Have a platform in mind?', text: 'Share a short brief. Every brief receives a reply with next steps.' }}
     />
   );
 }

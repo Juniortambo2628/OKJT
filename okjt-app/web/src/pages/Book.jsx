@@ -18,9 +18,10 @@ export default function Book() {
         title: 'Talk it <br />through first.',
         text: 'Twenty minutes on video about what needs building, at a time that suits you. The calendar shows times in your own time zone.',
         breadcrumbs: [{ to: '/', label: 'Home' }, { to: '/contact', label: 'Contact' }, { label: 'Book a call' }],
+        cta: { to: '#call', label: 'Pick a Time' },
         secondary: { to: '/contact', label: 'Send a Brief Instead' },
       }}
-      label="Booking a call"
+      closing={false}
       chapters={[
         {
           id: 'call',

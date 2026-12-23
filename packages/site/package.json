@@ -1,13 +1,17 @@
 {
   "name": "@okjt/site",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "description": "Public pages for OKJTech projects: layout, navigation, footer, hero, feature, pricing, FAQ and legal sections",
   "type": "module",
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/Juniortambo2628/OKJT.git", "directory": "packages/site" },
-  "exports": { ".": "./dist/index.js" },
+  "exports": {
+    ".": "./dist/index.js",
+    "./studio": "./dist/studio.js",
+    "./studio.css": "./dist/studio.css"
+  },
   "files": ["dist", "README.md"],
-  "sideEffects": false,
+  "sideEffects": ["*.css"],
   "scripts": {
     "build": "node build.mjs",
     "prepack": "node build.mjs",

@@ -22,9 +22,9 @@ class SpaController extends Controller
 {
     private const SITE = 'OKJTech';
 
-    private const DEFAULT_TITLE = 'OKJTech — Design-led Web Engineering';
+    private const DEFAULT_TITLE = 'OKJTech — The Systems Organisations Run On';
 
-    private const DEFAULT_DESCRIPTION = 'Web applications for health, legal, construction, events, commerce and nonprofit organisations, designed and built end to end in Nairobi, Kenya.';
+    private const DEFAULT_DESCRIPTION = 'Platforms for hospitals, law firms, builders, events and online businesses, planned, built and run by one team in Nairobi, Kenya.';
 
     /** Pages that moved: old path => new path (a misspelt address, kept for old links and Google). */
     private const MOVED = [

@@ -24,6 +24,3 @@ export function sectionsOf(html) {
 export const listItems = (html) => [...String(html ?? '').matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => strip(m[1])).filter(Boolean);
 
 export const slugify = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'section';
-
-/** "okjtech.co.ke/<path>" for a browser frame's bar. */
-export const address = (path) => `okjtech.co.ke${path}`;

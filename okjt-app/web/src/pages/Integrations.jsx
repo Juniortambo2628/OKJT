@@ -1,6 +1,7 @@
 import JourneyPage from '../components/Journey';
 import { live, useProjects, useSettings } from '../lib/content';
 import { DEFAULT_HERO } from '../lib/defaults';
+import { picturesOf } from '../lib/studio';
 
 /**
  * Where each integration stands. "In the OKJT kit": shared by every project
@@ -155,10 +156,9 @@ export default function Integrations() {
       ]}
       toolkit={cases.length ? {
         eyebrow: 'In use',
-        navLabel: 'In use',
-        title: 'Where they run',
-        text: 'OKJTech’s own products, built on the same pieces.',
-        cards: cases.map((c) => ({ to: `/projects/${c.slug}`, image: c.project.bg_image || c.project.image, tags: ['Payments'], title: c.title, text: c.text })),
+        title: 'Where they run.',
+        more: 'Read the case study',
+        cards: cases.map((c) => ({ to: `/projects/${c.slug}`, image: picturesOf(c.project)[0], tag: 'Payments', title: c.title, text: c.text })),
       } : undefined}
       faqs={[
         { q: 'Does the money pass through OKJTech?', a: 'No. Payments go straight to the business’s own paybill, till or payment account. We build the connection; we never hold the money.' },

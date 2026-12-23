@@ -26,7 +26,7 @@ const PLACES = {
 /** A service category as an address-safe id: 'UI/UX Design' → 'ui-ux-design'. */
 export const categorySlug = (text) => String(text || 'other').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
-export const DESCRIPTION = 'Web applications for health, legal, construction, events, commerce and nonprofit organisations, designed and built end to end in Nairobi, Kenya.';
+export const DESCRIPTION = 'Platforms for hospitals, law firms, builders, events and online businesses, planned, built and run by one team in Nairobi, Kenya.';
 
 const page = (title, description = DESCRIPTION) => ({ title: `${title} | OKJTech`, description });
 
@@ -98,7 +98,7 @@ export function useSiteConfig() {
       media: {},
 
       footer: {
-        about: setting('company_tagline', 'Design-led web engineering from Nairobi. Web applications for health, legal, commerce, events and nonprofit organisations, designed and built end to end.'),
+        about: setting('company_tagline', 'The systems organisations run on. Platforms for hospitals, law firms, builders, events and online businesses, planned, built and run by one team in Nairobi.'),
         columns: [
           { title: 'Services', links: serviceLinks.length ? serviceLinks : [{ to: '/services', label: 'All Services' }] },
           { title: 'Studio', links: [
@@ -135,7 +135,7 @@ export function useSiteConfig() {
         },
         watermark: 'okjtech.',
         copyright: 'OKJTechnologies',
-        madeBy: { label: 'Designed and built in Nairobi by', name: 'OKJTechnologies', href: '/about', logo: FAVICON },
+        madeBy: { label: 'Designed and built in Nairobi by', name: 'OKJTechnologies', href: '/about', logo: '/logos/OKJT-Logos/OKJTechLogo-White_Transparent.png' },
       },
 
       legal: {
@@ -157,10 +157,10 @@ export function useSiteConfig() {
         origin: 'https://okjtech.co.ke',
         siteName: 'OKJTech',
         locale: 'en_KE',
-        defaultTitle: 'OKJTech — Design-led Web Engineering',
+        defaultTitle: 'OKJTech — The Systems Organisations Run On',
         defaultDescription: DESCRIPTION,
         pages: {
-          '/': { title: 'OKJTech — Design-led Web Engineering', description: DESCRIPTION },
+          '/': { title: 'OKJTech — The Systems Organisations Run On', description: DESCRIPTION },
           '/about': page('About', 'A web engineering studio in Nairobi taking platforms from first idea to a live, supported system.'),
           '/services': page('Services', 'Web application engineering, e-commerce, dashboards, interface design and technical strategy.'),
           '/projects': page('Projects', 'Web platforms for health, law, construction, events, commerce and nonprofits, built end to end.'),

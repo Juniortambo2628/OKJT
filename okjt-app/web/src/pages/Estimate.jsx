@@ -147,12 +147,14 @@ export default function Estimate() {
         title: 'What will it <br />cost to build?',
         text: 'Eight quick questions give a price range in US dollars, a timeline and an outline of the work. Use it to plan a budget before the first conversation.',
         breadcrumbs: [{ to: '/', label: 'Home' }, { label: 'Cost estimator' }],
+        cta: { to: '#estimator', label: 'Start the Estimate' },
+        secondary: { to: '/how-we-work', label: 'How We Work' },
       }}
       faqs={FAQS}
     >
       <Container className="py-20">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-          <div id="estimator" className="glass-strong rounded-[2rem] p-6 sm:p-10 lg:col-span-7">
+          <div id="estimator" className="scroll-mt-28 glass-strong rounded-[2rem] p-6 sm:p-10 lg:col-span-7">
             <StepFlow steps={steps} cursor={step + 1} />
             <div className="mt-8 min-h-[18rem]">
               {done
