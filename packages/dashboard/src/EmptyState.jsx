@@ -81,7 +81,7 @@ function CardState({ icon, title, message, action, compact = false, search, sear
         <button
           type="button"
           onClick={action.onClick}
-          className="rounded-xl bg-action px-5 py-2.5 text-sm font-medium text-white transition hover:brightness-125"
+          className="okjt-btn okjt-btn-fill rounded-xl bg-action px-5 py-2.5 text-sm font-medium text-white transition hover:brightness-125"
         >
           {action.label}
         </button>
