@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { TwoPaneForm, FieldError, AdminInput } from '../dist/index.js'
+import { TwoPaneDialog, TwoPaneForm, FieldError, AdminInput } from '../dist/index.js'
 
 const sections = [
   {
@@ -47,5 +47,20 @@ describe('TwoPaneForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(onSubmit).toHaveBeenCalled())
     expect(localStorage.getItem('draft:test-new')).toBeNull()
+  })
+})
+
+describe('TwoPaneDialog', () => {
+  const dialog = (onClose) => (
+    <TwoPaneDialog open title="Add" sections={[{ id: 'a', label: 'Who' }]} active="a" onSelect={() => {}} onClose={onClose}><input aria-label="Name" /></TwoPaneDialog>
+  )
+  it('leaves the focus in the field when the page passes a new onClose', () => {
+    const latest = vi.fn()
+    const { rerender } = render(dialog(() => {}))
+    screen.getByLabelText('Name').focus()
+    rerender(dialog(latest))
+    expect(screen.getByLabelText('Name')).toHaveFocus()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(latest).toHaveBeenCalledTimes(1)
   })
 })
