@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { live, useProjects } from '../lib/content';
 import { mediaUrl } from '../lib/media';
 import { clearBackground } from '../lib/logoBackground';
+import { inStudioOrder } from '../lib/studio';
+import useQuickLook from './Details';
 
 /**
  * Logos this app already has, for products whose Logo isn't uploaded yet
@@ -21,7 +22,7 @@ export const logoFor = (project) => project.logo || KNOWN.find((k) => k.match.te
  * empty transparent margins cut away, and its shape
  * (width ÷ height): { src, ratio }. Logos come from this site, so they can be
  * read on a canvas; if that fails the original is used as it is. Each logo is
- * read once and shared by every copy in the marquee, across visits to the page.
+ * read once and kept across visits to the page.
  */
 const trimmed = new Map();
 function trim(url) {
@@ -101,46 +102,51 @@ const sizeFor = (ratio) => {
   return { width: Math.round(width), height: Math.round(height) };
 };
 
-/** One product's logo, in white (own colours on hover), already trimmed. */
-function Mark({ project, trimmed: { src, ratio } }) {
-  const size = sizeFor(ratio);
+/** One product: its logo in white (its own colours on hover), which opens a quick look at it. */
+function Mark({ project, trimmed: { src, ratio }, onOpen }) {
   return (
-    <Link to={`/projects/${project.slug}`} title={project.title} className="flex h-28 shrink-0 items-center px-8 opacity-85 transition-opacity hover:opacity-100 sm:px-12">
-      <img src={src} alt={project.title} style={size} className="logo-light max-w-none origin-center scale-75 object-contain sm:scale-100" />
-    </Link>
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      aria-label={`About ${project.title}`}
+      title={project.title}
+      onClick={onOpen}
+      className="glass flex h-28 w-full items-center justify-center rounded-3xl p-5 transition-colors hover:border-accent/40 sm:h-36"
+    >
+      <img src={src} alt="" style={sizeFor(ratio)} className="logo-light max-h-full max-w-full object-contain" />
+    </button>
   );
 }
 
 /**
- * The flagship products' logos, white, sliding past under the hero's
- * headline. Only products with a logo appear. Hovering pauses it; people who
- * prefer less motion see them still. Its row is held open while the logos are
- * fetched and trimmed, then they fade in together at their final size, so
- * nothing below it moves and no logo changes size in view.
+ * The flagship products' logos in a grid of glass tiles, white. Only products
+ * with a logo appear, in the studio's order, and each opens its quick look.
+ * The tiles are held open while the logos are fetched and trimmed, then the
+ * logos fade in together at their final size, so nothing moves.
  */
-export default function LogoCarousel() {
+export default function FlagshipLogos() {
   const { data, isPending } = useProjects();
-  const still = useReducedMotion();
-  const marks = live(data)
-    .filter((p) => p.type === 'flagship')
+  const { look, dialog } = useQuickLook();
+  const marks = inStudioOrder(live(data).filter((p) => p.type === 'flagship'))
     .map((project) => ({ project, logo: logoFor(project) }))
     // One mark per product name (a product may be listed twice).
     .filter((m, i, all) => m.logo && all.findIndex((o) => o.logo === m.logo) === i)
     .map((m) => ({ ...m, url: mediaUrl(m.logo) }));
   const logos = useTrimmedAll(marks.map((m) => m.url));
   if (!isPending && !marks.length) return null;
-  if (!logos) return <div className="mx-auto mt-10 h-28 max-w-4xl" aria-hidden="true" />;
-  // Enough copies to fill the row, then doubled so the loop has no seam.
-  const row = [];
-  while (row.length < 8) row.push(...marks);
-  const loop = still ? marks : [...row, ...row];
+  const projects = marks.map((m) => m.project);
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} className="mx-auto mt-10 max-w-4xl">
-      <div className="relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
-        <div className={`flex w-max ${still ? 'mx-auto flex-wrap justify-center' : 'logo-marquee'}`} role="list" aria-label="Flagship products">
-          {loop.map((m, i) => <div role="listitem" key={`${m.project.id}-${i}`} aria-hidden={i >= marks.length || undefined}><Mark project={m.project} trimmed={logos[m.url]} /></div>)}
-        </div>
-      </div>
-    </motion.div>
+    <>
+      {dialog}
+      <ul aria-label="Flagship products" aria-busy={!logos || undefined} className="grid grid-cols-2 gap-3 sm:gap-4">
+        {logos
+          ? marks.map(({ project, url }) => (
+            <motion.li key={project.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} className="odd:last:col-span-2">
+              <Mark project={project} trimmed={logos[url]} onOpen={() => look('project', projects, project, { eyebrow: 'Flagship Products', title: 'What the Studio Has Built' })} />
+            </motion.li>
+          ))
+          : Array.from({ length: marks.length || 6 }, (_, i) => <li key={i} aria-hidden="true" className="glass h-28 rounded-3xl odd:last:col-span-2 sm:h-36" />)}
+      </ul>
+    </>
   );
 }

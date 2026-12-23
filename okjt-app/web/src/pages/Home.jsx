@@ -4,9 +4,9 @@ import { useForm } from 'react-hook-form';
 import { ArrowUpRight, Gauge } from 'lucide-react';
 import { Container, Eyebrow, PillLink, RollingWord, SectionHeading, SiteLayout, useRolling } from '@okjt/site';
 import {
-  BlurWords, CARD_TITLE_SMALL, CardRail, FlyThrough, LEAD, Reveal, StackCards, StudioHero, TITLE_XL,
+  BlurWords, CARD_TITLE_SMALL, CardRail, FlyThrough, LEAD, Reveal, StackCards, StudioHero, TITLE_APP, TITLE_XL,
 } from '@okjt/site/studio';
-import LogoCarousel from '../components/LogoCarousel';
+import FlagshipLogos from '../components/FlagshipLogos';
 import MediaFill from '../components/MediaFill';
 import { ClosingCard, Products, StudioMark, linesOf } from '../components/Studio';
 import { CardGridSkeleton, Empty } from '../components/States';
@@ -160,21 +160,23 @@ export default function Home() {
 
       <section className="pb-10 pt-16">
         <Container>
-          <Reveal className="mx-auto max-w-5xl text-center">
-            <Eyebrow>About OKJTech</Eyebrow>
-            <h2 className={`mt-4 ${TITLE_XL} text-ink`}>{linesOf(setting('about_title', 'Big platforms.\nBuilt to outlast\nthe launch.'))}</h2>
-            <p className="mx-auto mt-8 max-w-2xl text-base leading-relaxed text-body sm:text-lg">{strip(setting('about_story', STORY))}</p>
-            <PillLink to="/about" variant="outline" className="mt-8" arrow>About the Studio</PillLink>
-          </Reveal>
-          <LogoCarousel />
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center lg:gap-14">
+            <Reveal>
+              <Eyebrow>About OKJTech</Eyebrow>
+              <h2 className={`mt-4 ${TITLE_APP} text-ink`}>{linesOf(setting('about_title', 'Big Platforms.\nBuilt to last'))}</h2>
+              <p className="mt-8 max-w-xl text-base leading-relaxed text-body sm:text-lg">{strip(setting('about_story', STORY))}</p>
+              <PillLink to="/about" variant="outline" className="mt-8" arrow>About the Studio</PillLink>
+            </Reveal>
+            <FlagshipLogos />
+          </div>
         </Container>
       </section>
 
       <Audiences />
 
       <FlyThrough images={FLYING}>
-        <Eyebrow>Already at Work</Eyebrow>
-        <h2 className={`mt-4 ${TITLE_XL} text-ink`}>When people<br />depend on it,<br />it delivers.</h2>
+        <Eyebrow>Dependable</Eyebrow>
+        <h2 className={`mt-4 ${TITLE_XL} text-ink`}>Systems that<br />businesses<br />rely on</h2>
       </FlyThrough>
 
       <Products />

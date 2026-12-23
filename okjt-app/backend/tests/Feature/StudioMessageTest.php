@@ -61,12 +61,12 @@ class StudioMessageTest extends TestCase
 
     public function test_the_about_headline_changes_unless_it_was_written_in_the_dashboard(): void
     {
-        $migration = require database_path('migrations/2026_12_23_000003_about_title_outlast_the_launch.php');
+        $migration = require database_path('migrations/2026_12_23_000003_about_title_built_to_last.php');
         $set = fn (string $value) => SiteSetting::updateOrCreate(['key' => 'about_title'], ['value' => $value, 'type' => 'text', 'group' => 'about']);
 
         $set("Big platforms.\r\nOne accountable team.");
         $migration->up();
-        $this->assertSame("Big platforms.\nBuilt to outlast\nthe launch.", $this->words('about_title'));
+        $this->assertSame("Big Platforms.\nBuilt to last", $this->words('about_title'));
 
         $set('Written by Kevin');
         $migration->up();

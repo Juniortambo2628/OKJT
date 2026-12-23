@@ -5,14 +5,14 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The home page's "About" headline, stronger (Kevin, 23 December 2026). Only
+ * The home page's "About" headline, in Kevin's words (23 December 2026). Only
  * the line it replaces changes; words written in the dashboard since stay.
  */
 return new class extends Migration
 {
     public const OLD = "Big platforms.\nOne accountable team.";
 
-    public const NEW = "Big platforms.\nBuilt to outlast\nthe launch.";
+    public const NEW = "Big Platforms.\nBuilt to last";
 
     public function up(): void
     {
