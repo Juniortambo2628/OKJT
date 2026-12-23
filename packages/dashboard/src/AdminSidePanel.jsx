@@ -488,7 +488,8 @@ export function SidePanelAside({ panel }) {
 }
 
 /** Mobile: section chips that keep the active one scrolled into view. */
-function ChipRow({ panel, onPicked, className = '-mx-4 px-4' }) {
+// scroll-px-4: a snapped chip keeps the row's edge, instead of sitting on the screen's.
+function ChipRow({ panel, onPicked, className = '-mx-4 px-4 scroll-px-4' }) {
   const { iconFor } = useDashboard();
   const bold = useLook() === 'bold';
   const rowRef = useRef(null);
@@ -599,7 +600,7 @@ export function SidePanelMobileBar({ panel }) {
       : 'lg:hidden sticky top-16 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2 bg-paper/95 backdrop-blur border-b border-accent/10'}>
       {hasItems && (
         <div className="flex items-center gap-2">
-          <ChipRow panel={panel} className={manageable ? 'flex-1 min-w-0 -ml-4 pl-4 pr-1' : '-mx-4 px-4 flex-1 min-w-0'}
+          <ChipRow panel={panel} className={manageable ? 'flex-1 min-w-0 -ml-4 pl-4 pr-1 scroll-pl-4' : '-mx-4 px-4 scroll-px-4 flex-1 min-w-0'}
             onPicked={hasContent ? () => setSheet('content') : undefined} />
           {manageable && (
             <Button size="icon-sm" icon={ListChecks} aria-label={`Arrange or select ${panel.title.toLowerCase()}`}
