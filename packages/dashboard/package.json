@@ -1,6 +1,6 @@
 {
   "name": "@okjt/dashboard",
-  "version": "0.27.0",
+  "version": "0.28.0",
   "description": "Dashboard pages for OKJTech projects: page layout, hero, summary cards, floating toolbar with search and filters, side panel, lists, bulk actions, one way to save, and working together: presence, version history, sharing; the dashboard shell, sign-in pages and account menu",
   "type": "module",
   "license": "MIT",
@@ -11,6 +11,7 @@
   },
   "exports": {
     ".": "./dist/index.js",
+    "./glass.css": "./dist/glass.css",
     "./toolbar-glass.css": "./dist/toolbar-glass.css",
     "./table": "./dist/AdminDataTable.js",
     "./testing": "./dist/testing.js"

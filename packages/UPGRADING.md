@@ -1,5 +1,23 @@
 # Upgrading
 
+## 0.40 → 0.41 (dashboard 0.28)
+
+Mkreativity's dashboard look, for any dark dashboard that wants it.
+`npm i @okjt/dashboard@^0.28`. Nothing changes until you import it.
+
+**New, optional:** `@import "@okjt/dashboard/glass.css";` after the theme: cards,
+lists, menus and the toolbar become dark blurred glass, long-form dialogs solid,
+no shadows. It also sets the toolbar, control, badge and dialog-backdrop
+variables, which your own `:root` overrides. Give `shell.background` a picture,
+since glass needs something to blur. Your colours: `--okjt-glass`,
+`--okjt-glass-solid`, `--okjt-glass-line`.
+
+**The arrangement that goes with it** was already in the kit: `AdminPageLayout
+compact` with `sections`, `AdminSummaryCards variant="stats"`,
+`AdminRecordTable` with `useRowSelection`, and `TwoPaneDialog` for long forms;
+in the theme, `controls: 'pill'` and, for a light accent, `onAccent`.
+okjtech.co.ke's dashboard (`okjt-app/web/src/admin`) is a worked example.
+
 ## 0.39 → 0.40 (site 0.10)
 
 From the studio site (okjtech.co.ke), whose long pages are now two-sided rows

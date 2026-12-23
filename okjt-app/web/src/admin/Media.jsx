@@ -1,16 +1,18 @@
 import { useRef, useState } from 'react';
-import { Copy, Image as ImageIcon, Trash2, Upload } from 'lucide-react';
-import { AdminListPanel, AdminPageHero, AdminPageLayout, AdminSummaryCards, EmptyState, QueryError, useAdminAction, useFilteredItems, useSearch } from '@okjt/dashboard';
+import { Copy, ExternalLink, Film, Image as ImageIcon, Layers, Trash2, Upload } from 'lucide-react';
+import { EmptyState, QueryError, useAdminAction, useFilteredItems, useRowSelection, useSearch } from '@okjt/dashboard';
 import { notifyError, notifySuccess } from '@okjt/ui';
 import api, { errorMessage } from '../lib/api';
 import { mediaUrl } from '../lib/media';
 import { uploadFile, useMedia } from './fields';
+import { Page } from './parts';
 
-/** Everything uploaded: pictures and clips, to copy into any field or delete. */
+/** Everything uploaded: pick a picture or clip, and the bar copies its address, opens or deletes it. */
 export default function Media() {
   const query = useMedia();
   const { searchQuery } = useSearch();
-  const files = useFilteredItems(query.data ?? [], searchQuery, (f, q) => f.filename.toLowerCase().includes(q));
+  const all = query.data ?? [];
+  const files = useFilteredItems(all, searchQuery, (f, q) => f.filename.toLowerCase().includes(q));
   const input = useRef(null);
   const [uploading, setUploading] = useState(0);
 
@@ -31,50 +33,71 @@ export default function Media() {
   };
 
   const copy = async (path) => {
-    try { await navigator.clipboard.writeText(`/storage/${path}`); notifySuccess('Address copied'); } catch { notifyError('Copy didn’t work; select the address instead.'); }
+    try { await navigator.clipboard.writeText(`/storage/${path}`); notifySuccess('Address copied'); } catch { notifyError('Copy didn’t work. Open the file and copy its address there.'); }
   };
 
-  const total = (query.data ?? []).reduce((sum, f) => sum + (f.size || 0), 0);
+  const pick = useRowSelection(files, (f) => ({
+    label: f.filename,
+    actions: [
+      { id: 'copy', label: 'Copy Address', icon: Copy, onClick: () => copy(f.path), variant: 'secondary' },
+      { id: 'open', label: 'Open', icon: ExternalLink, onClick: () => window.open(mediaUrl(f.url), '_blank', 'noopener') },
+      { id: 'delete', label: 'Delete', icon: Trash2, variant: 'danger', onClick: () => remove.run(f.path) },
+    ],
+  }), { rowId: (f) => f.path });
+
+  const total = all.reduce((sum, f) => sum + (f.size || 0), 0);
+  const add = { label: 'Upload', icon: Upload, onClick: () => input.current?.click() };
+  const kinds = [
+    { id: 'all', label: 'All Files', icon: Layers, test: () => true },
+    { id: 'pictures', label: 'Pictures', icon: ImageIcon, test: (f) => f.type === 'image' },
+    { id: 'clips', label: 'Clips', icon: Film, test: (f) => f.type === 'video' },
+  ];
   return (
-    <AdminPageLayout
-      fill
-      hero={<AdminPageHero title="Media library" breadcrumb="Media library" description="Uploaded pictures are resized and converted to WebP, so pages stay light." />}
-      summary={<AdminSummaryCards columns={3} cards={[
-        { label: 'Files', value: query.data?.length ?? '—', icon: ImageIcon },
-        { label: 'Pictures', value: (query.data ?? []).filter((f) => f.type === 'image').length, icon: ImageIcon },
-        { label: 'Space used', value: `${(total / 1024 / 1024).toFixed(1)} MB`, icon: Upload },
-      ]} />}
+    <Page
+      title="Media Library"
+      description="Uploaded pictures are resized and converted to WebP, so pages stay light."
+      stats={[
+        { label: 'Files', value: query.data?.length ?? '—' },
+        { label: 'Pictures', value: query.data ? all.filter(kinds[1].test).length : '—' },
+        { label: 'Space used', value: query.data ? `${(total / 1024 / 1024).toFixed(1)} MB` : '—' },
+      ]}
       search="Search files"
-      actions={[{ id: 'upload', label: uploading ? `Uploading ${uploading}…` : 'Upload', icon: Upload, onClick: () => input.current?.click(), variant: 'primary', disabled: uploading > 0 }]}
+      onSectionChange={pick.clear}
+      selection={pick.selection}
+      actions={[{ ...add, id: 'upload', label: uploading ? `Uploading ${uploading}…` : 'Upload', variant: 'secondary', disabled: uploading > 0 }]}
+      sections={kinds.map((kind) => ({
+        id: kind.id, label: kind.label, icon: kind.icon, count: query.data ? all.filter(kind.test).length : undefined,
+        render: () => {
+          const shown = files.filter(kind.test);
+          if (query.isError) return <QueryError what="the media library" onRetry={query.refetch} error={query.error} />;
+          if (query.isLoading || !shown.length) return <EmptyState loading={query.isLoading} icon={ImageIcon} searchQuery={searchQuery} message="Nothing here yet." action={add} />;
+          return (
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+              {shown.map((f) => {
+                const on = pick.table.selectedId === f.path;
+                return (
+                  <li key={f.path}>
+                    <button type="button" aria-pressed={on} onClick={() => pick.table.onSelect(on ? null : f.path)}
+                      className={`block w-full overflow-hidden rounded-xl border text-left transition-colors ${on ? 'border-accent ring-1 ring-accent' : 'border-line hover:border-line-strong'}`}>
+                      <span className="block aspect-[4/3] bg-tone-50">
+                        {f.type === 'video'
+                          ? <video src={mediaUrl(f.url)} className="h-full w-full object-cover" muted preload="metadata" />
+                          : <img src={mediaUrl(f.url)} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                      </span>
+                      <span className="block px-3 py-2">
+                        <span className="block truncate text-xs text-body" title={f.filename}>{f.filename}</span>
+                        <span className="block text-xs text-tone-500">{f.size_formatted}</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          );
+        },
+      }))}
     >
       <input ref={input} type="file" multiple hidden accept="image/*,video/mp4" onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
-      {query.isError ? <QueryError what="the media library" onRetry={query.refetch} error={query.error} /> : (
-        <AdminListPanel plain>
-          {query.isLoading || !files.length ? (
-            <EmptyState loading={query.isLoading} icon={ImageIcon} searchQuery={searchQuery} message="Nothing uploaded yet." action={{ label: 'Upload', onClick: () => input.current?.click(), icon: Upload }} />
-          ) : (
-            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
-              {files.map((f) => (
-                <li key={f.path} className="group overflow-hidden rounded-xl border border-tone-100 bg-surface">
-                  <div className="relative aspect-square bg-tone-50">
-                    {f.type === 'video'
-                      ? <video src={mediaUrl(f.url)} className="h-full w-full object-cover" muted preload="metadata" />
-                      : <img src={mediaUrl(f.url)} alt="" loading="lazy" className="h-full w-full object-cover" />}
-                    <div className="absolute inset-x-2 bottom-2 flex justify-end gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
-                      <button type="button" onClick={() => copy(f.path)} aria-label={`Copy the address of ${f.filename}`} className="rounded-lg bg-black/70 p-2 text-white hover:text-accent"><Copy className="h-4 w-4" /></button>
-                      <button type="button" onClick={() => remove.run(f.path)} aria-label={`Delete ${f.filename}`} className="rounded-lg bg-black/70 p-2 text-white hover:text-red-400"><Trash2 className="h-4 w-4" /></button>
-                    </div>
-                  </div>
-                  <div className="px-3 py-2">
-                    <div className="truncate text-xs text-tone-700" title={f.filename}>{f.filename}</div>
-                    <div className="text-[11px] text-tone-400">{f.size_formatted}</div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </AdminListPanel>
-      )}
-    </AdminPageLayout>
+    </Page>
   );
 }

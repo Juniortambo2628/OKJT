@@ -4,6 +4,7 @@
  *
  * Field types: text, email, url, number, textarea, rich (formatted text),
  * select, switch, image, list (comma-separated → array), password, pillar.
+ * `parts` splits a long form: [{ id, label, hint, keys }], one part at a time.
  */
 import { Share2 } from 'lucide-react';
 import CrossPost from './CrossPost';
@@ -17,6 +18,13 @@ export const RESOURCES = {
     row: (p) => ({ title: p.title, subtitle: [p.type === 'flagship' ? 'Flagship' : p.client_name, p.category].filter(Boolean).join(' · '), image: p.image, badge: p.is_featured ? 'Featured' : null, link: `/projects/${p.slug}` }),
     groups: { field: 'type', label: 'Type', options: [{ id: 'client', label: 'Client projects' }, { id: 'flagship', label: 'Flagship' }] },
     initial: { type: 'client', title: '', is_active: true, is_featured: false, order: 0, technologies: [], focus_areas: [], gallery: [] },
+    parts: [
+      { id: 'basics', label: 'The Project', hint: 'Name, client and sector', keys: ['title', 'type', 'client_name', 'category', 'tagline', 'significant_figure', 'url', 'technologies', 'focus_areas'] },
+      { id: 'story', label: 'The Story', hint: 'Why, how and what changed', keys: ['description', 'problem', 'methodology', 'outcome'] },
+      { id: 'quote', label: 'Client Quote', hint: 'In their own words', keys: ['testimonial_quote', 'testimonial_author'] },
+      { id: 'pictures', label: 'Pictures', hint: 'Card, hero, logo and gallery', keys: ['image', 'bg_image', 'logo', 'gallery'] },
+      { id: 'showing', label: 'Where It Shows', hint: 'Live, featured and order', keys: ['is_active', 'is_featured', 'order'] },
+    ],
     fields: [
       { key: 'type', label: 'Type', type: 'select', options: [{ value: 'client', label: 'Client project' }, { value: 'flagship', label: 'Flagship product' }] },
       { key: 'title', label: 'Title', type: 'text', required: true },
@@ -47,6 +55,10 @@ export const RESOURCES = {
     status: { field: 'is_active', on: 'Live', off: 'Hidden' },
     row: (s) => ({ title: s.title, subtitle: [s.pillar?.title, s.category].filter(Boolean).join(' · '), image: s.image, link: `/services/${s.slug}` }),
     initial: { title: '', is_active: true, icon: 'Activity' },
+    parts: [
+      { id: 'basics', label: 'The Service', hint: 'Name, area and summary', keys: ['title', 'category', 'pillar_id', 'icon', 'description', 'is_active'] },
+      { id: 'page', label: 'Its Page', hint: 'Full description and image', keys: ['content', 'image'] },
+    ],
     fields: [
       { key: 'title', label: 'Title', type: 'text', required: true },
       { key: 'category', label: 'Category', type: 'text', hint: 'e.g. Web Development' },
@@ -63,6 +75,10 @@ export const RESOURCES = {
     status: { field: 'is_active', on: 'Live', off: 'Hidden' },
     row: (p) => ({ title: p.title, subtitle: strip(p.overview).slice(0, 90), image: p.image, link: `/our-approach/${p.slug}` }),
     initial: { title: '', is_active: true, icon: 'Activity' },
+    parts: [
+      { id: 'basics', label: 'The Principle', hint: 'Name and overview', keys: ['title', 'overview', 'icon', 'is_active'] },
+      { id: 'page', label: 'Its Page', hint: 'Full text and image', keys: ['content', 'image'] },
+    ],
     fields: [
       { key: 'title', label: 'Title', type: 'text', required: true, wide: true },
       { key: 'overview', label: 'Short overview', type: 'textarea', wide: true },
@@ -79,6 +95,10 @@ export const RESOURCES = {
     status: { field: 'is_published', on: 'Published', off: 'Draft' },
     row: (i) => ({ title: i.title, subtitle: [i.category, i.published_at && new Date(i.published_at).toLocaleDateString('en-GB')].filter(Boolean).join(' · '), image: i.image, link: `/insights/${i.slug}` }),
     initial: { title: '', is_published: false },
+    parts: [
+      { id: 'basics', label: 'The Article', hint: 'Title, topic and summary', keys: ['title', 'category', 'excerpt', 'image', 'is_published'] },
+      { id: 'text', label: 'The Text', hint: 'What people read', keys: ['content'] },
+    ],
     fields: [
       { key: 'title', label: 'Title', type: 'text', required: true, wide: true },
       { key: 'category', label: 'Topic', type: 'text' },
@@ -157,9 +177,13 @@ export const RESOURCES = {
   requests: {
     endpoint: '/consultation-requests', noun: 'enquiry', title: 'Enquiries', description: 'Briefs sent from the Contact page.',
     readOnlyCreate: true,
-    row: (r) => ({ title: `${r.first_name} ${r.last_name}`, subtitle: [r.email, r.subject, r.budget, r.timeline].filter(Boolean).join(' · '), badge: r.status, date: r.created_at }),
-    groups: { field: 'status', label: 'Status', options: [{ id: 'pending', label: 'New' }, { id: 'contacted', label: 'Contacted' }, { id: 'resolved', label: 'Resolved' }, { id: 'archived', label: 'Archived' }] },
+    row: (r) => ({ title: `${r.first_name} ${r.last_name}`, subtitle: [r.subject, r.budget, r.timeline, r.email].filter(Boolean).join(' · '), badge: r.status, date: r.created_at }),
+    groups: { field: 'status', label: 'Status', options: [{ id: 'pending', label: 'New' }, { id: 'contacted', label: 'Contacted' }, { id: 'resolved', label: 'Resolved' }, { id: 'archived', label: 'Archived' }], tone: { pending: 'wait', contacted: 'info', resolved: 'ok' } },
     initial: { status: 'pending' },
+    parts: [
+      { id: 'brief', label: 'The Brief', hint: 'What they asked for', keys: ['status', 'subject', 'message', 'budget', 'timeline'] },
+      { id: 'person', label: 'Who Sent It', hint: 'Name and email', keys: ['first_name', 'last_name', 'email'] },
+    ],
     fields: [
       { key: 'first_name', label: 'First name', type: 'text', required: true },
       { key: 'last_name', label: 'Last name', type: 'text', required: true },

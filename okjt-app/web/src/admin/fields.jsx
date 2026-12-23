@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Bold, ChevronLeft, ChevronRight, Heading2, Heading3, ImagePlus, Italic, Link2, List, ListOrdered, Loader2, Plus, Quote, Trash2, Upload, X } from 'lucide-react';
 import { AdminInput, AdminSelect, AdminTextarea, ToggleButton } from '@okjt/dashboard';
 import api, { errorMessage, unwrap } from '../lib/api';
 import { mediaUrl, isVideo } from '../lib/media';
 import { notifyError } from '@okjt/ui';
+import { useEscape } from './parts';
 
 export const inputClass = 'bg-paper text-ink placeholder:text-tone-400';
 
@@ -26,15 +28,17 @@ export function MediaPicker({ open, onClose, onPick, accept = 'image', multiple 
   const { data = [], isLoading } = useMedia(open);
   const [chosen, setChosen] = useState([]);
   useEffect(() => { if (open) setChosen([]); }, [open]);
+  useEscape(open, onClose);
   if (!open) return null;
   const choose = (path) => {
     if (!multiple) { onPick(path); onClose(); return; }
     setChosen((c) => (c.includes(path) ? c.filter((p) => p !== path) : [...c, path]));
   };
   const files = data.filter((f) => accept === 'any' || f.type === accept || (accept === 'media' && f.type !== 'file'));
-  return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4" role="dialog" aria-label="Media library" onClick={onClose}>
-      <div className="flex max-h-[85vh] w-full max-w-4xl flex-col rounded-2xl border border-tone-200 bg-surface shadow-2xl" onClick={(e) => e.stopPropagation()}>
+  // On the page itself, over the dialog it is opened from.
+  return createPortal(
+    <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label="Media library" className="flex max-h-[85vh] w-full max-w-4xl flex-col rounded-2xl border border-tone-200 bg-surface shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-tone-100 px-5 py-4">
           <h2 className="text-lg font-medium text-ink">{multiple ? 'Choose pictures from the media library' : 'Choose from the media library'}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1 text-tone-400 hover:bg-tone-100"><X className="h-5 w-5" /></button>
@@ -64,7 +68,8 @@ export function MediaPicker({ open, onClose, onPick, accept = 'image', multiple 
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

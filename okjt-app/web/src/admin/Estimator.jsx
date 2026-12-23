@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
-import { AdminCard, AdminInput, AdminPageHero, AdminPageLayout, AdminSelect, QueryError, useAdminAction, useUnsavedChangesGuard } from '@okjt/dashboard';
+import { AdminInput, AdminSelect, EmptyState, QueryError, useAdminAction, useUnsavedChangesGuard } from '@okjt/dashboard';
 import api, { unwrap } from '../lib/api';
 import { DEFAULT_ESTIMATOR, defaultAnswers, estimate, estimatorConfig, usd } from '../lib/estimator';
 import { inputClass } from './fields';
+import { Page } from './parts';
+import { confirmAction, labelCase } from '@okjt/ui';
 
 const KEY = 'estimator_config';
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -50,27 +52,24 @@ function OptionRow({ option, deadline, onChange, onRemove, canRemove }) {
 }
 
 /** One question: its words, then its answers. */
-function QuestionCard({ question, index, onChange }) {
+function Question({ question, onChange }) {
   const deadline = question.options.some((o) => o.timeline || o.rush);
   const setOption = (i, option) => onChange({ ...question, options: question.options.map((o, n) => (n === i ? option : o)) });
   const removeOption = (i) => onChange({ ...question, options: question.options.filter((_, n) => n !== i) });
   const addOption = () => onChange({ ...question, options: [...question.options, { id: `answer-${Date.now().toString(36)}`, label: 'New answer', cost: 0, weeks: 0 }] });
   return (
-    <AdminCard>
-      <div className="flex items-baseline gap-3">
-        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-tone-100 text-xs font-semibold text-tone-600">{index + 1}</span>
-        <div className="grid grid-cols-1 flex-1 gap-3 sm:grid-cols-[1fr_12rem]">
-          <AdminInput label="Question" value={question.label} onChange={(e) => onChange({ ...question, label: e.target.value })} className={inputClass} />
-          <AdminInput label="Step name" value={question.short ?? ''} onChange={(e) => onChange({ ...question, short: e.target.value })} placeholder="Shown in the progress bar" className={inputClass} />
-        </div>
+    <>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_12rem]">
+        <AdminInput label="Question" value={question.label} onChange={(e) => onChange({ ...question, label: e.target.value })} className={inputClass} />
+        <AdminInput label="Step name" value={question.short ?? ''} onChange={(e) => onChange({ ...question, short: e.target.value })} placeholder="Shown in the progress bar" className={inputClass} />
       </div>
       <ul className="mt-5 space-y-3">
         {question.options.map((option, i) => (
           <OptionRow key={option.id} option={option} deadline={deadline} onChange={(o) => setOption(i, o)} onRemove={() => removeOption(i)} canRemove={question.options.length > 2} />
         ))}
       </ul>
-      <button type="button" onClick={addOption} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-strong"><Plus className="h-4 w-4" /> Add an answer</button>
-    </AdminCard>
+      <button type="button" onClick={addOption} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-strong"><Plus className="h-4 w-4" aria-hidden="true" /> Add an Answer</button>
+    </>
   );
 }
 
@@ -80,21 +79,19 @@ function Preview({ config }) {
   const valid = useMemo(() => Object.fromEntries(config.questions.map((q) => [q.id, q.options.some((o) => o.id === answers[q.id]) ? answers[q.id] : (q.options.find((o) => o.default) ?? q.options[0]).id])), [config, answers]);
   const result = estimate(config, valid);
   return (
-    <AdminCard className="lg:sticky lg:top-20">
-      <h2 className="text-lg font-medium text-ink">Preview</h2>
-      <p className="mt-1 text-sm text-tone-500">Pick answers to see the estimate a visitor would get with these figures.</p>
-      <div className="mt-4 rounded-xl bg-tone-50 p-4" aria-live="polite">
+    <>
+      <div className="rounded-xl bg-tone-50 p-4" aria-live="polite">
         <div className="text-2xl font-light tracking-tight text-ink tabular-nums">{usd(result.low)} – {usd(result.high)}</div>
         <div className="mt-1 text-sm text-tone-600">About {result.weeksLow} to {result.weeksHigh} weeks{result.rush ? ', at a rush rate' : ''}</div>
       </div>
-      <div className="mt-4 space-y-3">
+      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {config.questions.map((q) => (
           <AdminSelect key={q.id} label={q.short || q.label} value={valid[q.id]} onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))} className={inputClass}>
             {q.options.map((o) => <option key={o.id} value={o.id}>{o.label} ({usd(num(o.cost))})</option>)}
           </AdminSelect>
         ))}
       </div>
-    </AdminCard>
+    </>
   );
 }
 
@@ -113,44 +110,46 @@ export default function Estimator() {
   const setQuestion = (i, q) => setDraft((d) => ({ ...d, questions: d.questions.map((x, n) => (n === i ? q : x)) }));
   const pct = (value) => Math.round(((value ?? 1) - 1) * 100);
 
+  const useStarting = async () => {
+    const yes = await confirmAction({ title: 'Use the starting figures?', message: 'They replace every question, price and week here. Nothing is saved until you press Save Changes.', confirmLabel: 'Use Them' });
+    if (yes) setDraft(clone(DEFAULT_ESTIMATOR));
+  };
+
   return (
-    <AdminPageLayout
-      hero={<AdminPageHero title="Cost estimator" breadcrumb="Cost estimator" description="The questions, prices and weeks behind the free estimator on the website. Changes show as soon as you save." />}
+    <Page
+      // A section for each question: once they are here the page starts afresh, on the one the address asks for.
+      key={draft ? 'ready' : 'loading'}
+      title="Cost Estimator"
+      description="The questions, prices and weeks behind the free estimator on the website."
+      stats={draft && [{ label: 'Questions', value: draft.questions.length }, { label: 'Answers', value: draft.questions.reduce((n, q) => n + q.options.length, 0) }, { label: 'Rush rate', value: `${pct(draft.rush)}%` }]}
       actions={[
-        { id: 'save', label: dirty ? 'Save changes' : 'Saved', icon: Save, onClick: () => save.run(), disabled: !dirty || save.pending, variant: 'primary' },
-        { id: 'defaults', label: 'Use starting figures', icon: RotateCcw, onClick: () => { if (window.confirm('Replace every question, price and week with the starting figures? Nothing is saved until you press Save.')) setDraft(clone(DEFAULT_ESTIMATOR)); } },
-        { id: 'view', label: 'View on site', icon: ExternalLink, onClick: () => window.open('/tools/estimate', '_blank', 'noopener') },
+        { id: 'save', label: dirty ? 'Save Changes' : 'Saved', icon: Save, onClick: () => save.run(), disabled: !dirty || save.pending, loading: save.pending, variant: 'secondary' },
+        { id: 'defaults', label: 'Use Starting Figures', icon: RotateCcw, onClick: useStarting, disabled: !draft },
+        { id: 'view', label: 'View on Site', icon: ExternalLink, onClick: () => window.open('/tools/estimate', '_blank', 'noopener') },
       ]}
-    >
-      {query.isError ? <QueryError what="the estimator" onRetry={query.refetch} error={query.error} /> : !draft ? (
-        <AdminCard><div className="h-64 animate-pulse rounded-xl bg-tone-50" /></AdminCard>
-      ) : (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-          <div className="space-y-5">
-            <AdminCard>
-              <h2 className="text-lg font-medium text-ink">How the range is worked out</h2>
-              <p className="mt-1 text-sm text-tone-500">The low end adds up the prices of the chosen answers. The high end and the rush rate are set here.</p>
-              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div>
-                  <AdminInput label="High end above the low end (%)" type="number" min={0} max={300} step={5} value={pct(draft.spread)} onChange={(e) => setDraft((d) => ({ ...d, spread: 1 + num(e.target.value) / 100 }))} className={`${inputClass} tabular-nums`} />
-                  <p className="mt-1 text-xs text-tone-500">40% turns $5,000 into $5,000 – $7,000.</p>
-                </div>
-                <div>
-                  <AdminInput label="Rush rate (%)" type="number" min={0} max={200} step={5} value={pct(draft.rush)} onChange={(e) => setDraft((d) => ({ ...d, rush: 1 + num(e.target.value) / 100 }))} className={`${inputClass} tabular-nums`} />
-                  <p className="mt-1 text-xs text-tone-500">Added when a deadline answer has “Rush rate applies”.</p>
-                </div>
-                <div>
-                  <AdminInput label="Round to the nearest (US$)" type="number" min={1} step={50} value={draft.round ?? 500} onChange={(e) => setDraft((d) => ({ ...d, round: Math.max(1, num(e.target.value)) }))} className={`${inputClass} tabular-nums`} />
-                  <p className="mt-1 text-xs text-tone-500">Ranges are rounded to this.</p>
-                </div>
-              </div>
-            </AdminCard>
-            {draft.questions.map((q, i) => <QuestionCard key={q.id} question={q} index={i} onChange={(next) => setQuestion(i, next)} />)}
-            {dirty && <p className="text-sm text-accent">You have unsaved changes. Use “Save changes” in the toolbar.</p>}
+      sections={!draft ? [{ id: 'loading', label: 'Estimator', render: () => (query.isError ? <QueryError what="the estimator" onRetry={query.refetch} error={query.error} /> : <EmptyState loading />) }] : [
+        {
+          id: 'range', label: 'The Range', description: 'The low end adds up the prices of the chosen answers. The high end and the rush rate are set here.',
+          render: () => (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+            <div>
+              <AdminInput label="High end above the low end (%)" type="number" min={0} max={300} step={5} value={pct(draft.spread)} onChange={(e) => setDraft((d) => ({ ...d, spread: 1 + num(e.target.value) / 100 }))} className={`${inputClass} tabular-nums`} />
+              <p className="mt-1 text-xs text-tone-500">40% turns $5,000 into $5,000 – $7,000.</p>
+            </div>
+            <div>
+              <AdminInput label="Rush rate (%)" type="number" min={0} max={200} step={5} value={pct(draft.rush)} onChange={(e) => setDraft((d) => ({ ...d, rush: 1 + num(e.target.value) / 100 }))} className={`${inputClass} tabular-nums`} />
+              <p className="mt-1 text-xs text-tone-500">Added when a deadline answer has “Rush rate applies”.</p>
+            </div>
+            <div>
+              <AdminInput label="Round to the nearest (US$)" type="number" min={1} step={50} value={draft.round ?? 500} onChange={(e) => setDraft((d) => ({ ...d, round: Math.max(1, num(e.target.value)) }))} className={`${inputClass} tabular-nums`} />
+              <p className="mt-1 text-xs text-tone-500">Ranges are rounded to this.</p>
+            </div>
           </div>
-          <Preview config={draft} />
-        </div>
-      )}
-    </AdminPageLayout>
+          ),
+        },
+        ...draft.questions.map((q, i) => ({ id: q.id, label: labelCase(q.short || q.label), group: 'Questions', count: q.options.length, render: () => <Question question={q} onChange={(next) => setQuestion(i, next)} /> })),
+        { id: 'preview', label: 'Preview', group: 'Try It', description: 'Pick answers to see the estimate a visitor would get with these figures.', render: () => <Preview config={draft} /> },
+      ]}
+    />
   );
 }

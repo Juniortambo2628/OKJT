@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./okjt-theme.css";
 @import "@okjt/site/studio.css";
+@import "@okjt/dashboard/glass.css";
 
 /* Let Tailwind see the kit's class names. */
 @source "../../../packages/ui/dist";
@@ -19,9 +20,6 @@
   --okjt-auth-placeholder: #7a6a4c;
   /* Shadows on the public pages: black, not the (light) ink. */
   --okjt-shadow: #000000;
-  /* The dashboard's floating toolbar: cream, like its cards. */
-  --okjt-toolbar-bg: rgba(246, 238, 219, 0.96);
-  --okjt-toolbar-border: rgba(255, 250, 235, 0.7);
 }
 
 html {
@@ -205,42 +203,6 @@ footer a:hover > img { filter: none; }
 }
 
 @layer components {
-  /* The dashboard's cards: solid cream with dark brown words, on the
-     near-black page. Inside one the theme's colours flip, so every text,
-     line, field and pill in it reads dark on cream. */
-  .admin-theme :is([class~="bg-surface"], [class~="bg-surface/50"], [class~="bg-surface/80"], [class~="bg-surface/90"], [class~="bg-surface/95"], .admin-floating-toolbar) {
-    --color-ink: #1d160d;
-    --color-body: #3b2f1f;
-    --color-soft: #57472f;
-    --color-muted: #75654a;
-    --color-faint: #96866a;
-    --color-accent: #8a6526;
-    --color-accent-strong: #6e4f1c;
-    --color-accent-dark: #5a4016;
-    --color-accent-soft: #b08a4c;
-    --color-line: #e3d6b9;
-    --color-line-strong: #cdbb96;
-    --color-tint: #efe4cb;
-    --color-paper: #f6eedb;
-    --color-paper-warm: #efe4cb;
-    --color-surface: #fbf6ea;
-    --color-tone-50: #f6eedb;
-    --color-tone-100: #efe4cb;
-    --color-tone-200: #e3d6b9;
-    --color-tone-300: #cdbb96;
-    --color-tone-400: #96866a;
-    --color-tone-500: #75654a;
-    --color-tone-600: #57472f;
-    --color-tone-700: #3b2f1f;
-    --color-tone-800: #2a2116;
-    --color-tone-900: #1d160d;
-    --color-fill: #241c11;
-    --color-fill-hover: #3a2e1d;
-    --color-on-ink: #f3d9a0;
-    --color-positive: #4d6b2e;
-    --color-positive-dark: #3b5323;
-    --color-action: #241c11;
-  }
   /* The public pages' cards and forms: Mkreativity's dark blurred glass
      (Kevin, 23 December 2026), over the page's dim photo. Fields are dark,
      buttons are the cream one. Also the kit's own cards (.okjt-card). */
@@ -323,11 +285,7 @@ footer a:hover > img { filter: none; }
 .prose-okjt code { background: var(--color-surface); padding: 0.1em 0.35em; border-radius: 0.35em; }
 
 /* ---- The dashboard (DashboardShell sets .admin-theme on <html>) ---- */
-/* Cards, lists, dialogs, menus and the toolbar are cream with dark brown
-   words (the colour flip above, on every surface); buttons in them are
-   dark brown so they show. The page and sidebar stay dark. */
-.admin-theme [class~="bg-surface"] { box-shadow: 0 20px 50px -30px rgb(0 0 0 / 0.9); }
-.admin-theme .admin-floating-toolbar button[class*="bg-surface"] { background: #fbf6ea; }
+/* Its look is Mkreativity's blurred glass, from the kit (glass.css). */
 .admin-theme :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;

@@ -1,0 +1,47 @@
+/*
+ * @okjt/dashboard/glass.css: the dashboard as dark blurred glass, lifted from
+ * Mkreativity. For dark themes. Import it once, after the kit's theme:
+ *
+ *   @import "@okjt/dashboard/glass.css";
+ *
+ * Cards, lists, menus and the toolbar let the page's background through,
+ * blurred; the long-form dialog is solid, so nothing runs behind its words.
+ * Set the background on the shell (`shell.background`): glass needs something
+ * to blur. No shadows. Solid for people who ask for less transparency.
+ *
+ * Colours (defaults are Mkreativity's deep brown), on .admin-theme or :root:
+ *   --okjt-glass          the glass                 rgb(28 23 15 / 0.55)
+ *   --okjt-glass-solid    dialogs, and the fallback #1c170f
+ *   --okjt-glass-line     the edge of a card        rgb(255 250 235 / 0.12)
+ *   --okjt-toolbar-bg, --okjt-toolbar-border, --okjt-control-fill,
+ *   --okjt-control-on-fill, --okjt-badge-risk, --okjt-badge-info,
+ *   --okjt-dialog-backdrop   as elsewhere in the kit
+ */
+:where(:root) {
+  --okjt-toolbar-bg: rgb(20 15 9 / 0.92);
+  --okjt-toolbar-border: rgb(255 250 235 / 0.16);
+  --okjt-control-fill: #f3ead5;
+  --okjt-control-on-fill: #1d160d;
+  --okjt-badge-risk: #f0876d;
+  --okjt-badge-info: #8fb8e0;
+  --okjt-dialog-backdrop: rgb(0 0 0 / 0.6);
+}
+.admin-theme :is([class~="bg-surface"], [class~="bg-surface/50"], [class~="bg-surface/80"], [class~="bg-surface/90"], [class~="bg-surface/95"]) {
+  --color-surface: var(--okjt-glass, rgb(28 23 15 / 0.55));
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  border-color: var(--okjt-glass-line, rgb(255 250 235 / 0.12)) !important;
+  box-shadow: none;
+}
+.admin-theme [role="dialog"][class~="bg-surface"] {
+  background: var(--okjt-glass-solid, #1c170f);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .admin-theme :is([class~="bg-surface"], [class~="bg-surface/50"], [class~="bg-surface/80"], [class~="bg-surface/90"], [class~="bg-surface/95"]) {
+    --color-surface: var(--okjt-glass-solid, #1c170f);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
