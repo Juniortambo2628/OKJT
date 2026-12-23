@@ -72,6 +72,8 @@ describe('DetailDialog, opened from a FolderCard', () => {
     expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(screen.getByRole('tab', { name: 'Try It' })).toHaveAttribute('aria-selected', 'true')
+    // As tall as the dialog has room for, not a phone's full height.
+    expect(screen.getByRole('group', { name: 'Example: signing' }).className).toMatch(/!aspect-auto h-\[min\(/)
     expect(screen.getByRole('group', { name: 'Example: signing' })).toContainElement(screen.getByRole('button', { name: 'Sign' }))
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('dialog')).toBeNull()
