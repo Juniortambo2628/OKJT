@@ -22,10 +22,12 @@ import { toolbarBottomClass } from './tabBar.js';
  * @param {Array}  [actions]   [{ id, label, icon, onClick | href, download?, variant: primary|secondary|danger, disabled? }]
  *                             — the first two (four without search/filters) show; the rest go under More
  * @param {object} [selection] { count, total, onSelectAll, onDeselectAll, actions } — while count > 0
- *                             the bar shows the selection and its actions instead
+ *                             the bar shows the selection and its actions instead; `label` names one
+ *                             picked row (useRowSelection) in place of the count
  * @param {object}    [picker]   What the page is about: { label, value, options, onChange } (AdminToolbarPicker)
  * @param {node}      [status]   What is happening now, first on the bar (AdminToolbarStatus); statusLabel names it
  *                              on the button that brings a hidden bar back
+ * @param {boolean}   [mainLabel] The filled action (variant 'primary') keeps its words on phones
  * @param {ReactNode} [children] Custom controls, before the actions
  * @param {string} [savedViewsKey] Where saved views are kept (default: per page)
  */
@@ -47,12 +49,12 @@ function ActionLink({ action, ...props }) {
   return action.download ? <a href={action.href} download {...props} /> : <Link to={action.href} {...props} />;
 }
 
-function Action({ action, compact }) {
+function Action({ action, compact, words = false }) {
   const className = `inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed ${actionClass[action.variant || 'secondary']}`;
   const content = (
     <>
       <DashboardIcon icon={action.icon} />
-      <span className={compact ? 'sr-only' : 'hidden sm:inline'}>{action.label}</span>
+      <span className={compact ? 'sr-only' : words ? undefined : 'hidden sm:inline'}>{action.label}</span>
     </>
   );
   return action.href ? (
@@ -126,7 +128,7 @@ function FiltersMenu({ filters, search, storageKey }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition border ${active ? 'border-accent/40 bg-action/15 text-ink' : 'border-contrast/10 bg-contrast/5 text-body hover:bg-contrast/10'}`}
+        className={`okjt-btn okjt-btn-outline inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition border ${active ? 'border-accent/40 bg-action/15 text-ink' : 'border-contrast/10 bg-contrast/5 text-body hover:bg-contrast/10'}`}
       >
         <Named name="filters" fallback={SlidersHorizontal} />
         <span className="hidden sm:inline">Filters</span>
@@ -171,7 +173,7 @@ function MoreMenu({ actions }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label="More actions"
-        className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold border border-contrast/10 bg-contrast/5 text-body hover:bg-contrast/10 transition"
+        className="okjt-btn okjt-btn-outline inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold border border-contrast/10 bg-contrast/5 text-body hover:bg-contrast/10 transition"
       >
         <Named name="more" fallback={MoreHorizontal} />
         <span className="hidden sm:inline">More</span>
@@ -204,10 +206,14 @@ function MoreMenu({ actions }) {
 
 const Divider = () => <div aria-hidden="true" className="hidden sm:block w-px h-6 bg-contrast/10 mx-0.5" />;
 
-export default function BoldToolbar({ search, filters = [], view, actions = [], selection, children, savedViewsKey, picker, status = null, statusLabel = '' }) {
+export default function BoldToolbar({ search, filters = [], view, actions = [], selection, children, savedViewsKey, picker, status = null, statusLabel = '', mainLabel = false }) {
   const [visible, setVisible] = useState(true);
   const searchRef = useRef(null);
-  const selecting = selection && selection.count > 0;
+  const selecting = selection && (selection.count > 0 || !!selection.label);
+  const clear = selection?.onDeselectAll || selection?.onClear;
+  // Picking a row brings a hidden bar back: that is where its actions are.
+  const picked = selection?.label || null;
+  useEffect(() => { if (picked) setVisible(true); }, [picked]);
   const storageKey = savedViewsKey || `okjt.views.${typeof window === 'undefined' ? '' : window.location.pathname}`;
 
   // "/" focuses the page's search, unless typing somewhere already.
@@ -253,10 +259,12 @@ export default function BoldToolbar({ search, filters = [], view, actions = [], 
           transition={{ type: 'spring', stiffness: 320, damping: 28 }}
           className={`${position} w-max max-w-[calc(100vw-1rem)] lg:max-w-[calc(100vw_-_var(--okjt-sidebar-w,16rem)_-_2rem)]`}
         >
-          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 rounded-2xl border border-tone-100 bg-paper-warm/90 p-1.5 sm:p-2 shadow-[0_16px_48px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 rounded-2xl border border-tone-100 p-1.5 sm:p-2 shadow-[0_16px_48px_rgba(0,0,0,0.55)] backdrop-blur-xl admin-bold-toolbar"
+            style={{ background: 'var(--okjt-toolbar-bg, color-mix(in oklab, var(--color-paper-warm) 90%, transparent))', borderColor: 'var(--okjt-toolbar-border, var(--color-tone-100))' }}
+          >
             {selecting ? (
               <>
-                <span className="px-2 text-sm font-semibold text-ink whitespace-nowrap">{selection.count} selected</span>
+                <span className={selection.label ? 'w-full truncate px-2 text-center text-sm font-semibold text-ink sm:w-auto sm:max-w-[16rem] sm:text-left' : 'px-2 text-sm font-semibold text-ink whitespace-nowrap'} aria-live={selection.label ? 'polite' : undefined}>{selection.label || `${selection.count} selected`}</span>
                 {selection.onSelectAll && (
                   <button
                     type="button"
@@ -267,10 +275,10 @@ export default function BoldToolbar({ search, filters = [], view, actions = [], 
                   </button>
                 )}
                 <Divider />
-                {(selection.actions || []).map((action) => <Action key={action.id} action={action} />)}
+                {(selection.actions || []).filter((action) => !action.hidden).map((action) => <Action key={action.id} action={action} words={!!selection.label} />)}
                 <button
                   type="button"
-                  onClick={selection.onDeselectAll}
+                  onClick={clear}
                   aria-label="Clear selection"
                   title="Clear selection"
                   className="rounded-xl p-2 text-soft hover:bg-contrast/[0.06] hover:text-ink transition"
@@ -319,7 +327,7 @@ export default function BoldToolbar({ search, filters = [], view, actions = [], 
                 )}
                 {hasLeading && (children || actions.length > 0) && <Divider />}
                 {children}
-                {primary.map((action) => <Action key={action.id} action={action} />)}
+                {primary.map((action) => <Action key={action.id} action={action} words={mainLabel && action.variant === 'primary'} />)}
                 {overflow.length > 0 && <MoreMenu actions={overflow} />}
               </>
             )}

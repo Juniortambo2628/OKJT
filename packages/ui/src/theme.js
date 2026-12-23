@@ -152,7 +152,7 @@ const PILL_CONTROLS = `.okjt-btn {
   border: 1px solid color-mix(in srgb, var(--color-contrast) 26%, transparent);
 }
 .okjt-btn-outline:hover:not(:disabled) { background: color-mix(in srgb, var(--color-contrast) 12%, transparent); }
-.admin-floating-toolbar { border-radius: 1.75rem; }
+.admin-floating-toolbar, .admin-bold-toolbar { border-radius: 1.75rem; }
 .okjt-btn-danger svg { color: var(--okjt-badge-risk, #dc2626); }`;
 
 function checkUnknown(colors, where) {

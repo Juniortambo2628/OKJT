@@ -1,5 +1,27 @@
 # Upgrading
 
+## 0.41 → 0.42 (dashboard 0.29, ui 0.12.2)
+
+The 'bold' look (dark dashboards) can take Mkreativity's arrangement too, for
+Najenga. `npm i @okjt/dashboard@^0.29 @okjt/ui@^0.12.2`.
+
+**New, optional (bold look):**
+
+- `AdminPageLayout compact`: the title and the figures in one row over the card,
+  with a narrower side panel. With `sections`, or `AdminSectionCard` and `fill`,
+  a page is one card that fits the screen. Set it once in `componentDefaults`:
+  `PageLayout: { variant: 'bold', compact: true }`.
+- The toolbar's `mainLabel`: the filled action keeps its words on phones.
+- The toolbar's `selection` can name one picked row (`label`, `onClear`): its
+  actions show with their words, and a hidden bar comes back.
+  `useRowSelection`'s selection works as it is.
+- `--okjt-toolbar-bg` and `--okjt-toolbar-border` colour the bold toolbar, as they
+  do the plain one; `controls: 'pill'` rounds it, its Filters and More buttons,
+  and an empty state's button (`EmptyState variant="card"`).
+
+**Fixed, nothing to do:** on a phone, the side panel's first chip keeps the
+page's margin instead of sitting on the edge of the screen.
+
 ## 0.40 → 0.41 (dashboard 0.28)
 
 Mkreativity's dashboard look, for any dark dashboard that wants it.

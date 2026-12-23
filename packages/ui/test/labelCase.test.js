@@ -50,5 +50,6 @@ test("theme.controls: 'pill' styles the buttons; without it nothing is added", (
   const theme = { colors: Object.fromEntries(Object.keys(COLOR_TOKENS).map((name) => [name, '#123456'])) };
   assert.doesNotMatch(compileTheme({ theme }), /okjt-btn/);
   assert.match(compileTheme({ theme: { ...theme, controls: 'pill' } }), /\.okjt-btn-outline \{/);
+  assert.match(compileTheme({ theme: { ...theme, controls: 'pill' } }), /\.admin-bold-toolbar \{ border-radius/);
   assert.throws(() => compileTheme({ theme: { ...theme, controls: 'round' } }), /theme\.controls must be one of/);
 });
