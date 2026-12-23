@@ -1,5 +1,27 @@
 # Upgrading
 
+## 0.42 → 0.43 (ui 0.12.3, dashboard 0.29.1)
+
+A dashboard can have a dark (or light) look people switch to, from Naoa.
+`npm i @okjt/ui@^0.12.3 @okjt/dashboard@^0.29.1`, then `npx okjt-theme`.
+
+**New, optional, in `theme.dashboard`:**
+
+- `dark: { colors }` (or `light`): the dashboard's colours in the other mode, over
+  the site's own in that mode (`dark: true` takes those as they are). It needs
+  `theme.dark`. The mode comes from the same choice as the site's
+  (`ThemeToggle`, `data-theme` on `<html>`), and `okjt-theme --check-contrast`
+  checks it. Without it, a dashboard keeps one look in both modes, as before.
+- `controls: 'pill'`: the two button designs on the dashboard only, for a project
+  whose public pages have their own buttons.
+
+**Fixed, nothing to do:** `AdminModal` is announced as a dialog, by its title
+(`role="dialog"`), and with `glass.css` it and the confirm box are solid like the
+other dialogs. Tests that look for a dialog by role now find it; one that expected
+none while an `AdminModal` was open needs a name (`getByRole('dialog', { name })`).
+`TwoPaneDialog` (and `TwoPaneForm`) are drawn on the page's body, so one opened from a
+glass card fills the screen instead of the card.
+
 ## 0.41 → 0.42 (dashboard 0.29, ui 0.12.2)
 
 The 'bold' look (dark dashboards) can take Mkreativity's arrangement too, for
