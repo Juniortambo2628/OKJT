@@ -162,7 +162,7 @@ export default function Home() {
         <Container>
           <Reveal className="mx-auto max-w-5xl text-center">
             <Eyebrow>About OKJTech</Eyebrow>
-            <h2 className={`mt-4 ${TITLE_XL} text-ink`}>{linesOf(setting('about_title', 'Big platforms.\nOne accountable team.'))}</h2>
+            <h2 className={`mt-4 ${TITLE_XL} text-ink`}>{linesOf(setting('about_title', 'Big platforms.\nBuilt to outlast\nthe launch.'))}</h2>
             <p className="mx-auto mt-8 max-w-2xl text-base leading-relaxed text-body sm:text-lg">{strip(setting('about_story', STORY))}</p>
             <PillLink to="/about" variant="outline" className="mt-8" arrow>About the Studio</PillLink>
           </Reveal>
@@ -173,8 +173,8 @@ export default function Home() {
       <Audiences />
 
       <FlyThrough images={FLYING}>
-        <Eyebrow>How it’s run</Eyebrow>
-        <h2 className={`mt-4 ${TITLE_XL} text-ink`}>Ready for<br />the day it<br />has to work.</h2>
+        <Eyebrow>Already at Work</Eyebrow>
+        <h2 className={`mt-4 ${TITLE_XL} text-ink`}>When people<br />depend on it,<br />it delivers.</h2>
       </FlyThrough>
 
       <Products />

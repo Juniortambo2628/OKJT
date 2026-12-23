@@ -58,4 +58,18 @@ class StudioMessageTest extends TestCase
         $this->assertSame(self::LIVE['hero_rotating_words'], $this->words('hero_rotating_words'));
         $this->assertSame('Written by Kevin', $this->words('hero_title_line2'));
     }
+
+    public function test_the_about_headline_changes_unless_it_was_written_in_the_dashboard(): void
+    {
+        $migration = require database_path('migrations/2026_12_23_000003_about_title_outlast_the_launch.php');
+        $set = fn (string $value) => SiteSetting::updateOrCreate(['key' => 'about_title'], ['value' => $value, 'type' => 'text', 'group' => 'about']);
+
+        $set("Big platforms.\r\nOne accountable team.");
+        $migration->up();
+        $this->assertSame("Big platforms.\nBuilt to outlast\nthe launch.", $this->words('about_title'));
+
+        $set('Written by Kevin');
+        $migration->up();
+        $this->assertSame('Written by Kevin', $this->words('about_title'));
+    }
 }
