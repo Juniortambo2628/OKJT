@@ -96,7 +96,16 @@ Tokens the mode leaves out keep their value. The mode shows on devices set to
 it (`followSystem: false`: only when the visitor asks), and a visitor's choice
 wins either way. Each mode declares `color-scheme: only <mode>`, so the
 browser shows the project's colours and adds none of its own. A
-`theme.dashboard` keeps its own colours in both modes.
+`theme.dashboard` keeps its own colours in both modes, unless it has the other
+mode too:
+
+```js
+dashboard: {
+  colors: { … },                 // the dashboard, in the page's first mode
+  dark: { colors: { … } },       // and in the other, over theme.dark; `true` for theme.dark as it is
+  controls: 'pill',              // the two button designs, on the dashboard only
+}
+```
 
 Put the head lines in the page's `<head>`, before the stylesheets (in
 `index.html`, or the Blade layout for Inertia):

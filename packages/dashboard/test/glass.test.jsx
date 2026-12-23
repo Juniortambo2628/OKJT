@@ -19,4 +19,8 @@ describe('glass.css (lifted from Mkreativity)', () => {
     expect(screen.getByRole('dialog').matches(selectors[1])).toBe(true)
     document.documentElement.classList.remove('admin-theme')
   })
+  it('a long form opened from a card is not held inside its glass', () => {
+    render(<AdminSectionCard title="Places"><TwoPaneDialog open title="Edit" sections={[{ id: 'a', label: 'A' }]} active="a" onSelect={() => {}} onClose={() => {}}>Form</TwoPaneDialog></AdminSectionCard>)
+    expect(document.querySelector('[data-section-card]').contains(screen.getByRole('dialog'))).toBe(false)
+  })
 })

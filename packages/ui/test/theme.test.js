@@ -146,3 +146,29 @@ test('onAccent is white unless set, and a mode can set its own', () => {
   const css = compileTheme({ theme: { colors, dark: { colors: { accent: '#ffd300', onAccent: '#0e0e0e' } } } });
   assert.match(css, /:root\[data-theme="dark"\] \{[^}]*--color-on-accent: #0e0e0e;/);
 });
+
+test('theme.dashboard.controls styles the dashboard\'s buttons only', () => {
+  const css = compileTheme({ theme: { colors, dashboard: { colors: { paper: '#222222' }, controls: 'pill' } } });
+  const rules = css.split('\n').filter((l) => /\{/.test(l) && /okjt-btn|toolbar/.test(l));
+  assert.ok(rules.length > 5);
+  for (const rule of rules) for (const sel of rule.split('{')[0].split(',')) assert.match(sel.trim(), /^\.admin-theme \./);
+  // Every rule of the site-wide option is there.
+  const all = compileTheme({ theme: { colors, controls: 'pill' } });
+  assert.equal(css.match(/\.admin-theme \./g).length, all.match(/(^|, )\.(okjt-btn|admin-)/gm).length);
+  assert.doesNotMatch(compileTheme({ theme: { colors, dashboard: { colors: { paper: '#222222' } } } }), /okjt-btn/);
+  assert.throws(() => defineConfig({ theme: { colors, dashboard: { colors: {}, controls: 'round' } } }), /theme.dashboard.controls must be one of/);
+});
+
+test('theme.dashboard.dark gives the dashboard its own dark colours', () => {
+  const theme = { colors, followSystem: false, dark: { colors: { paper: '#000000', accent: '#dda77b' } }, dashboard: { colors: { accent: '#2b221c', paper: '#ffffff' }, dark: { colors: { paper: '#111111' } } } };
+  const css = compileTheme({ theme });
+  const dark = css.split(':root.admin-theme[data-theme="dark"] {')[1];
+  assert.match(dark, /--color-paper: #111111;/);
+  assert.match(dark, /--color-accent: #dda77b;/, 'a colour the dashboard only set for light goes back to the dark mode\'s');
+  assert.match(dark, /color-scheme: only dark;/);
+  assert.doesNotMatch(css, /@media \(prefers-color-scheme/);
+  assert.match(compileTheme({ theme: { ...theme, followSystem: true } }), /:root\.admin-theme:not\(\[data-theme="light"\]\)/);
+  assert.match(compileTheme({ theme: { ...theme, dashboard: { ...theme.dashboard, dark: true } } }).split('admin-theme[data-theme="dark"]')[1], /--color-paper: #000000;/);
+  assert.throws(() => defineConfig({ theme: { colors, dashboard: { colors: {}, dark: true } } }), /needs theme.dark/);
+  assert.throws(() => defineConfig({ theme: { ...theme, dashboard: { colors: {}, dark: { colors: { brand: '#000' } } } } }), /theme.dashboard.dark.colors has unknown brand/);
+});

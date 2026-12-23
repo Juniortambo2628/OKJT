@@ -164,6 +164,13 @@ export function checkContrast(config) {
   if (theme.dashboard) {
     const colors = { ...theme.colors, ...theme.dashboard.colors };
     results.push(...checkSet(colors, [...KIT_PAIRS, ...(theme.contrastPairs ?? []), ...(theme.dashboard.contrastPairs ?? [])], 'dashboard'));
+    // The dashboard's other mode: the site's in that mode, with the dashboard's over it.
+    const mode = theme.dashboard.otherMode;
+    if (mode) {
+      const both = { ...theme.colors, ...theme[mode.mode].colors, ...mode.colors };
+      const extra = theme.dashboard[mode.mode].contrastPairs ?? [];
+      results.push(...checkSet(both, [...KIT_PAIRS, ...(theme.contrastPairs ?? []), ...extra], `dashboard ${mode.mode}`, 'dashboard'));
+    }
   }
   return results;
 }

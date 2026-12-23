@@ -73,6 +73,23 @@ export function defineConfig(config) {
     if (!theme.dashboard.colors) throw new Error('okjt config: theme.dashboard needs colors');
     checkUnknown(theme.dashboard.colors, 'theme.dashboard.colors');
     dashboard = { ...theme.dashboard, colors: { ...theme.dashboard.colors, ...(theme.dashboard.colors.tone ? { tone: resolveTone(theme.dashboard.colors.tone) } : {}) } };
+    checkControls(theme.dashboard.controls, 'theme.dashboard.controls');
+    // theme.dashboard.dark / .light: the dashboard's colours in the page's
+    // other mode. `true` takes that mode's own colours as they are.
+    if (theme.dashboard.dark && theme.dashboard.light) throw new Error('okjt config: set theme.dashboard.dark or theme.dashboard.light, not both');
+    const other = theme.dashboard.dark ? 'dark' : theme.dashboard.light ? 'light' : null;
+    if (other) {
+      if (!theme[other]) throw new Error(`okjt config: theme.dashboard.${other} needs theme.${other}`);
+      const given = theme.dashboard[other];
+      if (given !== true && !given.colors) throw new Error(`okjt config: theme.dashboard.${other} needs colors (or true, for theme.${other}'s own)`);
+      const own = given === true ? {} : given.colors;
+      checkUnknown(own, `theme.dashboard.${other}.colors`);
+      // Whatever the dashboard sets for its first mode must not show in the other.
+      const kept = Object.keys(dashboard.colors).filter((name) => name !== 'tone');
+      const back = Object.fromEntries(kept.map((name) => [name, theme[other].colors?.[name] ?? colors[name]]));
+      const tone = own.tone ?? (dashboard.colors.tone ? theme[other].colors?.tone ?? theme.colors.tone : undefined);
+      dashboard.otherMode = { mode: other, colors: { ...back, ...own, ...(tone ? { tone: resolveTone(tone) } : {}) } };
+    }
   }
 
   // theme.colorScheme: what `colors` is ('light' or 'dark'), written as CSS
@@ -155,6 +172,16 @@ const PILL_CONTROLS = `.okjt-btn {
 .admin-floating-toolbar, .admin-bold-toolbar { border-radius: 1.75rem; }
 .okjt-btn-danger svg { color: var(--okjt-badge-risk, #dc2626); }`;
 
+/** The same rules, for the dashboard only (`theme.dashboard.controls`). */
+const DASHBOARD_PILL_CONTROLS = PILL_CONTROLS.split('\n')
+  .map((line) => (line.startsWith('.') ? line.replace(/(^|, )\./g, '$1.admin-theme .') : line)).join('\n');
+
+function checkControls(value, where) {
+  if (value != null && !CONTROLS.includes(value)) {
+    throw new Error(`okjt config: ${where} must be one of ${CONTROLS.map((c) => `'${c}'`).join(', ')} (got ${value})`);
+  }
+}
+
 function checkUnknown(colors, where) {
   const known = [...Object.keys(COLOR_TOKENS), ...Object.keys(OPTIONAL_COLOR_TOKENS), 'tone'];
   const unknown = Object.keys(colors).filter((name) => !known.includes(name));
@@ -211,10 +238,10 @@ export function compileTheme(config) {
   // theme.controls: 'pill' gives every kit button, toolbar control and badge one
   // of two designs, filled or outlined, at one height. Left out, buttons keep
   // the look they have always had.
-  if (theme.controls != null && !CONTROLS.includes(theme.controls)) {
-    throw new Error(`okjt config: theme.controls must be one of ${CONTROLS.map((c) => `'${c}'`).join(', ')} (got ${theme.controls})`);
-  }
+  // theme.dashboard.controls does the same for the dashboard alone.
+  checkControls(theme.controls, 'theme.controls');
   if (theme.controls === 'pill') lines.push(PILL_CONTROLS, '');
+  else if (theme.dashboard?.controls === 'pill') lines.push(DASHBOARD_PILL_CONTROLS, '');
 
   // theme.colorScheme with no second mode: the page's scheme, as set.
   if (theme.colorScheme && !colorMode) lines.push(':root {', `  color-scheme: ${theme.colorScheme};`, '}', '');
@@ -240,6 +267,14 @@ export function compileTheme(config) {
     lines.push(':root.admin-theme {', ...colorLines(theme.dashboard.colors));
     if (theme.dashboard.colorScheme) lines.push(`  color-scheme: ${theme.dashboard.colorScheme};`);
     lines.push('}', '');
+    if (theme.dashboard.otherMode) {
+      const { mode, colors } = theme.dashboard.otherMode;
+      // Without followSystem, or with a choice made, the mode is on <html>.
+      lines.push(`:root.admin-theme[${COLOR_MODE_ATTRIBUTE}="${mode}"] {`, ...colorLines(colors), `  color-scheme: only ${mode};`, '}', '');
+      if (colorMode?.followSystem) {
+        lines.push(`@media (prefers-color-scheme: ${mode}) {`, `  :root.admin-theme:not([${COLOR_MODE_ATTRIBUTE}="${colorMode.base}"]) {`, ...[...colorLines(colors), `  color-scheme: only ${mode};`].map((l) => `  ${l}`), '  }', '}', '');
+      }
+    }
   }
   return lines.join('\n');
 }

@@ -113,3 +113,14 @@ test('accent buttons are checked with onAccent, so a dark mode with a light acce
   assert.equal(row.fg, '#0e0e0e');
   assert.equal(row.ok, true);
 });
+
+test("the dashboard's other mode is checked, over the site's colours in that mode", () => {
+  const dark = { paper: '#111111', surface: '#1c1c1c', tint: '#161616', ink: '#ffffff', body: '#e5e5e5', soft: '#bbbbbb', accent: '#e0a878', onAccent: '#111111', onInk: '#111111', fill: '#f5f5f5', panel: '#000000' };
+  const at = (dashboard) => checkContrast({ theme: { colors: readable, dark: { colors: dark }, dashboard: { colors: { accent: '#222222' }, ...dashboard } } })
+    .filter((r) => r.where === 'dashboard dark');
+  assert.equal(at({}).length, 0, 'only when the dashboard has one');
+  const own = at({ dark: { colors: { paper: '#0a0a0a' }, contrastPairs: [['Hints', 'faint', 'paper', 4.5]] } });
+  const body = own.find((r) => r.what === 'Body text on the page');
+  assert.deepEqual([body.fg, body.bg], ['#e5e5e5', '#0a0a0a']);
+  assert.ok(own.some((r) => r.what === 'Hints'), 'with its own pairs');
+});
