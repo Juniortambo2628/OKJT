@@ -55,7 +55,7 @@ function ContactForm() {
   });
 
   return (
-          <div id="form" className="glass-strong rounded-[2rem] p-6 sm:p-10">
+          <div id="form" className="scroll-mt-28 glass-strong rounded-[2rem] p-6 sm:p-10">
             {sent ? (
               <div className="py-12 text-center" role="status">
                 <CheckCircle2 className="mx-auto h-12 w-12 text-positive" aria-hidden="true" />
@@ -121,15 +121,10 @@ export default function Contact() {
         title: 'Share what <br />needs building.',
         text: 'Describe the platform, the people it should serve and the timeline. Every brief receives a reply with next steps.',
         breadcrumbs: [{ to: '/', label: 'Home' }, { label: 'Contact' }],
+        cta: { to: '#brief', label: 'Write Your Brief' },
         secondary: contact.booking ? { to: '/book', label: 'Book a Call' } : undefined,
       }}
-      glance={[
-        [contact.email, 'email'],
-        [contact.phone, 'phone'],
-        [contact.address, 'studio'],
-        ['2 days', 'to a proposal'],
-      ]}
-      label="Getting in touch"
+      closing={false}
       chapters={[
         {
           id: 'brief',
@@ -139,9 +134,9 @@ export default function Contact() {
           intro: 'Who will use it, what it should do, and when you need it. A few lines is enough to start.',
           aside: <ContactForm />,
           steps: [
-            { title: 'Email', text: contact.email },
-            { title: 'Phone', text: contact.phone },
-            { title: 'Studio', text: contact.address },
+            { title: contact.email, text: 'Email', to: `mailto:${contact.email}` },
+            { title: contact.phone, text: 'Phone', to: `tel:${String(contact.phone).replace(/[^+\d]/g, '')}` },
+            { title: contact.address, text: 'Studio' },
             ...(contact.booking ? [{ title: 'Book a call', text: 'Twenty minutes on video, at a time that suits you.', to: '/book' }] : []),
           ],
           tip: 'Prefer email? Write to ' + contact.email + ' and the brief is read the same day.',
@@ -152,6 +147,7 @@ export default function Contact() {
           when: 'After you send it',
           title: 'What happens next',
           intro: 'The same short path for every project, from brief to proposal.',
+          numbered: true,
           steps: [...HOW_IT_STARTS, { title: 'The full process', text: 'Payment milestones, paying from abroad, and support after launch.', to: '/how-we-work' }],
           details: ['A technical and financial proposal within two business days', 'Clear stages and a realistic path to launch', 'One point of contact from start to finish'],
           detailsLabel: 'What you receive',

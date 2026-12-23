@@ -46,7 +46,7 @@ export function WhatsAppButton() {
   const { enabled, setting } = useSettings();
   // On a phone the studio pages' figures reach the bottom corner of the first
   // screen, so there the button waits until the page is scrolled.
-  const studio = /^\/($|about|services|projects)/.test(useLocation().pathname);
+  const studio = !useLocation().pathname.startsWith('/admin');
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const check = () => setScrolled(window.scrollY > window.innerHeight * 0.3);

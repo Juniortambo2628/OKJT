@@ -21,8 +21,8 @@ function sections(html) {
 
 /**
  * A legal document written in the dashboard (Site settings → Legal
- * documents), as a journey: each heading a chapter, the other documents
- * as the toolkit.
+ * documents), each heading a part of the page, then the other
+ * documents.
  */
 export default function Legal({ title, settingKey }) {
   const { setting, isLoading } = useSettings();
@@ -55,23 +55,22 @@ export default function Legal({ title, settingKey }) {
         media: setting('hero_legal_media') || DEFAULT_HERO,
         eyebrow: 'Legal',
         title,
-        text: ownTitle?.text,
+        text: `${ownTitle?.text ?? ''} Last updated ${new Date(`${updated}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`.trim(),
         breadcrumbs: [{ to: '/', label: 'Home' }, { label: title }],
       }}
       glance={[
-        [new Date(`${updated}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), 'last updated'],
         [String(parts.filter((p) => p.title).length || 1), 'sections'],
-        [`${Math.max(1, Math.round(words / 220))} min`, 'to read'],
-        [contact.email, 'questions'],
+        [String(Math.max(1, Math.round(words / 220))), 'minutes to read'],
       ]}
       label="Contents"
       chapters={chapters}
       toolkit={{
         eyebrow: 'Legal',
-        navLabel: 'Other documents',
         title: 'The other documents',
-        cards: DOCUMENTS.filter((d) => d.key !== settingKey).map((d) => ({ to: d.to, tags: ['Legal'], title: d.title, text: clip(d.text, 140) })),
+        cards: DOCUMENTS.filter((d) => d.key !== settingKey).map((d) => ({ to: d.to, title: d.title, text: clip(d.text, 140) })),
       }}
+      tight
+      closing={false}
       faqs={false}
     />
   );

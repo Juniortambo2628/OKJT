@@ -18,6 +18,10 @@ return new class extends Migration
         'hero_title_line1' => ['Engineering', 'The systems'],
         'hero_rotating_words' => ['Health Systems,Marketplaces,Fintech,Legal Tech,Event Platforms', ''],
         'hero_title_line2' => ['Built for Africa', 'organisations run on.'],
+        // No capitals anywhere.
+        'vp_section_tagline' => ['THE APPROACH', 'The approach'],
+        'insights_tagline' => ['INSIGHTS', 'Insights'],
+        'cta_badge' => ['GET IN TOUCH', 'Get in touch'],
         'services_title' => ['Web applications, designed and built end to end.', "From first brief\nto daily support."],
         'about_title' => ["Design-led web engineering,\nbuilt around the people it serves.", "Big platforms.\nOne accountable team."],
         'about_story' => [

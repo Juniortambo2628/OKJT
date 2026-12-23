@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { figuresOf, inStudioOrder, leadWork, picturesOf } from './studio.js';
+import { figuresOf, inStudioOrder, leadWork, picturesOf, statsOf } from './studio.js';
 
 test('an impact line becomes figures, and words without a number none', () => {
   assert.deepEqual(figuresOf('200+ patients, 7 staff roles'), [{ value: '200+', label: 'patients' }, { value: '7', label: 'staff roles' }]);
@@ -23,4 +23,9 @@ test('the site’s own screenshots come before uploaded ones, each once', () => 
   const own = '/assets/images/work/a/01.webp';
   assert.deepEqual(picturesOf({ gallery: ['/storage/uploads/b.webp', own, own, null] }), [own, '/storage/uploads/b.webp']);
   assert.deepEqual(picturesOf({}), []);
+});
+
+test('stats become three short figures, a year without its "since"', () => {
+  const stats = [{ value: 'Since 2021', label: 'Years building' }, { value: 'Laravel + Next.js', label: 'Stack' }, { value: '20+', label: 'projects' }];
+  assert.deepEqual(statsOf(stats), [{ value: '2021', label: 'the year it started' }, { value: '20+', label: 'projects' }]);
 });

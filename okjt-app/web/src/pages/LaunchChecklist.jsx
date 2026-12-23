@@ -96,7 +96,7 @@ export default function LaunchChecklist() {
         cta: contact.booking ? { to: '/book', label: 'Book a Call' } : { to: '/contact', label: 'Start a Project' },
         secondary: { to: '/tools/estimate', label: 'Estimate the Cost' },
       }}
-      glance={total ? [[String(total), 'checks'], [String(sections.length), 'areas'], [`${done} of ${total}`, 'done so far'], ['Free', 'no sign-up']] : undefined}
+      glance={total ? [[String(total), 'checks'], [String(sections.length), 'areas'], [String(done), 'done so far']] : undefined}
       label="The checklist"
       chapters={sections.map((s, i) => ({
         id: s.id,

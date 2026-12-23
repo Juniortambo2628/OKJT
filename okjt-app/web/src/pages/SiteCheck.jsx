@@ -97,6 +97,7 @@ export function SiteCheckTool() {
         media: setting('hero_contact_media') || DEFAULT_HERO,
         eyebrow: 'Free Tool',
         title: 'Can Google <br />read your site?',
+        cta: { to: '#check', label: 'Check a Page' },
         text: 'A free check of any web page: whether search engines can crawl and index it, how it looks when shared, and how fast it loads, with a plain fix for each problem.',
         breadcrumbs: [{ to: '/', label: 'Home' }, { label: 'Website health check' }],
       }}

@@ -5,7 +5,7 @@ import NewsletterSignup from '../components/NewsletterSignup';
 import usePageMeta from '../components/usePageMeta';
 import { formatDate, live, readingTime, useInsights, useItem, useSettings } from '../lib/content';
 import { DEFAULT_HERO } from '../lib/defaults';
-import { address, clip, sectionsOf, slugify } from '../lib/text';
+import { clip, sectionsOf, slugify } from '../lib/text';
 import NotFound from './NotFound';
 
 /** The account that posted an article is often the site's admin login; the byline names the writer instead. */
@@ -22,40 +22,35 @@ export default function InsightDetail() {
   const more = live(all).filter((i) => i.id !== insight?.id);
   const parts = sectionsOf(insight?.content || '');
 
-  const chapters = insight ? parts.map((part, n) => ({
+  const chapters = insight ? parts.map((part) => ({
     id: part.title ? slugify(part.title) : 'introduction',
-    when: n === 0 ? insight.category || 'Insight' : undefined,
     title: part.title || 'Introduction',
     body: part.body,
-    media: n === 0 && insight.image ? { src: insight.image, url: address(`/insights/${slug}`) } : undefined,
   })) : [];
 
   return (
     <JourneyPage
       loading={isLoading}
       hero={{
-        // The insights backdrop, not the cover: covers are often screens or slides with words on them,
-        // which fight the title. The cover leads the first chapter instead.
+        // The cover only as a colour: covers are often screens or slides with words on them, which
+        // fight the title. It is shown whole under the hero.
+        tint: insight?.image,
         media: setting('hero_insights_media') || DEFAULT_HERO,
-        eyebrow: insight?.category || 'Insight',
+        eyebrow: insight ? [insight.category || 'Insight', formatDate(insight.published_at || insight.created_at), `${readingTime(insight.content)} min to read`, `by ${byline(insight.user?.name, setting('insights_author', 'OKJTechnologies'))}`].join(' · ') : 'Insight',
         title: insight?.title || '',
         text: clip(insight?.excerpt, 240),
         breadcrumbs: [{ to: '/', label: 'Home' }, { to: '/insights', label: 'Insights' }, { label: insight?.title || '…' }],
       }}
-      glance={insight ? [
-        [formatDate(insight.published_at || insight.created_at), 'published'],
-        [`${readingTime(insight.content)} min`, 'to read'],
-        [insight.category || 'Notes', 'topic'],
-        [byline(insight.user?.name, setting('insights_author', 'OKJTechnologies')), 'written by'],
-      ] : []}
-      label="The article"
+      screen={insight?.image}
+      tight
+      contents={false}
       chapters={chapters}
       toolkit={{
         eyebrow: 'Keep reading',
-        title: 'More notes from the work',
-        cards: more.slice(0, 4).map((i) => ({ to: `/insights/${i.slug}`, image: i.image, tags: [i.category], title: i.title, text: clip(i.excerpt || i.content, 140) })),
+        title: 'More notes<br />from the work.',
+        more: 'Read the article',
+        cards: more.filter((i) => i.image).slice(0, 2).map((i) => ({ to: `/insights/${i.slug}`, image: i.image, tag: i.category, title: i.title, text: clip(i.excerpt || i.content, 140) })),
       }}
-      onward={{ to: '/contact', tags: ['Next step'], title: 'Have a platform in mind?', text: 'Share a short brief. Every brief receives a reply with next steps.' }}
       faqs={false}
     >
       {insight && <section id="newsletter" className={`${SECTION_OFFSET} pb-8`}><Container><NewsletterSignup source="insight" title="Get the next one by email" /></Container></section>}

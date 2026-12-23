@@ -81,3 +81,13 @@ export const picturesOf = (project) => {
   const own = all.filter((src) => src.startsWith(`${WORK}/`));
   return [...own, ...all.filter((src) => !own.includes(src))];
 };
+
+/**
+ * The dashboard's stats as a hero's figures: the three first that are short
+ * enough for the large type ("Laravel + Next.js" isn't), and "Since 2021 /
+ * Years building" as "2021 / the year it started", never two lines.
+ */
+export const statsOf = (stats) => stats.filter((s) => String(s.value).length <= 10).slice(0, 3).map((s) => {
+  const [, year] = String(s.value).match(/^since (\d{4})$/i) || [];
+  return year ? { value: year, label: 'the year it started' } : { value: s.value, label: s.label };
+});

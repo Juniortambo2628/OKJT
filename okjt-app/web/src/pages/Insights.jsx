@@ -1,14 +1,18 @@
 import { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Container, SECTION_OFFSET } from '@okjt/site';
-import JourneyPage from '../components/Journey';
+import { Container, Eyebrow, SECTION_OFFSET } from '@okjt/site';
+import { CARD_TITLE_SMALL, TITLE_XL, TallPairs } from '@okjt/site/studio';
+import { PillRow } from '../components/Journey';
+import { CardGridSkeleton } from '../components/States';
+import StudioPage, { IndexSection } from '../components/Studio';
 import NewsletterSignup from '../components/NewsletterSignup';
 import { formatDate, live, readingTime, useInsights, useSettings } from '../lib/content';
 import { DEFAULT_HERO } from '../lib/defaults';
-import { address, clip, slugify } from '../lib/text';
+import { mediaUrl } from '../lib/media';
+import { slugify } from '../lib/text';
 
-/** The articles, a chapter per topic. */
+/** The articles, the newest large, then all of them by topic. */
 export default function Insights() {
   const { setting } = useSettings();
   const { data, isLoading } = useInsights();
@@ -31,22 +35,11 @@ export default function Insights() {
   }, [list]);
   const minutes = list.reduce((sum, i) => sum + readingTime(i.content), 0);
 
-  const chapters = topics.map(([title, items]) => {
-    const pictured = items.find((i) => i.image);
-    return {
-      id: slugify(title),
-      navLabel: title,
-      when: `${items.length} ${items.length === 1 ? 'article' : 'articles'}`,
-      title,
-      intro: clip(items[0].excerpt || items[0].content, 200),
-      media: pictured ? { src: pictured.image, url: address(`/insights/${pictured.slug}`) } : undefined,
-      steps: items.map((i) => ({ title: i.title, text: `${formatDate(i.published_at || i.created_at)} · ${readingTime(i.content)} min read`, to: `/insights/${i.slug}` })),
-    };
-  });
+  const when = (i) => `${formatDate(i.published_at || i.created_at)} · ${readingTime(i.content)} min read`;
+  const newest = list.filter((i) => i.image).slice(0, 4);
 
   return (
-    <JourneyPage
-      loading={isLoading}
+    <StudioPage
       hero={{
         media: setting('hero_insights_media') || DEFAULT_HERO,
         eyebrow: 'Insights',
@@ -55,23 +48,33 @@ export default function Insights() {
         breadcrumbs: [{ to: '/', label: 'Home' }, { label: 'Insights' }],
         cta: list[0] ? { to: `/insights/${list[0].slug}`, label: 'Read the Latest' } : undefined,
         secondary: { to: '/projects', label: 'See the Work' },
+        stats: list.length ? [
+          { value: list.length, label: list.length === 1 ? 'article' : 'articles' },
+          { value: topics.length, label: topics.length === 1 ? 'topic' : 'topics' },
+          { value: minutes, label: 'minutes of reading' },
+        ] : undefined,
       }}
-      glance={[
-        [String(list.length), list.length === 1 ? 'article' : 'articles'],
-        [String(topics.length), topics.length === 1 ? 'topic' : 'topics'],
-        [`${minutes} min`, 'of reading'],
-        [list[0] ? formatDate(list[0].published_at || list[0].created_at).replace(/^\d+ /, '') : '—', 'latest note'],
-      ]}
-      label="Topics"
-      chapters={chapters}
-      toolkit={{
-        eyebrow: 'Latest',
-        title: 'The newest notes',
-        cards: list.slice(0, 4).map((i) => ({ to: `/insights/${i.slug}`, image: i.image, tags: [i.category], title: i.title, text: clip(i.excerpt || i.content, 140) })),
-      }}
-      onward={{ to: '/contact', tags: ['Next step'], title: 'Have a platform in mind?', text: 'Share a short brief. Every brief receives a reply with next steps.' }}
     >
-      <section id="newsletter" className={`${SECTION_OFFSET} pb-8`}><Container><NewsletterSignup source="insights" /></Container></section>
-    </JourneyPage>
+      {isLoading && <Container className="py-24"><CardGridSkeleton count={2} className="lg:grid-cols-2" /></Container>}
+      {newest.length > 0 && (
+        <TallPairs
+          intro={<><Eyebrow>Latest</Eyebrow><h2 className={`mt-4 ${TITLE_XL} text-ink`}>The newest<br />notes.</h2></>}
+          titleClass={CARD_TITLE_SMALL}
+          cards={newest.map((i) => ({ title: i.title, tag: i.category, text: when(i), frame: { src: mediaUrl(i.image), alt: '' }, more: { label: 'Read the article', about: i.title, to: `/insights/${i.slug}` } }))}
+        />
+      )}
+      {topics.length > 1 && <Container className="pb-8 pt-10"><PillRow title="Every article, by topic" items={topics.map(([title]) => ({ id: slugify(title), label: title }))} /></Container>}
+      {topics.map(([title, items]) => (
+        <IndexSection
+          key={title}
+          id={slugify(title)}
+          tight
+          eyebrow={`${items.length} ${items.length === 1 ? 'article' : 'articles'}`}
+          title={title}
+          rows={items.map((i) => ({ title: i.title, text: when(i), to: `/insights/${i.slug}` }))}
+        />
+      ))}
+      <section id="newsletter" className={`${SECTION_OFFSET} py-16`}><Container><NewsletterSignup source="insights" /></Container></section>
+    </StudioPage>
   );
 }

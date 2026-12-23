@@ -10,10 +10,18 @@ import { FAQS } from '../lib/faqs';
 import { mediaUrl } from '../lib/media';
 import { inStudioOrder, picturesOf } from '../lib/studio';
 
+/** A row's title, and a part's title on a page made for reading. */
+const TITLE_ROW = '!font-display text-2xl !font-light leading-tight tracking-tight !text-ink sm:text-3xl';
+
 /** What every studio page starts with: the light by the pointer, and the mark that turns the top bar dark (index.css). */
 export function StudioMark() {
   return <><div className="okjt-studio" hidden /><CursorLight /></>;
 }
+
+/** "Title<br />more" from the CMS and the pages: line breaks, no markup. */
+export const linesOf = (text) => String(text ?? '').split(/<br\s*\/?>|\n/i).map((line, i, all) => (
+  <span key={i}>{line.trim()}{i < all.length - 1 && <br />}</span>
+));
 
 /** "First line\nsecond line" (or <br />): the last line in gold. */
 const twoLines = (text) => {
@@ -40,7 +48,7 @@ function Breadcrumbs({ items }) {
  *   hero    { media | tint, eyebrow, title, text, breadcrumbs, cta, secondary, actions, stats }
  *           `tint`: a screenshot, blurred, so the page opens in that work's own colours
  *   faqs    [{ q, a }] (default: the studio's questions); false for none
- *   closing the closing card's own words { eyebrow, title, text, to }
+ *   closing the closing card's own words { eyebrow, title, text, to }; false for none
  */
 export default function StudioPage({ hero, faqs = FAQS, closing, children }) {
   const { title, accent } = twoLines(hero.title);
@@ -70,7 +78,7 @@ export default function StudioPage({ hero, faqs = FAQS, closing, children }) {
       />
       {children}
       {faqs && faqs.length > 0 && <FaqSection items={faqs} />}
-      <ClosingCard {...closing} />
+      {closing !== false && <ClosingCard {...closing} />}
     </SiteLayout>
   );
 }
@@ -97,17 +105,20 @@ export function Statement({ eyebrow, children, text, action }) {
 /**
  * A large title held on the left, and what it is about in rows on the right.
  * Rows: [{ title, text?, to? }], in large light type with a line between.
- * `numbered` for steps in an order. `children` go above the rows.
+ * `numbered` for steps in an order. `left` goes under the title's words,
+ * `children` above the rows, `after` below them. `tight`: closer together with
+ * a smaller title, for reading.
  */
-export function IndexSection({ id, eyebrow, title, text, rows = [], numbered = false, children, after }) {
+export function IndexSection({ id, eyebrow, title, text, rows = [], numbered = false, tight = false, left, children, after }) {
   const List = numbered ? 'ol' : 'ul';
   return (
-    <section id={id} className={`${SECTION_OFFSET} py-16 sm:py-24`}>
+    <section id={id} className={`${SECTION_OFFSET} ${tight ? 'py-8 sm:py-12' : 'py-16 sm:py-24'}`}>
       <Container className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-14">
         <div className="min-w-0 lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-          <h2 className={`mt-3 ${LEAD} text-ink [overflow-wrap:anywhere]`}>{title}</h2>
+          <h2 className={`mt-3 ${tight ? TITLE_ROW : LEAD} text-ink [overflow-wrap:anywhere]`}>{title}</h2>
           {text && <p className="mt-5 max-w-md leading-relaxed text-body">{text}</p>}
+          {left && <div className="mt-6">{left}</div>}
         </div>
         <div className="min-w-0 lg:col-span-7">
           {children}
@@ -128,7 +139,7 @@ function IndexRow({ row, n }) {
     <>
       {n !== undefined && <span className="w-8 shrink-0 pt-1.5 text-sm text-accent sm:w-10" aria-hidden="true">{String(n).padStart(2, '0')}</span>}
       <div className="min-w-0 flex-1">
-        <h3 className="!font-display text-2xl !font-light leading-tight tracking-tight !text-ink [overflow-wrap:anywhere] sm:text-3xl">{row.title}</h3>
+        <h3 className={`${TITLE_ROW} text-ink [overflow-wrap:anywhere]`}>{row.title}</h3>
         {row.text && <p className="mt-2 max-w-xl text-sm leading-relaxed text-body sm:text-base">{row.text}</p>}
       </div>
       {row.to && <ArrowUpRight className="mt-1.5 h-5 w-5 shrink-0 text-accent transition-transform duration-300 motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:translate-x-1" aria-hidden="true" />}

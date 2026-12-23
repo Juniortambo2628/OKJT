@@ -27,9 +27,8 @@ export default function HowWeWork() {
       }}
       glance={[
         ...(price ? [[price, 'projects start from']] : []),
-        ['2 days', 'to a proposal'],
+        ['2', 'days to a proposal'],
         ['4', 'payment milestones'],
-        ['UTC+3', 'Nairobi time'],
       ]}
       label="How a project runs"
       chapters={[
@@ -39,6 +38,7 @@ export default function HowWeWork() {
           when: 'Week one',
           title: 'The first conversation',
           intro: 'Every project starts with the people it will serve. A short conversation maps them, then the work is written up as a proposal you can say yes or no to.',
+          numbered: true,
           steps: [
             talk,
             { title: 'A fixed-price proposal', text: 'Within two business days: the scope, the stages, the timeline and one price in US dollars.' },

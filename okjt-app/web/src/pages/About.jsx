@@ -4,7 +4,7 @@ import StudioPage, { IndexSection, Statement } from '../components/Studio';
 import MediaFill from '../components/MediaFill';
 import { live, useProjects, useSettings, useStats, useTeam, useTestimonials } from '../lib/content';
 import { bySector } from '../lib/sectors';
-import { BUILDS } from '../lib/studio';
+import { BUILDS, statsOf } from '../lib/studio';
 import { clip } from '../lib/text';
 
 const STEPS = [
@@ -18,12 +18,6 @@ const WHY = [
   { title: 'Made for how people here use the web', text: 'Quick on mobile data, easy on a phone, with local payments ready.' },
   { title: 'Still here after launch', text: 'Hosting, updates and fixes taken care of, so the platform keeps working as you grow.' },
 ];
-
-/** "Since 2021 / Years building" reads as "2021 / the year it started": one short figure, never two lines. */
-const figure = (s) => {
-  const [, year] = String(s.value).match(/^since (\d{4})$/i) || [];
-  return year ? { value: year, label: 'the year it started' } : { value: s.value, label: s.label };
-};
 
 /**
  * About OKJTech, told for a client deciding whether to get in touch: what
@@ -51,8 +45,7 @@ export default function About() {
         breadcrumbs: [{ to: '/', label: 'Home' }, { label: 'About' }],
         cta: { to: '/contact', label: 'Start a Project' },
         secondary: { to: '/projects', label: 'See the Work' },
-        // A figure short enough for the large type ("Laravel + Next.js" isn't one).
-        stats: live(stats).filter((s) => String(s.value).length <= 10).slice(0, 3).map(figure),
+        stats: statsOf(live(stats)),
       }}
     >
       <StackCards id="what" eyebrow="What gets built" title={<>What people<br />log in to.</>} cards={BUILDS} />
