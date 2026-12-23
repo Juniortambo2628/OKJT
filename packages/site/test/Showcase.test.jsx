@@ -64,6 +64,10 @@ describe('DetailDialog, opened from a FolderCard', () => {
       </>
     )
   }
+  it('puts its title in Title Case', () => {
+    inSite(<Page />)
+    expect(screen.getByRole('button', { name: /Set up the Job/ })).toHaveTextContent('Read More')
+  })
   it('opens on the first topic, steps to a live phone, and closes', () => {
     inSite(<Page />)
     expect(screen.queryByRole('dialog')).toBeNull()
