@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import AdminToolbarSearch from '../src/AdminToolbarSearch.jsx';
+import { AdminToolbarSearch } from '../dist/index.js';
 
 describe('AdminToolbarSearch', () => {
   // With glass.css the box is blurred, and a blurred element is painted over
