@@ -24,9 +24,9 @@ const LIVE_PHONE = '!aspect-auto h-[min(33rem,calc(100dvh-20rem))] max-w-[16rem]
  *       { id: 'sign', label: 'Signing', content: <p>…</p>, phone: { content: <SignExample />, label: 'Example: signing' } },
  *     ]} />
  *
- * @param {Array}  items      { id, label, hint?, icon?, title?, content | render(), phone?: { media } | { content, label } }
+ * @param {Array}  items      { id, label, hint?, icon?, title?, content | render(), action?, phone?: { media } | { content, label } }
  * @param {string} [initial]  The topic it opens on (default: the first)
- * @param {ReactNode} [action] Shown beside the back and next buttons
+ * @param {ReactNode} [action] Shown beside the back and next buttons; a topic's own `action` takes its place
  */
 export default function DetailDialog({ open, onClose, eyebrow, title, items = [], initial, action }) {
   const dialog = useRef(null);
@@ -44,12 +44,15 @@ export default function DetailDialog({ open, onClose, eyebrow, title, items = []
     const el = dialog.current;
     if (!open || !el) return undefined;
     setActiveId(initial);
+    const from = document.activeElement;
     if (el.showModal) el.showModal(); else el.setAttribute('open', '');
     const { overflow } = document.body.style;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = overflow;
       if (el.close) el.close(); else el.removeAttribute('open');
+      // The browser gives focus back only while the dialog is still on the page: a page that drops it on closing doesn't have it.
+      if (!el.isConnected && from?.isConnected) from.focus?.({ preventScroll: true });
     };
   }, [open, initial]);
   useEffect(() => {
@@ -60,6 +63,7 @@ export default function DetailDialog({ open, onClose, eyebrow, title, items = []
   if (!open || !active) return null;
   const go = (n) => setActiveId(items[n].id);
   const many = items.length > 1;
+  const beside = active.action ?? action;
   const arrow = 'grid h-10 w-10 place-items-center rounded-full border border-line-strong text-ink transition-colors hover:bg-tint disabled:opacity-35';
 
   return (
@@ -129,7 +133,7 @@ export default function DetailDialog({ open, onClose, eyebrow, title, items = []
           </div>
         </div>
 
-        {(many || action) && (
+        {(many || beside) && (
           <footer className="flex shrink-0 items-center justify-between gap-4 border-t border-line px-5 py-3 sm:px-8">
             {many ? (
               <div className="flex items-center gap-3 text-sm text-muted">
@@ -138,7 +142,7 @@ export default function DetailDialog({ open, onClose, eyebrow, title, items = []
                 <button type="button" className={arrow} disabled={index === items.length - 1} onClick={() => go(index + 1)} aria-label="Next"><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>
               </div>
             ) : <span />}
-            {action}
+            {beside}
           </footer>
         )}
       </div>

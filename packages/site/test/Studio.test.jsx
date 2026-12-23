@@ -1,7 +1,7 @@
 import { render as mount, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import * as main from '../dist/index.js'
-import { CardDeck, CardRail, ExpandCard, FlyThrough, HugeCard, StackCards, StatRow, StudioHero, TallPairs } from '../dist/studio.js'
+import { CardDeck, CardRail, ExpandCard, FlyThrough, HugeCard, ShowcaseCard, StackCards, StatRow, StudioHero, TallPairs } from '../dist/studio.js'
 
 const render = (node) => mount(<MemoryRouter>{node}</MemoryRouter>)
 const cards = [
@@ -53,6 +53,15 @@ describe('@okjt/site/studio (lifted from Mkreativity)', () => {
   ])('%s shows every card', (_, node) => {
     render(node)
     for (const c of cards) expect(screen.getAllByText(c.title).length).toBeGreaterThan(0)
+  })
+  it('the card of a two-sided row holds a name, what is inside and its actions, with or without a picture', () => {
+    const { container } = render(<><ShowcaseCard image="/a.jpg" meta="Health" title="Clinics" tag={<b>Live</b>} actions={<a href="/x">Open</a>}><p>Records</p></ShowcaseCard><ShowcaseCard title="Plain">Words</ShowcaseCard></>)
+    expect(screen.getByRole('heading', { name: 'Clinics' })).toBeInTheDocument()
+    for (const words of ['Health', 'Live', 'Records', 'Open']) expect(screen.getByText(words)).toBeInTheDocument()
+    expect(container.querySelectorAll('[style*="/a.jpg"]')).toHaveLength(1)
+    render(<ShowcaseCard frame={{ src: '/s.png', alt: 'The booking screen' }} title="Booking" />)
+    expect(screen.getByAltText('The booking screen')).toHaveAttribute('src', '/s.png')
+    expect(screen.getByRole('heading', { name: 'Plain' })).toBeInTheDocument()
   })
   it('a waiting card can be jumped to', () => {
     render(<StackCards title="Who" cards={cards} />)

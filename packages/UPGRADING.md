@@ -1,5 +1,30 @@
 # Upgrading
 
+## 0.39 → 0.40 (site 0.10)
+
+From the studio site (okjtech.co.ke), whose long pages are now two-sided rows
+with quick-look dialogs, as in Mkreativity. `npm i @okjt/site@^0.10`.
+
+**New, optional:**
+
+- `ShowcaseTabs hash`: "#id" in the address opens that item, so links to a part
+  of a page keep working when its parts become tabs. Needs the router.
+- `ShowcaseTabs keep`: every panel stays on the page, the others hidden. Their
+  words and links can still be read by search engines, and what someone typed
+  in one is there when they come back.
+- `ShowcaseCard` (`@okjt/site/studio`): the frosted card for a panel, with a
+  photo (`image`) or a screenshot in a frame (`frame={{ src, alt }}`).
+- `DetailDialog`: a topic can have its own `action` beside the back and next
+  buttons, in place of the dialog's.
+
+**Fixed, nothing to do:**
+
+- `ShowcaseTabs`: until someone picks, the first item is the open one, also
+  when the items arrive later than the page. On a phone, the first name in the
+  row is no longer cut at the edge.
+- `DetailDialog` gives the focus back to what opened it also when the page
+  takes the dialog away as it closes.
+
 ## 0.38 → 0.39 (site 0.9)
 
 The studio look of Mkreativity's public pages, for any project that wants it.

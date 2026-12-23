@@ -6,5 +6,5 @@
  */
 export { BlurWords, CountUp, CursorLight, Reveal, StatRow, useStill } from './StudioMotion.js';
 export { LiveHero, StudioHero } from './StudioHero.js';
-export { CardDeck, CardRail, ExpandCard, FlyThrough, HugeCard, SectionTitle, StackCards, TallPairs } from './StudioCards.js';
+export { CardDeck, CardRail, ExpandCard, FlyThrough, HugeCard, SectionTitle, ShowcaseCard, StackCards, TallPairs } from './StudioCards.js';
 export * from './studioStyle.js';
