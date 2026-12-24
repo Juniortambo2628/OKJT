@@ -1,5 +1,21 @@
 # Upgrading
 
+## 0.44 → 0.45 (site 0.12.0)
+
+`npm i @okjt/site@^0.12.0`. Optional: a search for the whole site in the top bar,
+from TenaFi's dashboard search. Without `site.search` the bar is as it was.
+
+- `search: true` searches the pages listed in `site.seo.pages`: their titles,
+  descriptions and, new, a page's own `keywords` (other words for it).
+- `search: { useItems }` adds your content. `useItems` is a hook that runs only
+  while the search is open and gives `[{ to, title, text?, keywords?, group?, icon? }]`,
+  or undefined while loading. Also `suggestions` (shown before anyone types),
+  `help` (`{ to, label }`, offered when nothing is found), `placeholder`, and
+  `pages: false`.
+- It opens from the bar's button, with Ctrl or ⌘ and K, or with "/". The matching
+  runs in the browser, so give it only what a visitor may read.
+- With it on, the bar's links sit closer between 1024 and 1280 px and never wrap.
+
 ## 0.43 → 0.44 (site 0.11.0)
 
 `npm i @okjt/site@^0.11.0`. Optional, from okjtech.co.ke:
