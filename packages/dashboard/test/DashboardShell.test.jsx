@@ -90,4 +90,29 @@ describe('DashboardShell', () => {
     fireEvent.click(second)
     expect(screen.getByText('Our sharing')).toBeInTheDocument()
   })
+
+  describe('shell.search', () => {
+    it('is off by default', () => {
+      renderShell()
+      expect(screen.queryByRole('button', { name: 'Search' })).toBeNull()
+      fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
+      expect(screen.queryByRole('combobox')).toBeNull()
+    })
+    it("finds the dashboard's pages, each once, by name or group", () => {
+      renderShell('/app', { search: true, quickLinks: [...shell.quickLinks, { path: '/app/expenses', icon: Wallet, label: 'Expenses' }] })
+      fireEvent.keyDown(window, { key: '/' })
+      expect(screen.queryByRole('combobox')).toBeNull()
+      fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Expenses', 'Analytics'])
+      fireEvent.change(screen.getByRole('combobox'), { target: { value: 'money' } })
+      expect(screen.getByRole('option')).toHaveAttribute('href', '/app/expenses')
+    })
+    it("finds the project's records too", async () => {
+      renderShell('/app', { search: { find: async (q) => [{ to: '/app/guests/1', title: `Guest ${q}`, group: 'guests', icon: 'fa-user' }] } })
+      fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+      fireEvent.change(screen.getByRole('combobox'), { target: { value: 'otieno' } })
+      expect(await screen.findByRole('option', { name: 'Guest otieno' })).toHaveAttribute('href', '/app/guests/1')
+      expect(screen.getByRole('group', { name: 'Guests' })).toBeInTheDocument()
+    })
+  })
 })

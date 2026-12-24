@@ -3,13 +3,14 @@ import { Menu, Info, History, Share2 } from 'lucide-react';
 import { usePermissions } from '@okjt/ui';
 import { useCollaboration } from './CollaborationContext.js';
 import CollaboratorAvatars from './CollaboratorAvatars.js';
+import DashboardSearch from './DashboardSearch.js';
 import { useDashboard } from './DashboardProvider.js';
 
 /**
  * The dashboard's top bar: the menu button (phones), the page's compact title
  * once its hero scrolls away, who else is on this page, a "View only" badge
  * for viewers, the page's status, quick links (DashboardProvider
- * `shell.quickLinks`), who's online, Share, Version history, the tour, and the
+ * `shell.quickLinks`), its search (`shell.search`), who's online, Share, Version history, the tour, and the
  * project's notifications and account menu (`shell.Notifications`,
  * `shell.AccountMenu`).
  */
@@ -92,6 +93,7 @@ export default function DashboardHeader({ onMenuClick, onRestartTutorial, titleS
           })}
         </nav>
 
+        {shell.search && <DashboardSearch />}
         {shell.Search && <shell.Search />}
 
         {shell.headerActions.map((action, i) => {

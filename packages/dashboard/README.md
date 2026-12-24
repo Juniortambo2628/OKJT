@@ -197,6 +197,12 @@ shell: {
 ("Tabs"), `className` replaces its look. With the bar on, the floating
 toolbar sits above it and the page ends clear of it.
 
+**A search in the header** (`shell.search`, off by default): `true` finds the
+dashboard's pages; `{ find(query, { signal }) }` adds the project's records, a
+promise of `[{ to, title, text?, group?, icon?, image? }]` from its server,
+which must give only what that person may see. Ctrl or ⌘ K opens it.
+`DashboardSearch` lists the other settings.
+
 **A skeleton while a page loads** (`shell.pageSkeleton`, off by default): the
 page gets its own Suspense boundary inside the shell, so a lazy route that is
 still loading shows a placeholder shaped like it (a dashboard, cards, a table,
