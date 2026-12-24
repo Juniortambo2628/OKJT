@@ -61,7 +61,8 @@ describe('AdminToolbarFilters', () => {
 
 it('has a name on a phone too, where only its icon shows', () => {
   const { rerender } = render(<AdminToolbarFilters filters={{ groups: [statusGroup('active')] }} />)
-  expect(screen.getByTitle('Filter & sort')).toHaveAttribute('aria-label', 'Filters')
+  expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument()
+  expect(screen.getByText('Filters')).toHaveClass('max-sm:sr-only')
   rerender(<AdminToolbarFilters filters={{ groups: [statusGroup('declined')] }} />)
-  expect(screen.getByTitle('Filter & sort')).toHaveAttribute('aria-label', 'Declined 1 on')
+  expect(screen.getByText('Declined')).toHaveClass('max-sm:sr-only')
 })

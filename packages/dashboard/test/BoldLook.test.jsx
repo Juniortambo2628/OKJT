@@ -153,11 +153,11 @@ describe('AdminFloatingToolbar, bold: one picked row', () => {
   it('keeps the filled action’s words on phones only when asked (mainLabel)', () => {
     const actions = [{ id: 'add', label: 'Add Expense', variant: 'primary', onClick: () => {} }, { id: 'csv', label: 'Export', onClick: () => {} }]
     const { unmount } = withKit(<AdminFloatingToolbar variant="bold" actions={actions} />)
-    expect(screen.getByText('Add Expense')).toHaveClass('hidden', 'sm:inline')
+    expect(screen.getByText('Add Expense')).toHaveClass('max-sm:sr-only')
     unmount()
     withKit(<AdminFloatingToolbar variant="bold" mainLabel actions={actions} />)
     expect(screen.getByText('Add Expense').className).toBe('')
-    expect(screen.getByText('Export')).toHaveClass('hidden', 'sm:inline')
+    expect(screen.getByText('Export')).toHaveClass('max-sm:sr-only')
   })
 })
 

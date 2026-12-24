@@ -54,7 +54,7 @@ function Action({ action, compact, words = false }) {
   const content = (
     <>
       <DashboardIcon icon={action.icon} />
-      <span className={compact ? 'sr-only' : words ? undefined : 'hidden sm:inline'}>{action.label}</span>
+      <span className={compact ? 'sr-only' : words ? undefined : 'max-sm:sr-only'}>{action.label}</span>
     </>
   );
   return action.href ? (
@@ -132,7 +132,7 @@ function FiltersMenu({ filters, search, storageKey }) {
         className={`okjt-btn okjt-btn-outline inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition border ${active ? 'border-accent/40 bg-action/15 text-ink' : 'border-contrast/10 bg-contrast/5 text-body hover:bg-contrast/10'}`}
       >
         <Named name="filters" fallback={SlidersHorizontal} />
-        <span className="hidden sm:inline">Filters</span>
+        <span className="max-sm:sr-only">Filters</span>
         {active > 0 && <span className="min-w-[1.25rem] h-5 px-1 rounded-full bg-accent text-[length:max(11px,var(--okjt-min-text,0px))] leading-5 text-[color:var(--color-on-accent,#ffffff)] text-center">{active}</span>}
       </button>
       <AnimatePresence>
