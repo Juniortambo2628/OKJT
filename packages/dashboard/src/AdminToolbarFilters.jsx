@@ -74,7 +74,8 @@ export default function AdminToolbarFilters({ filters }) {
   return (
     <>
       {hasPanel && (
-        <div className="relative" ref={panelRef}>
+        // Phones: the panel hangs on the bar, which is centred, so it fits the screen.
+        <div className="relative max-sm:static" ref={panelRef}>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -105,7 +106,7 @@ export default function AdminToolbarFilters({ filters }) {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.97 }}
                 transition={{ duration: 0.15 }}
-                className="absolute bottom-full left-0 mb-3 w-[min(20rem,calc(100vw-2rem))] max-h-[60vh] overflow-y-auto bg-surface rounded-2xl shadow-2xl border border-tone-100 p-4 space-y-4 text-left"
+                className="absolute bottom-full left-0 max-sm:left-1/2 max-sm:-translate-x-1/2 mb-3 w-[min(20rem,calc(100vw-2rem))] max-h-[60vh] overflow-y-auto bg-surface rounded-2xl shadow-2xl border border-tone-100 p-4 space-y-4 text-left"
               >
                 {groups.map((group) => (
                   <div key={group.id}>

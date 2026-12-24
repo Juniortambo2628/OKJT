@@ -1,5 +1,10 @@
 # Upgrading
 
+## 0.43.2 → 0.43.3 (dashboard 0.29.4)
+
+`npm i @okjt/dashboard@^0.29.4`. **Fixed, nothing to do:** on a phone, the toolbar's
+Filters panel fits the screen; its right edge was cut off.
+
 ## 0.43.1 → 0.43.2 (dashboard 0.29.3)
 
 `npm i @okjt/dashboard@^0.29.3`. **Fixed, nothing to do:**

@@ -123,7 +123,8 @@ function FiltersMenu({ filters, search, storageKey }) {
   const active = countActiveFilterLists(filters);
 
   return (
-    <div className="relative" ref={ref}>
+    // Phones: the panel hangs on the bar, which is centred, so it fits the screen.
+    <div className="relative max-sm:static" ref={ref}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}

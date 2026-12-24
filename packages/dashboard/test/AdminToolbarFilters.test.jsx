@@ -30,6 +30,14 @@ describe('AdminToolbarFilters', () => {
     expect(onChange).toHaveBeenCalledWith('declined')
   })
 
+  it('hangs the panel on the centred bar on phones, so it fits the screen', () => {
+    render(<AdminToolbarFilters filters={{ groups: [statusGroup('active')] }} />)
+    fireEvent.click(screen.getByTitle('Filter & sort'))
+    const panel = screen.getByRole('dialog', { name: 'Filters' })
+    expect(panel).toHaveClass('max-sm:left-1/2', 'max-sm:-translate-x-1/2')
+    expect(panel.parentElement).toHaveClass('max-sm:static')
+  })
+
   it('names the active filter on the button and resets to defaults', () => {
     const onChange = vi.fn()
     render(<AdminToolbarFilters filters={{ groups: [statusGroup('declined', onChange)] }} />)
