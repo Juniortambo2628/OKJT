@@ -96,7 +96,7 @@ export default function SiteNav({ overlay = false }) {
             if (item.mega) {
               return (
                 <span key={item.to} className="flex items-center" onMouseEnter={() => setMega(true)}>
-                  <NavLink to={item.to} onClick={closeAll} className={(state) => `${pillLink({ isActive: state.isActive || mega })} pr-2`}>{(state) => label(item, state.isActive || mega)}</NavLink>
+                  <NavLink to={item.to} onClick={closeAll} className={(state) => `${pillLink({ isActive: state.isActive || mega })} pr-1`}>{(state) => label(item, state.isActive || mega)}</NavLink>
                   <button
                     type="button"
                     aria-label={`${item.label}: ${item.mega.buttonLabel}`}
@@ -104,7 +104,7 @@ export default function SiteNav({ overlay = false }) {
                     aria-controls={item.mega.id}
                     // Hovering already opens it, so a mouse click keeps it open; keyboards toggle.
                     onClick={(e) => setMega((v) => (e.detail === 0 ? !v : true))}
-                    className={`relative -ml-1 rounded-full p-1.5 ${light ? 'text-white/85 hover:text-white' : 'text-soft hover:text-ink'}`}
+                    className={`grid min-h-[24px] min-w-[24px] place-items-center rounded-full p-1.5 ${light ? 'text-white/85 hover:text-white' : 'text-soft hover:text-ink'}`}
                   >
                     <ChevronDown className={`h-3.5 w-3.5 transition-transform ${mega ? 'rotate-180' : ''}`} aria-hidden="true" />
                   </button>
