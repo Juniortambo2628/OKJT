@@ -1,5 +1,3 @@
-import { AppWindow } from 'lucide-react';
-
 /** Plain, comparable words: no accents, capitals or marks, so "mpesa" finds "M-Pesa". */
 export const plain = (text) => String(text ?? '')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -38,18 +36,16 @@ export function searchItems(index, query) {
     .map((entry, order) => ({ item: entry.item, order, points: score(entry, terms, all) }))
     .filter((hit) => hit.points)
     .sort((a, b) => b.points - a.points || a.order - b.order);
+  return groupItems(found.map((hit) => hit.item));
+}
+
+/** Items under their `group`, in the order they come. [{ title, items }] */
+export function groupItems(items) {
   const groups = new Map();
-  for (const { item } of found) {
+  for (const item of items) {
     const name = item.group ?? 'Pages';
     if (!groups.has(name)) groups.set(name, []);
     groups.get(name).push(item);
   }
-  return [...groups].map(([title, items]) => ({ title, items }));
-}
-
-/** The site's own pages, from `site.seo.pages`: their titles without the site's name. A page's `keywords` are searched too. */
-export function pagesOf(seo) {
-  return Object.entries(seo?.pages ?? {})
-    .filter(([, page]) => page.indexable !== false && page.title)
-    .map(([to, page]) => ({ to, title: to === '/' ? 'Home' : page.title.split(/\s[|–—]\s/)[0], text: page.description, keywords: page.keywords, group: 'Pages', icon: AppWindow }));
+  return [...groups].map(([title, list]) => ({ title, items: list }));
 }

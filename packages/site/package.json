@@ -1,6 +1,6 @@
 {
   "name": "@okjt/site",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Public pages for OKJTech projects: layout, navigation, footer, hero, feature, pricing, FAQ and legal sections",
   "type": "module",
   "license": "MIT",
@@ -16,6 +16,9 @@
     "build": "node build.mjs",
     "prepack": "node build.mjs",
     "test": "node build.mjs && node --test test/*.test.mjs && vitest run"
+  },
+  "dependencies": {
+    "@okjt/ui": "^0.13.0"
   },
   "peerDependencies": {
     "framer-motion": ">=11",

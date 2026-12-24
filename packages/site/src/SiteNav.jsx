@@ -5,7 +5,8 @@ import { useSignedIn, useSite } from './SiteProvider.js';
 import { Container, Logo, PillLink } from './ui.js';
 import { HoverMark, MARK_HOST, useLinkHover } from './HoverMark.js';
 import { labelCase } from './labelCase.js';
-import SiteSearch, { SearchButton, useSearchKeys } from './SiteSearch.js';
+import { SearchButton, useSearchKeys } from '@okjt/ui/search';
+import SiteSearch from './SiteSearch.js';
 
 /**
  * The marketing pages' top bar: logo, a pill of page links, and the account
