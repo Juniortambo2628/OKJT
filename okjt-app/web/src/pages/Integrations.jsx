@@ -16,7 +16,7 @@ const STATUS = { kit: 'In the OKJT kit', live: 'Live', planned: 'Planned' };
  * named only where they are OKJTech's own products, or described without a
  * name until the client approves it.
  */
-const INTEGRATIONS = [
+export const INTEGRATIONS = [
   {
     id: 'mpesa',
     icon: Smartphone,

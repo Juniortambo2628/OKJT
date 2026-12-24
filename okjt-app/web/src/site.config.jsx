@@ -4,6 +4,7 @@ import { live, usePillars, useProjects, useServices, useSettings } from './lib/c
 import { bySector, sectorScreen } from './lib/sectors';
 import { mediaUrl } from './lib/media';
 import { getToken } from './lib/api';
+import { SUGGESTIONS, useSearchItems } from './lib/siteSearch';
 import ServicesMega from './components/ServicesMega';
 
 const LOGO = '/logos/OKJT-Logos/OKJTechLogo-White_Transparent.png';
@@ -28,7 +29,8 @@ export const categorySlug = (text) => String(text || 'other').toLowerCase().repl
 
 export const DESCRIPTION = 'Platforms for hospitals, law firms, builders, events and online businesses, planned, built and run by one team in Nairobi, Kenya.';
 
-const page = (title, description = DESCRIPTION) => ({ title: `${title} | OKJTech`, description });
+/** `keywords`: other words for the page, for the bar's search. */
+const page = (title, description = DESCRIPTION, keywords) => ({ title: `${title} | OKJTech`, description, keywords });
 
 /** Titles for pages made from data: the record's own title is set by the page once it loads. */
 const DETAIL = [
@@ -82,6 +84,9 @@ export function useSiteConfig() {
         // Booking a call, on every page, once a booking link is set (Settings > Contact details).
         ...(setting('booking_url') ? [{ to: '/book', label: 'Book a Call' }] : []),
       ],
+
+      // The bar's search: the pages under `seo`, and everything in the CMS.
+      search: { useItems: useSearchItems, suggestions: SUGGESTIONS, help: { to: '/contact', label: 'Ask Us Instead' } },
 
       // The "account" corner of the bar: Insights and the call to action for
       // visitors, the dashboard for someone signed in to it.
@@ -168,11 +173,11 @@ export function useSiteConfig() {
           '/our-approach': page('Our Approach', 'Six principles guide every project, from the first sketch to a platform that keeps growing.'),
           '/client-impact': page('Client Impact', 'Platforms in daily use by clinics, law firms, workshops, event companies and nonprofits.'),
           '/insights': page('Insights', 'Notes on building web platforms that people rely on.'),
-          '/contact': page('Contact', 'Describe the platform, the people it should serve and the timeline.'),
-          '/tools/estimate': page('Project cost estimator', 'A price range, a timeline and a scope outline for your web platform in two minutes, in US dollars.'),
+          '/contact': page('Contact', 'Describe the platform, the people it should serve and the timeline.', 'email phone whatsapp address enquiry hire'),
+          '/tools/estimate': page('Project cost estimator', 'A price range, a timeline and a scope outline for your web platform in two minutes, in US dollars.', 'pricing prices budget quote quotation'),
           '/tools/launch-checklist': page('Launch checklist for African markets', 'Data protection, M-Pesa and card payments, slow phones and networks, WhatsApp and going live: a practical checklist before you launch.'),
           '/tools/site-check': page('Website health check', 'Free check of any web page: whether Google can crawl and index it, its tags, link previews and speed.'),
-          '/how-we-work': page('How we work', 'Clear stages, one fixed price in US dollars, four payment milestones by Wise or PayPal, and support after launch.'),
+          '/how-we-work': page('How we work', 'Clear stages, one fixed price in US dollars, four payment milestones by Wise or PayPal, and support after launch.', 'process contract nda maintenance hosting'),
           '/integrations': page('Integrations', 'M-Pesa payments, quotes and invoices, card payments, SMS and sign-in, built once and shared by every platform OKJTech builds.'),
           '/book': page('Book a call', 'Pick a time for a short video call about your project, in your own time zone.'),
           '/privacy': page('Privacy Policy'),
