@@ -104,7 +104,7 @@ export default function SiteNav({ overlay = false }) {
                     aria-controls={item.mega.id}
                     // Hovering already opens it, so a mouse click keeps it open; keyboards toggle.
                     onClick={(e) => setMega((v) => (e.detail === 0 ? !v : true))}
-                    className={`-ml-1 rounded-full p-1.5 ${light ? 'text-white/85 hover:text-white' : 'text-soft hover:text-ink'}`}
+                    className={`relative -ml-1 rounded-full p-1.5 ${light ? 'text-white/85 hover:text-white' : 'text-soft hover:text-ink'}`}
                   >
                     <ChevronDown className={`h-3.5 w-3.5 transition-transform ${mega ? 'rotate-180' : ''}`} aria-hidden="true" />
                   </button>

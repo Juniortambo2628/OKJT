@@ -21,7 +21,7 @@ export default function FeatureGroup({ group, index }) {
         <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <div className="flex items-center gap-3">
-              <span className="font-display text-sm font-semibold text-accent-soft">{String(index + 1).padStart(2, '0')}</span>
+              <span className="font-display text-sm font-semibold text-accent">{String(index + 1).padStart(2, '0')}</span>
               <Eyebrow>{group.eyebrow}</Eyebrow>
             </div>
             <h2 className="mt-4 !font-display text-4xl !font-light leading-[1.05] tracking-tight !text-ink sm:text-5xl">{group.title}</h2>

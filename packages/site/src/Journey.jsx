@@ -37,7 +37,7 @@ export function JourneyChapter({ chapter, index, detailsLabel = 'The nitty-gritt
 
       <div className={`${phone ? 'lg:col-span-7' : 'lg:col-span-5'}`}>
         <div className="flex items-center gap-3">
-          <span className="font-display text-4xl font-extralight text-accent-soft">{String(index + 1).padStart(2, '0')}</span>
+          <span className="font-display text-4xl font-extralight text-accent">{String(index + 1).padStart(2, '0')}</span>
           <span className="rounded-full bg-fill px-3 py-1 text-[length:max(11px,var(--okjt-min-text,0px))] font-semibold text-on-ink">{labelCase(chapter.when)}</span>
         </div>
         <h2 className="mt-3 !font-display text-3xl !font-light tracking-tight !text-ink sm:text-4xl">{chapter.title}</h2>
@@ -67,9 +67,9 @@ export function JourneyChapter({ chapter, index, detailsLabel = 'The nitty-gritt
         )}
         {chapter.tip && (
           <div className="mt-4 flex gap-4 rounded-3xl bg-fill p-5 text-on-ink">
-            <Lightbulb className="h-5 w-5 shrink-0 text-accent-soft" aria-hidden="true" />
+            <Lightbulb className="h-5 w-5 shrink-0 text-accent-on-fill" aria-hidden="true" />
             <div>
-              <div className="text-[length:max(13px,var(--okjt-min-text,0px))] leading-[0.6875lh] font-semibold text-accent-soft">{labelCase(tipLabel)}</div>
+              <div className="text-[length:max(13px,var(--okjt-min-text,0px))] leading-[0.6875lh] font-semibold text-accent-on-fill">{labelCase(tipLabel)}</div>
               <div className="mt-2 text-sm leading-relaxed text-on-ink/85">{chapter.tip}</div>
             </div>
           </div>
