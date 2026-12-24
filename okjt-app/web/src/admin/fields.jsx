@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, Bold, ChevronLeft, ChevronRight, Heading2, Heading3
 import { AdminInput, AdminSelect, AdminTextarea, ToggleButton } from '@okjt/dashboard';
 import api, { errorMessage, unwrap } from '../lib/api';
 import { mediaUrl, isVideo } from '../lib/media';
-import { notifyError } from '@okjt/ui';
+import { DIALOG, notifyError } from '@okjt/ui';
 import { useEscape } from './parts';
 
 export const inputClass = 'bg-paper text-ink placeholder:text-tone-400';
@@ -37,14 +37,14 @@ export function MediaPicker({ open, onClose, onPick, accept = 'image', multiple 
   const files = data.filter((f) => accept === 'any' || f.type === accept || (accept === 'media' && f.type !== 'file'));
   // On the page itself, over the dialog it is opened from.
   return createPortal(
-    <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="Media library" className="flex max-h-[85vh] w-full max-w-4xl flex-col rounded-2xl border border-tone-200 bg-surface shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-tone-100 px-5 py-4">
-          <h2 className="text-lg font-medium text-ink">{multiple ? 'Choose pictures from the media library' : 'Choose from the media library'}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1 text-tone-400 hover:bg-tone-100"><X className="h-5 w-5" /></button>
+    <div className={`fixed inset-0 z-[160] flex items-center justify-center p-4 ${DIALOG.backdrop}`} onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label="Media library" className={`${DIALOG.card} ${DIALOG.corners} max-h-[88vh] w-full max-w-4xl`} onClick={(e) => e.stopPropagation()}>
+        <div className={DIALOG.header}>
+          <h2 className={DIALOG.title}>{multiple ? 'Choose pictures from the media library' : 'Choose from the media library'}</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className={DIALOG.round}><X className="h-4 w-4" aria-hidden="true" /></button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="grid grid-cols-2 content-start gap-3 p-5 sm:grid-cols-3 md:grid-cols-4">
+        <div className={DIALOG.body}>
+        <div className="grid grid-cols-2 content-start gap-3 sm:grid-cols-3 md:grid-cols-4">
           {isLoading && <p className="col-span-full text-sm text-tone-500">Loading…</p>}
           {!isLoading && !files.length && <p className="col-span-full text-sm text-tone-500">Nothing uploaded yet.</p>}
           {files.map((f) => (
@@ -62,8 +62,8 @@ export function MediaPicker({ open, onClose, onPick, accept = 'image', multiple 
         </div>
         </div>
         {multiple && (
-          <div className="flex items-center justify-between gap-3 border-t border-tone-100 px-5 py-3">
-            <span className="text-sm text-tone-500">{chosen.length ? `${chosen.length} chosen` : 'Click pictures to choose them'}</span>
+          <div className={DIALOG.footer}>
+            <span className="mr-auto text-sm text-soft">{chosen.length ? `${chosen.length} chosen` : 'Click pictures to choose them'}</span>
             <button type="button" disabled={!chosen.length} onClick={() => { onPick(chosen); onClose(); }} className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-paper disabled:opacity-50">Add to Gallery</button>
           </div>
         )}

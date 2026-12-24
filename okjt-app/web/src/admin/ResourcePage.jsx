@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, CircleSlash, ExternalLink, Layers, Pencil, Plus, Trash2 } from 'lucide-react';
 import { AdminPagination, AdminRecordTable, EmptyState, QueryError, useAdminAction, useFilteredItems, useRowSelection, useSearch } from '@okjt/dashboard';
-import { Badge, Button, labelCase } from '@okjt/ui';
+import { Badge, labelCase } from '@okjt/ui';
 import api, { errorMessage, unwrap } from '../lib/api';
 import { mediaUrl } from '../lib/media';
 import { clip, strip } from '../lib/text';
@@ -63,8 +63,6 @@ function Editor({ resource, record, onClose }) {
     return save.run(values);
   };
 
-  const index = parts.findIndex((p) => p.id === active);
-  const next = parts[index + 1];
   return (
     <Sided
       title={isNew ? `New ${resource.noun}` : resource.row(record).title || `Edit ${resource.noun}`}
@@ -85,12 +83,7 @@ function Editor({ resource, record, onClose }) {
           </form>
         ),
       }))}
-      footer={(
-        <>
-          {next && <Button onClick={() => setActive(next.id)}>{`Next: ${labelCase(next.label)}`}</Button>}
-          <SaveButton type="submit" form="record-form" pending={save.pending}>{isNew ? 'Add' : 'Save'}</SaveButton>
-        </>
-      )}
+      footer={<SaveButton type="submit" form="record-form" pending={save.pending}>{isNew ? 'Add' : 'Save'}</SaveButton>}
     />
   );
 }
