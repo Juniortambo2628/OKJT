@@ -63,6 +63,11 @@ describe('@okjt/site/studio (lifted from Mkreativity)', () => {
     expect(screen.getByAltText('The booking screen')).toHaveAttribute('src', '/s.png')
     expect(screen.getByRole('heading', { name: 'Plain' })).toBeInTheDocument()
   })
+  it('fit: what is inside the card scrolls, its actions do not', () => {
+    render(<ShowcaseCard fit title="Clinics" actions={<a href="/x">Open</a>}><p>Records</p></ShowcaseCard>)
+    expect(screen.getByText('Records').closest('.overflow-y-auto')).not.toBeNull()
+    expect(screen.getByText('Open').closest('.overflow-y-auto')).toBeNull()
+  })
   it('a waiting card can be jumped to', () => {
     render(<StackCards title="Who" cards={cards} />)
     fireEvent.click(screen.getByRole('button', { name: 'Go to Law firms' }))

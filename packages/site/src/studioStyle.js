@@ -29,5 +29,5 @@ export const STAT_NUM = 'font-display text-3xl font-extralight text-ink sm:text-
 export const STAT_LABEL = 'mt-1 text-xs text-soft';
 
 /** The card on the right of a two-sided row (ShowcaseTabs `panelClassName`): frosted glass, one height, so a choice doesn't move the page. */
-export const SHOWCASE = 'okjt-frost justify-between !rounded-[1.75rem] border border-line lg:min-h-[36rem]';
+export const SHOWCASE = 'okjt-frost justify-between !rounded-[1.75rem] border border-line lg:min-h-[min(36rem,calc(100svh-8rem))]';
 export const SHOWCASE_TITLE = 'font-display text-3xl font-light leading-[1.02] tracking-[-0.04em] text-ink sm:text-4xl';
