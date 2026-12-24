@@ -26,7 +26,8 @@ and AA) on every project's pages.
   exact name needs a pattern (`/Back to the home page/`). The account button's name
   ("Account menu for Ann") is now hidden text instead of an `aria-label`: `getByRole`
   finds it as before, `getByLabelText` doesn't.
-- The arrow beside a menu with a wide panel can be pressed on its whole circle.
+- The arrow beside a menu with a wide panel is never smaller than 24 pixels to press (it
+  was 21 where the page's text is scaled down).
 
 **New projects** (`create-okjt-app` 0.1.48): the home page goes through Laravel, so it
 gets the security headers (`DirectoryIndex index.php` in `backend/public/.htaccess`, which
