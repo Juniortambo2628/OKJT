@@ -1,5 +1,15 @@
 # Upgrading
 
+## 0.43.1 → 0.43.2 (dashboard 0.29.3)
+
+`npm i @okjt/dashboard@^0.29.3`. **Fixed, nothing to do:**
+
+- With `glass.css`, the account menu, the notifications list and the toolbar's
+  Filters and More menus are solid (`--okjt-glass-solid`), so the page's words no
+  longer show through behind theirs. Anything of yours that is `bg-surface` and
+  `absolute`, `fixed` or `role="menu"` turns solid with them.
+- On a phone, the notifications list fits the screen; its left edge was cut off.
+
 ## 0.43 → 0.43.1 (dashboard 0.29.2)
 
 `npm i @okjt/dashboard@^0.29.2`. **Fixed, nothing to do:** with `glass.css`, the
