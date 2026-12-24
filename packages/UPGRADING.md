@@ -11,11 +11,11 @@ and AA) on every project's pages.
 - `Journey`'s, `FeatureGroup`'s and the legal pages' numbers are in `accent`, not the
   paler `accentSoft`. Links in a legal page are underlined.
 - **`accentOnFill`**, a new optional colour: the accent on a filled card or control (a
-  tip's title, the chosen chapter's number, the highlighted plan). It is `accentSoft` as
-  before, but in `theme.dark`, when you give a `fill`, it is the light colours'
-  `accentDark`: a dark mode's fill is light, and the pale accent on it was 1.7 to 1. Set
-  it yourself for another colour. If you list the light colours for a part that stays
-  light in dark mode (Naoa's `.stay-light`), add `--color-accent-on-fill` to the list.
+  tip's title, the chosen chapter's number, the highlighted plan). It is `accentSoft`, as
+  before, until you set it. **Set it in `theme.dark.colors` if that mode's `fill` is light**
+  (Najenga and Naoa), usually to the light colours' `accentDark`: the pale accent on it was
+  1.7 to 1. If you list the light colours for a part that stays light in dark mode (Naoa's
+  `.stay-light`), add `--color-accent-on-fill: var(--color-accent-soft)` there too.
 
 **The same on screen, better for screen readers and keyboards:**
 

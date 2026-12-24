@@ -37,7 +37,7 @@ export const OPTIONAL_COLOR_TOKENS = {
   fillHover: ['A filled control on hover (default: body)', 'var(--color-body)'],
   onAccent: ['Text and icons on accent fills (secondary buttons, the current step, an active filter): white, or dark when the accent is light (a dark mode\'s accent)', '#ffffff'],
   onInk: ['Text and icons on ink-coloured fills (dark buttons, chosen tabs): white on light pages, dark on dark pages', '#ffffff'],
-  accentOnFill: ['The accent on a filled control or card (a tip\'s title, the chosen chapter\'s number, the highlighted plan): accentSoft, or in theme.dark with a light `fill`, the light colours\' accentDark', 'var(--color-accent-soft)'],
+  accentOnFill: ['The accent on a filled control or card (a tip\'s title, the chosen chapter\'s number, the highlighted plan): accentSoft; a dark mode with a light `fill` needs a darker one, such as the light colours\' accentDark', 'var(--color-accent-soft)'],
   panel: ['Dark panels that always carry light text (the footer)', 'var(--color-ink)'],
 };
 
@@ -113,9 +113,7 @@ export function defineConfig(config) {
     if (theme.colorScheme && theme.colorScheme.replace('only ', '') !== base) {
       throw new Error(`okjt config: theme.${other} is the other mode of ${base} colours, but theme.colorScheme is '${theme.colorScheme}'`);
     }
-    // A dark mode's fill is light, where the pale accent can't be read.
-    const onFill = other === 'dark' && set.colors.fill && !set.colors.accentOnFill ? { accentOnFill: theme.colors.accentDark } : {};
-    mode = { base, other, followSystem: theme.followSystem !== false, colors: { ...set.colors, ...onFill, ...(set.colors.tone ? { tone: resolveTone(set.colors.tone) } : {}) } };
+    mode = { base, other, followSystem: theme.followSystem !== false, colors: { ...set.colors, ...(set.colors.tone ? { tone: resolveTone(set.colors.tone) } : {}) } };
   } else if (theme.followSystem != null) {
     throw new Error('okjt config: theme.followSystem needs theme.dark or theme.light');
   }

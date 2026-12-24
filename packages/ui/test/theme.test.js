@@ -173,12 +173,9 @@ test('theme.dashboard.dark gives the dashboard its own dark colours', () => {
   assert.throws(() => defineConfig({ theme: { ...theme, dashboard: { colors: {}, dark: { colors: { brand: '#000' } } } } }), /theme.dashboard.dark.colors has unknown brand/);
 });
 
-test('in a dark mode with a light fill, the accent on it is the light colours\' dark accent', () => {
-  const light = { ...colors, accentSoft: '#D4A7A0', accentDark: '#6E0A1E' };
-  const dark = { ...light, accentSoft: '#E8A9B2' };
+test('accentOnFill is accentSoft until a project sets it, in either mode', () => {
   const block = (css) => css.match(/:root\[data-theme="dark"\] \{([^}]*)\}/)[1];
-  assert.match(compileTheme({ theme: { colors: light } }), /--color-accent-on-fill: var\(--color-accent-soft\);/);
-  assert.match(block(compileTheme({ theme: { colors: light, dark: { colors: { ...dark, fill: '#F4F1EE' } } } })), /--color-accent-on-fill: #6E0A1E;/);
-  assert.match(block(compileTheme({ theme: { colors: light, dark: { colors: { ...dark, fill: '#F4F1EE', accentOnFill: '#112233' } } } })), /--color-accent-on-fill: #112233;/);
-  assert.doesNotMatch(block(compileTheme({ theme: { colors: light, dark: { colors: dark } } })), /accent-on-fill/);
+  assert.match(compileTheme({ theme: { colors } }), /--color-accent-on-fill: var\(--color-accent-soft\);/);
+  assert.doesNotMatch(block(compileTheme({ theme: { colors, dark: { colors } } })), /accent-on-fill/);
+  assert.match(block(compileTheme({ theme: { colors, dark: { colors: { ...colors, accentOnFill: '#6E0A1E' } } } })), /--color-accent-on-fill: #6E0A1E;/);
 });
