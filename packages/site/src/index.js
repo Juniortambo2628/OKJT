@@ -2,6 +2,7 @@ export { SiteProvider, useSite, useSignedIn, usePhotos, usePlaces, useMedia } fr
 export { Container, Logo, PillLink, Eyebrow, Chip, SectionHeading } from './ui.js';
 export { default as SiteLayout } from './SiteLayout.js';
 export { default as SiteNav } from './SiteNav.js';
+export { default as SiteSearch } from './SiteSearch.js';
 export { default as SiteFooter } from './SiteFooter.js';
 export { default as Seo } from './Seo.js';
 export { default as Photo } from './Photo.js';

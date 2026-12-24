@@ -5,6 +5,7 @@ import { useSignedIn, useSite } from './SiteProvider.js';
 import { Container, Logo, PillLink } from './ui.js';
 import { HoverMark, MARK_HOST, useLinkHover } from './HoverMark.js';
 import { labelCase } from './labelCase.js';
+import SiteSearch, { SearchButton, useSearchKeys } from './SiteSearch.js';
 
 /**
  * The marketing pages' top bar: logo, a pill of page links, and the account
@@ -17,9 +18,11 @@ import { labelCase } from './labelCase.js';
  * `site.themeToggle`: a component (e.g. ThemeToggle from @okjt/ui) shown
  * beside the account links and, on phones, beside the menu button. It gets
  * `className` with the bar's colours (white over the hero).
+ *
+ * `site.search`: a search button in the same places, for the whole site (see SiteSearch).
  */
 export default function SiteNav({ overlay = false }) {
-  const { nav, accountLinks: links, themeToggle: Toggle } = useSite();
+  const { nav, accountLinks: links, themeToggle: Toggle, search } = useSite();
   const isAuthenticated = useSignedIn();
   const mark = useLinkHover();
   const megaItem = nav.find((item) => item.mega);
@@ -27,6 +30,7 @@ export default function SiteNav({ overlay = false }) {
   const [scrolled, setScrolled] = useState(false);
   const [mega, setMega] = useState(false);
   const header = useRef(null);
+  const [searching, setSearching] = useSearchKeys(Boolean(search));
 
   // Publish the bar's height so sticky bars under it (SectionNav) sit flush
   // below it instead of tucking their top under it.
@@ -57,7 +61,8 @@ export default function SiteNav({ overlay = false }) {
 
   const light = overlay && !scrolled && !open && !mega;
   const closeAll = () => { setMega(false); setOpen(false); };
-  const pillLink = ({ isActive }) => `rounded-full px-4 py-2 text-[length:max(13px,var(--okjt-min-text,0px))] leading-[0.6875lh] font-semibold transition-colors ${
+  // Between 1024 and 1280 px the search button takes the room the links give up.
+  const pillLink = ({ isActive }) => `rounded-full ${search ? 'whitespace-nowrap px-4 max-xl:px-2.5' : 'px-4'} py-2 text-[length:max(13px,var(--okjt-min-text,0px))] leading-[0.6875lh] font-semibold transition-colors ${
     isActive
       ? 'bg-surface text-ink shadow-sm'
       : `${light ? 'text-white/85 hover:text-white' : 'text-soft hover:text-ink'}${mark ? ` ${MARK_HOST}` : ''}`
@@ -67,6 +72,7 @@ export default function SiteNav({ overlay = false }) {
   // "/#pricing" is a place on the home page, not a page of its own.
   const isPage = (to) => !to.includes('#');
   const toggleClass = `inline-flex items-center justify-center rounded-full p-2 transition-colors ${light ? 'text-white/85 hover:text-white' : 'text-body hover:text-ink'}`;
+  const searchButton = search && <SearchButton className={toggleClass} onClick={() => { closeAll(); setSearching(true); }} />;
   const menuButton = (
     <button
       type="button"
@@ -111,20 +117,22 @@ export default function SiteNav({ overlay = false }) {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
+          {searchButton}
           {Toggle && <Toggle className={toggleClass} />}
           {isAuthenticated ? (
             <PillLink to={links.home.to} variant={light ? 'light' : 'dark'} size="sm">{links.home.label}</PillLink>
           ) : (
             <>
               <Link to={links.signIn.to} className={`text-[length:max(13px,var(--okjt-min-text,0px))] leading-4 font-semibold ${light ? 'text-white hover:text-white/80' : 'text-body hover:text-ink'}`}>{labelCase(links.signIn.label)}</Link>
-              <PillLink to={links.signUp.to} variant={light ? 'light' : 'dark'} size="sm">{links.signUp.label}</PillLink>
+              <PillLink to={links.signUp.to} variant={light ? 'light' : 'dark'} size="sm" className={search ? 'whitespace-nowrap' : ''}>{links.signUp.label}</PillLink>
             </>
           )}
         </div>
 
-        {Toggle ? (
+        {Toggle || search ? (
           <div className="flex items-center gap-1 lg:hidden">
-            <Toggle className={toggleClass} />
+            {searchButton}
+            {Toggle && <Toggle className={toggleClass} />}
             {menuButton}
           </div>
         ) : menuButton}
@@ -147,6 +155,8 @@ export default function SiteNav({ overlay = false }) {
           </nav>
         </Container>
       )}
+
+      {searching && <SiteSearch onClose={() => setSearching(false)} />}
     </header>
   );
 }
