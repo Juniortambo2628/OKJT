@@ -26,6 +26,7 @@ and AA) on every project's pages.
   exact name needs a pattern (`/Back to the home page/`). The account button's name
   ("Account menu for Ann") is now hidden text instead of an `aria-label`: `getByRole`
   finds it as before, `getByLabelText` doesn't.
+- A side panel with more than fits can be reached and scrolled with the keyboard.
 - The arrow beside a menu with a wide panel is never smaller than 24 pixels to press (it
   was 21 where the page's text is scaled down).
 

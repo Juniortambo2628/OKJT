@@ -1,4 +1,5 @@
-import { forwardRef, useEffect, useId, useRef, useState } from 'react';
+import { forwardRef, useId, useRef } from 'react';
+import { useScrolls } from './ScrollRegion.js';
 
 /**
  * AdminSectionCard — the one content card of a page (the "one-card workspace").
@@ -79,20 +80,3 @@ const AdminSectionCard = forwardRef(function AdminSectionCard({
 });
 
 export default AdminSectionCard;
-
-/** Whether the element scrolls right now (its content is taller than it). */
-function useScrolls(ref) {
-  const [scrolls, setScrolls] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const check = () => setScrolls(el.scrollHeight > el.clientHeight + 1);
-    check();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(check);
-    observer.observe(el);
-    if (el.firstElementChild) observer.observe(el.firstElementChild);
-    return () => observer.disconnect();
-  }, [ref]);
-  return scrolls;
-}

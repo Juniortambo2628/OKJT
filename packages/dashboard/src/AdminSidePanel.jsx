@@ -1,5 +1,6 @@
 import { useDashboard, useComponentDefaults } from './DashboardProvider.js';
 import DashboardIcon, { toIcon } from './DashboardIcon.js';
+import ScrollRegion from './ScrollRegion.js';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, Reorder, motion, useDragControls } from 'framer-motion';
 import { Check, CheckSquare, ChevronUp, GripVertical, ListChecks, PanelRightClose, PanelRightOpen, X } from 'lucide-react';
@@ -474,10 +475,10 @@ export function SidePanelAside({ panel }) {
       </div>
       {/* Scrolls: the links and any tools/list */}
       {(hasListNav || panel.content) && (
-        <div className={bold ? 'min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-3' : 'flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-4'}>
+        <ScrollRegion label={panel.title} className={bold ? 'min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-3' : 'flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-4'}>
           {hasListNav && <SidePanelNav panel={panel} manage={manage} selection={selection} />}
           {panel.content && <div className="px-1">{panel.content}</div>}
-        </div>
+        </ScrollRegion>
       )}
       {selection.selecting && <BulkBar selection={selection} actions={manage.bulkActions} />}
       {panel.footer && !selection.selecting && (
@@ -571,10 +572,10 @@ function BottomSheet({ panel, manage, onClose }) {
           </PanelHeader>
           {!manage && panel.items?.length > 0 && <ChipRow panel={panel} />}
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-4">
+        <ScrollRegion label={panel.title} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-4">
           {manage && <SidePanelNav panel={panel} manage={manage} selection={selection} onPicked={onClose} />}
           {panel.content}
-        </div>
+        </ScrollRegion>
         {manage && selection.selecting && <BulkBar selection={selection} actions={manage.bulkActions} />}
       </motion.div>
     </Overlay>
