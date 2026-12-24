@@ -18,6 +18,11 @@
   --okjt-auth-glow: #c9a45c;
   --okjt-auth-focus: #ebc882;
   --okjt-auth-placeholder: #7a6a4c;
+  /* The sign-in button: dark words on gold, as the site's own (white on gold
+     couldn't be read). Behind the "or" above the fields: the card. */
+  --okjt-auth-button: var(--color-accent);
+  --okjt-auth-on-button: var(--color-on-accent);
+  --okjt-auth-card: var(--color-paper);
   /* Shadows on the public pages: black, not the (light) ink. */
   --okjt-shadow: #000000;
 }
