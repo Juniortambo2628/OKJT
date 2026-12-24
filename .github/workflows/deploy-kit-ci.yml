@@ -1,0 +1,17 @@
+name: Deploy kit CI
+
+on:
+  pull_request:
+    paths: ['deploy-kit/**', '.github/workflows/deploy-kit-ci.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Deploy kit (tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: for t in deploy-kit/tests/*.test.sh; do bash "$t"; done

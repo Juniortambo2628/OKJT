@@ -93,6 +93,9 @@ The deploy key's public half is in `/home/dev/.ssh/authorized_keys`.
    **Access: accessible from repositories owned by the user**, and give the
    caller a `KIT_TOKEN` secret (fine-grained PAT with read access to OKJT
    contents) so the kit scripts can be checked out.
+   If the tests are a workflow of their own and the deploy runs after them
+   (`on: workflow_run`), add the check below, "Never an older version over a
+   newer one".
 5. **Data**: import the DB dump (`mariadb -u USER -p DB < dump.sql`) and untar
    uploads into `private/<app>/shared/storage/app/` — before the first deploy.
 6. **Cutover**: hosts-file test → A record → Hestia SSL + Let's Encrypt +
@@ -128,6 +131,36 @@ Set `build_assets: false` unless the Laravel app also has its own Vite build.
 
 `deploy-next.yml`: `domain`, `app_name`, `port` (required); `app_dir`,
 `node_version`, `npm_flags`, `kit_ref`.
+
+### Never an older version over a newer one (`actions/newest`)
+
+Tests can finish out of order when changes are merged close together, so a
+deploy that runs after them (`on: workflow_run`) could put an older version
+back over a newer one, with GitHub showing "success". This leaves out a
+version when a newer one has already passed:
+
+```yaml
+jobs:
+  newest:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions: { actions: read, contents: read }
+    outputs: { outdated: "${{ steps.newest.outputs.outdated }}" }
+    steps:
+      - id: newest
+        uses: Juniortambo2628/OKJT/deploy-kit/actions/newest@main
+  deploy:
+    needs: newest
+    if: needs.newest.outputs.outdated != 'true'
+    uses: Juniortambo2628/OKJT/.github/workflows/deploy-laravel.yml@main
+    # with, secrets: as above
+```
+
+It is a job of its own, before the deploy joins the queue: GitHub keeps only
+the last deploy waiting, so an outdated one in the queue would cancel a newer
+one. A deploy started by hand always runs. If GitHub can't answer, the deploy
+stops and shows red; run it again. A deploy in the same workflow as its tests
+(`on: push`, with `concurrency`) doesn't need it.
 
 ## Rollback (as dev)
 
