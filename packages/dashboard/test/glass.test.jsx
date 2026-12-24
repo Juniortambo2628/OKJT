@@ -19,6 +19,16 @@ describe('glass.css (lifted from Mkreativity)', () => {
     expect(screen.getByRole('dialog').matches(selectors[1])).toBe(true)
     document.documentElement.classList.remove('admin-theme')
   })
+  it('menus and lists that open over the page are solid, cards stay glass', () => {
+    const solid = [...css.matchAll(/^(\.admin-theme [^{]+)\{/gm)].map((m) => m[1].trim())[1]
+    document.documentElement.classList.add('admin-theme')
+    document.body.innerHTML = '<div id="card" class="bg-surface"></div><div id="menu" role="menu" class="bg-surface"></div><div id="list" class="absolute bg-surface"></div>'
+    expect(document.getElementById('menu').matches(solid)).toBe(true)
+    expect(document.getElementById('list').matches(solid)).toBe(true)
+    expect(document.getElementById('card').matches(solid)).toBe(false)
+    document.body.innerHTML = ''
+    document.documentElement.classList.remove('admin-theme')
+  })
   it('a long form opened from a card is not held inside its glass', () => {
     render(<AdminSectionCard title="Places"><TwoPaneDialog open title="Edit" sections={[{ id: 'a', label: 'A' }]} active="a" onSelect={() => {}} onClose={() => {}}>Form</TwoPaneDialog></AdminSectionCard>)
     expect(document.querySelector('[data-section-card]').contains(screen.getByRole('dialog'))).toBe(false)
