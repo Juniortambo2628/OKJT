@@ -218,6 +218,21 @@ describe('Modal', () => {
     expect(screen.getByRole('tab', { name: 'Details' }).className).not.toContain('lg:')
   })
 
+  // Naoa's quick actions, opened on "Seating chart" on a phone: its tab was cut off at the edge.
+  it('scrolls the row of tabs to the open one, when it opens and when it changes', () => {
+    const scrollTo = vi.fn()
+    const had = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTo')
+    Element.prototype.scrollTo = scrollTo
+    const left = vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function () { return this.textContent === 'Seating' && this.getAttribute('role') === 'tab' ? 300 : 0 })
+    render(<Modal open onClose={vi.fn()} title="Quick actions" defaultTab="b" tabs={[{ id: 'a', label: 'Travel' }, { id: 'b', label: 'Seating' }]} />)
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 288, behavior: 'auto' })
+    expect(scrollTo.mock.contexts.at(-1)).toBe(screen.getByRole('tablist'))
+    fireEvent.click(screen.getByRole('tab', { name: 'Travel' }))
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: -12, behavior: 'smooth' })
+    left.mockRestore()
+    if (had) Object.defineProperty(Element.prototype, 'scrollTo', had); else delete Element.prototype.scrollTo
+  })
+
   it('dims the page with a colour of its own, as TenaFi swaps black and white in its dark look', () => {
     expect(DIALOG.backdrop + DIALOG.nativeBackdrop).not.toMatch(/bg-black/)
   })

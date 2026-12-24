@@ -82,6 +82,14 @@ function TabIcon({ icon }) {
 /** The tabs: a row under the title, down the left of a wide dialog (`sided`). Arrow keys, Home and End move between them. */
 function TabList({ tabs, activeId, onSelect, idFor, label, sided }) {
   const refs = useRef({});
+  const row = useRef(null);
+  const shown = useRef(false);
+  // On a phone the tabs are a row that scrolls: keep the open one in view, there at once when the dialog opens.
+  useEffect(() => {
+    const on = refs.current[activeId];
+    if (on) row.current?.scrollTo?.({ left: on.offsetLeft - row.current.offsetLeft - 12, behavior: shown.current ? 'smooth' : 'auto' });
+    shown.current = true;
+  }, [activeId]);
   const onKeyDown = (e) => {
     const next = tabForKey(tabs, activeId, e.key);
     if (next == null) return;
@@ -90,7 +98,7 @@ function TabList({ tabs, activeId, onSelect, idFor, label, sided }) {
     refs.current[next]?.focus();
   };
   return (
-    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className={sided ? DIALOG.parts : 'flex shrink-0 gap-1 overflow-x-auto border-b border-line p-3 [scrollbar-width:none]'}>
+    <div ref={row} role="tablist" aria-label={label} onKeyDown={onKeyDown} className={sided ? DIALOG.parts : 'flex shrink-0 gap-1 overflow-x-auto border-b border-line p-3 [scrollbar-width:none]'}>
       {tabs.map((tab) => {
         const active = tab.id === activeId;
         return (
