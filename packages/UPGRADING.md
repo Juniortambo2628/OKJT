@@ -1,5 +1,29 @@
 # Upgrading
 
+## 0.47.1 → 0.48 (ui 0.15.0, site 0.14.1, dashboard 0.32.0)
+
+`npm i @okjt/ui@^0.15.0 @okjt/site@^0.14.1 @okjt/dashboard@^0.32.0`, together: all
+three must share one copy of ui. Nothing else is needed; each option is off until used.
+
+- **`Modal closeOnBackdrop={false}`**: a click outside no longer closes it, for work a
+  stray click must not lose. Escape and the close button still do. Use it in place of a
+  dialog of your own that only existed for this (Naoa's `StayOpenDialog`).
+- **`MessageHost`** (`@okjt/ui`): react-hot-toast's `<Toaster>` in the top right corner,
+  short of it on a phone, where a full-screen dialog has its close button. Use it in
+  place of `<Toaster position="top-right" />`; it takes the same props.
+- **`shell.accountLinks`**: `[{ path, icon, label, id, keywords? }]`, the account menu's
+  pages. Your `shell.AccountMenu` gets them as `links` (the kit's `AccountMenu` draws
+  them), and `shell.search` finds them, under "Account". Give only the pages this person
+  may open.
+- **The sign-in button**, for a project whose accent is light, where its white words
+  can't be read. In your CSS: `--okjt-auth-button` (one colour in place of the gradient),
+  `--okjt-auth-on-button` (its words) and `--okjt-auth-button-shadow` (the glow under
+  it; `transparent` for none). For example
+  `--okjt-auth-button: var(--color-accent); --okjt-auth-on-button: var(--color-on-accent);`
+- **Fixed, nothing to do:** the search window says "Searching…" under the pages already
+  found while your server is still answering; and a project's own focus outline no longer
+  draws a second frame round its box, so you can drop a rule that left it out.
+
 ## 0.47 → 0.47.1 (ui 0.14.1)
 
 `npm i @okjt/ui@^0.14.1`. **Fixed, nothing to do:** on a phone, a `Modal` that opens
