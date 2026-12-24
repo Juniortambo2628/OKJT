@@ -20,7 +20,8 @@ and AA) on every project's pages.
 **The same on screen, better for screen readers and keyboards:**
 
 - The dashboard's account button, the sign-in pages' logo link and, on a phone, the
-  Filters button now have names that match what they show. The logo link was "Back to the
+  toolbars' buttons (Filters, a page's own actions, the actions on chosen rows) now have
+  names that match what they show. The logo link was "Back to the
   home page"; it now starts with the brand's own words, so a test that looks for that
   exact name needs a pattern (`/Back to the home page/`). The account button's name
   ("Account menu for Ann") is now hidden text instead of an `aria-label`: `getByRole`
