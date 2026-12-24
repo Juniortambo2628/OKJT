@@ -31,6 +31,7 @@ const DEFAULT_SHELL = {
   tabBar: false,
   pageSkeleton: false,
   quickLinks: [],
+  accountLinks: [],
   background: 'linear-gradient(180deg, var(--color-paper) 0%, var(--color-tint) 100%)',
   sidebarBackground: 'linear-gradient(180deg, var(--color-body) 0%, var(--color-ink) 100%)',
   sidebarScrollbar: 'var(--color-soft) var(--color-body)',
@@ -95,6 +96,9 @@ const DEFAULT_SHELL = {
  *   shell.logo        { src, alt, to } at the top of the sidebar
  *   shell.nav         sidebar groups: [{ title?, items: [{ path, icon, label, id }] }]
  *   shell.quickLinks  header shortcuts: [{ path, icon, label, id }]
+ *   shell.accountLinks  the account menu's pages: [{ path, icon, label, id, keywords? }],
+ *                     only those this person may open. The menu gets them as
+ *                     `links`, and shell.search finds them.
  *   shell.tabBar      a tab bar at the bottom on phones, tabs picked from shell.nav
  *                     by path: { tabs: [path | { path, label?, primary? }], menu?,
  *                     label?, className? } (off: false). See DashboardTabBar.
@@ -103,7 +107,7 @@ const DEFAULT_SHELL = {
  *                     fallback?, grace? } (off: false). See PageSkeleton.
  *   shell.Banner, shell.Notifications, shell.AccountMenu   the project's own
  *                     components for the strip under the header, the bell,
- *                     and the account menu (it gets `compactLinks`)
+ *                     and the account menu (it gets `compactLinks` and `links`)
  *   shell.background, sidebarBackground, sidebarScrollbar, headerBackground,
  *   headerBorder, badgeClass   CSS for the frame (theme-based by default)
  *   shell.sidebarWidth  the sidebar's width in px (280)

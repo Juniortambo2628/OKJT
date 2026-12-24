@@ -151,7 +151,7 @@ export default function DashboardHeader({ onMenuClick, onRestartTutorial, titleS
 
         {shell.Notifications && <shell.Notifications />}
 
-        {shell.AccountMenu && <shell.AccountMenu compactLinks={quickLinks} />}
+        {shell.AccountMenu && <shell.AccountMenu compactLinks={quickLinks} links={shell.accountLinks} />}
       </div>
     </header>
   );
