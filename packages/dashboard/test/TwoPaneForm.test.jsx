@@ -53,10 +53,10 @@ describe('TwoPaneForm', () => {
 describe('TwoPaneDialog', () => {
   it('goes through its parts with back and next, which a dialog with one part does not have', () => {
     const onSelect = vi.fn()
-    const parts = [{ id: 'a', label: 'who it is' }, { id: 'b', label: 'Fees', done: true }]
+    const parts = [{ id: 'a', label: 'Who it is' }, { id: 'b', label: 'Fees', done: true }]
     const { rerender } = render(<TwoPaneDialog open title="Add" sections={parts} active="a" onSelect={onSelect} onClose={() => {}}>Form</TwoPaneDialog>)
     expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: /Who It Is/ })).toHaveAttribute('aria-current', 'step')
+    expect(screen.getByRole('button', { name: /Who it is/ })).toHaveAttribute('aria-current', 'step')
     expect(screen.getByRole('button', { name: /Fees ?\(done\)/ })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(onSelect).toHaveBeenCalledWith('b')

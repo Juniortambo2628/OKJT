@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { DIALOG, labelCase } from '@okjt/ui';
+import { DIALOG } from '@okjt/ui';
 
 /**
  * A dialog for long forms and information that would otherwise scroll:
@@ -91,7 +91,7 @@ export default function TwoPaneDialog({ open, title, subtitle, sections, active,
                           ? <Icon className={`h-4 w-4 shrink-0 ${s.done && !on ? 'text-positive' : ''}`} aria-hidden="true" />
                           : <span className="w-4 shrink-0 text-center tabular-nums">{i + 1}</span>}
                         <span className="min-w-0">
-                          <span className={DIALOG.partName}>{labelCase(s.label)}{s.done && <span className="sr-only"> (done)</span>}</span>
+                          <span className={DIALOG.partName}>{s.label}{s.done && <span className="sr-only"> (done)</span>}</span>
                           {s.hint && <span className={DIALOG.partHint}>{s.hint}</span>}
                         </span>
                       </button>
