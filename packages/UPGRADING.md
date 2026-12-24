@@ -1,5 +1,19 @@
 # Upgrading
 
+## 0.43 → 0.44 (site 0.11.0)
+
+`npm i @okjt/site@^0.11.0`. Optional, from okjtech.co.ke:
+
+- `ShowcaseTabs fit`: the card on the right is never taller than the screen, so
+  its arrows stay in view. With `keep`, the card is one height for every item on
+  a laptop. Give its items a `ShowcaseCard fit`: the picture and the buttons
+  stay, and what's between them scrolls.
+- `ScrollBody`: that scrolling part on its own, for a card you draw yourself. It
+  fades where there is more, and scrolls with the keyboard.
+
+`SHOWCASE` (`@okjt/site/studio`): its least height no longer passes a short
+screen's. Nothing else changes without `fit`.
+
 ## 0.43.2 → 0.43.3 (dashboard 0.29.4)
 
 `npm i @okjt/dashboard@^0.29.4`. **Fixed, nothing to do:** on a phone, the toolbar's

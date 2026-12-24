@@ -56,7 +56,7 @@ function packageJson(p) {
     },
     dependencies: {
       '@okjt/dashboard': '^0.29.4',
-      '@okjt/site': '^0.10.0',
+      '@okjt/site': '^0.11.0',
       '@okjt/ui': '^0.12.3',
       '@tanstack/react-query': '^5.90.12',
       axios: '^1.13.2',
