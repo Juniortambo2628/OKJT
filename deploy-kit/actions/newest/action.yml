@@ -1,0 +1,22 @@
+name: deploy-kit newest
+description: >-
+  For a deploy that runs after CI (on workflow_run): whether a newer version of
+  the branch has already passed, so an older one never replaces it. The job
+  needs `permissions: { actions: read, contents: read }`.
+outputs:
+  outdated:
+    description: "'true' when this version should not be deployed. Empty for a deploy started by hand, which always runs."
+    value: ${{ steps.newest.outputs.outdated }}
+runs:
+  using: composite
+  steps:
+    - id: newest
+      if: github.event_name == 'workflow_run'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+        SHA: ${{ github.event.workflow_run.head_sha }}
+        BRANCH: ${{ github.event.workflow_run.head_branch }}
+        TESTS: ${{ github.event.workflow_run.workflow_id }}
+      run: '"$GITHUB_ACTION_PATH/newest.sh"'
