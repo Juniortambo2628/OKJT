@@ -1,5 +1,11 @@
 # Upgrading
 
+## 0.47 → 0.47.1 (ui 0.14.1)
+
+`npm i @okjt/ui@^0.14.1`. **Fixed, nothing to do:** on a phone, a `Modal` that opens
+on a later tab scrolls its row of tabs to it, and follows the tab you choose. Before,
+the open tab could be cut off at the edge of the screen.
+
 ## 0.46.1 → 0.47 (ui 0.14.0, site 0.14.0, dashboard 0.31.0)
 
 `npm i @okjt/ui@^0.14.0 @okjt/site@^0.14.0 @okjt/dashboard@^0.31.0`, together.
