@@ -58,3 +58,10 @@ describe('AdminToolbarFilters', () => {
     expect(screen.queryByTitle('Filter & sort')).not.toBeInTheDocument()
   })
 })
+
+it('has a name on a phone too, where only its icon shows', () => {
+  const { rerender } = render(<AdminToolbarFilters filters={{ groups: [statusGroup('active')] }} />)
+  expect(screen.getByTitle('Filter & sort')).toHaveAttribute('aria-label', 'Filters')
+  rerender(<AdminToolbarFilters filters={{ groups: [statusGroup('declined')] }} />)
+  expect(screen.getByTitle('Filter & sort')).toHaveAttribute('aria-label', 'Declined 1 on')
+})

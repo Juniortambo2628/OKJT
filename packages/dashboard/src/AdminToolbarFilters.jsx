@@ -81,6 +81,8 @@ export default function AdminToolbarFilters({ filters }) {
             onClick={() => setOpen((v) => !v)}
             aria-haspopup="dialog"
             aria-expanded={open}
+            // Phones show the icon and the count alone.
+            aria-label={activeCount > 0 ? `${buttonLabel} ${activeCount} on` : buttonLabel}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all border ${
               activeCount > 0
                 ? 'bg-accent/10 text-accent-dark border-accent/30'

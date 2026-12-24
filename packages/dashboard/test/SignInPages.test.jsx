@@ -265,11 +265,12 @@ describe('VerifyEmailPage', () => {
 describe('AuthLayout', () => {
   it('shows the brand, the way back and the panel only when given', () => {
     const { rerender } = render(<MemoryRouter><AuthLayout title="Hi" /></MemoryRouter>)
-    expect(screen.queryByLabelText('Back to the home page')).toBeNull()
+    expect(screen.queryByRole('link', { name: /Back to the home page/ })).toBeNull()
     expect(screen.getByRole('link', { name: 'Back to the website' })).toBeInTheDocument()
 
     rerender(<MemoryRouter><AuthLayout title="Hi" brand={<span>Logo</span>} backLabel="Back home" aside={<aside>Panel</aside>} /></MemoryRouter>)
-    expect(screen.getByLabelText('Back to the home page')).toHaveTextContent('Logo')
+    // Its name says the words it shows too, for people who speak to their computer.
+    expect(screen.getByRole('link', { name: 'Logo Back to the home page' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back home' })).toBeInTheDocument()
     expect(screen.getByText('Panel')).toBeInTheDocument()
   })
@@ -287,6 +288,7 @@ describe('AccountMenu', () => {
 
     const button = await screen.findByRole('button', { name: 'Account menu for Ann Lee' })
     expect(button).toHaveTextContent('A')
+    expect(screen.getByText('A')).toHaveAttribute('aria-hidden', 'true')
     fireEvent.click(button)
 
     expect(await screen.findByRole('menu')).toHaveTextContent('ann@x.co')
