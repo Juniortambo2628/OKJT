@@ -279,11 +279,14 @@ function webRoutes(p) {
     "Route::get('/{any?}', function () {",
     "    $index = public_path('index.html');",
     '',
-    "    return file_exists($index) ? response()->file($index) : response('Run the frontend: cd frontend && npm run dev', 200);",
+    "    return file_exists($index) ? response()->file($index, ['Cache-Control' => 'no-cache']) : response('Run the frontend: cd frontend && npm run dev', 200);",
     "})->where('any', '^(?!api|up|storage|assets).*$');",
     '',
     '// Where Laravel sends people it can\'t authenticate (the API answers 401 instead).',
-    "Route::get('/login', fn () => response()->json(['message' => 'Unauthenticated.'], 401))->name('login');",
+    '// A person who opens /login in a browser goes to the sign-in page.',
+    "Route::get('/login', fn () => str_contains(request()->header('Accept', ''), 'text/html')",
+    "    ? redirect('/sign-in')",
+    "    : response()->json(['message' => 'Unauthenticated.'], 401))->name('login');",
     '',
   );
 }

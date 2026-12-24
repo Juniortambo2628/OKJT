@@ -1,8 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describeProject, featuresFor } from '../src/answers.mjs';
 import { mix, palette } from '../src/palette.mjs';
-import { envValues, setEnv } from '../src/create.mjs';
+import { envValues, patchLaravel, setEnv } from '../src/create.mjs';
 import { backendFiles } from '../src/templates/backend.mjs';
 import { frontendFiles } from '../src/templates/frontend.mjs';
 import { rootFiles } from '../src/templates/root.mjs';
@@ -109,4 +112,22 @@ test('the app can check its colours, and the default colours pass', async () => 
   const { checkContrast } = await import('../../ui/src/contrast.js');
   const results = checkContrast({ theme: { colors: palette({ accent: '#2563EB', ink: '#1F2937' }) } });
   assert.deepEqual(results.filter((r) => !r.ok).map((r) => r.what), []);
+});
+
+test('the home page goes through Laravel, and is not kept by browsers', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'okjt-app-'));
+  for (const d of ['config', 'public']) mkdirSync(join(dir, d));
+  writeFileSync(join(dir, 'config/app.php'), "<?php\nreturn [\n    'frontend_url' => '',\n];\n");
+  writeFileSync(join(dir, 'public/.htaccess'), '<IfModule mod_rewrite.c>\n</IfModule>\n');
+  patchLaravel(dir, project());
+  patchLaravel(dir, project());
+  assert.equal(readFileSync(join(dir, 'public/.htaccess'), 'utf8'), 'DirectoryIndex index.php\n\n<IfModule mod_rewrite.c>\n</IfModule>\n');
+  rmSync(dir, { recursive: true });
+  assert.match(backendFiles(project())['routes/web.php'], /'Cache-Control' => 'no-cache'/);
+});
+
+test('a person who opens /login goes to the sign-in page; the app still gets a 401', () => {
+  const web = backendFiles(project())['routes/web.php'];
+  assert.match(web, /redirect\('\/sign-in'\)/);
+  assert.match(web, /'Unauthenticated\.'\], 401\)/);
 });
