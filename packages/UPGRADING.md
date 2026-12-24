@@ -1,5 +1,11 @@
 # Upgrading
 
+## 0.46 → 0.46.1 (dashboard 0.30.1)
+
+`npm i @okjt/dashboard@^0.30.1`. **Fixed, nothing to do:** with `shell.search` on,
+Ctrl or ⌘ K opens the header's search on every page. On a page with a search in its
+toolbar, that box took the keys; it keeps "/". Without `shell.search`, nothing changes.
+
 ## 0.45 → 0.46 (ui 0.13.0, site 0.13.0, dashboard 0.30.0)
 
 `npm i @okjt/ui@^0.13.0 @okjt/site@^0.13.0 @okjt/dashboard@^0.30.0`, together:
