@@ -245,6 +245,7 @@ export default function SearchPalette({ onClose, Link, items = NONE, loading = f
               </div>
             )}
           </div>
+          {asked && rows.length > 0 && waiting && <p className="px-3 py-2 text-sm text-soft">Searching…</p>}
           {asked && server.failed && <p role="alert" className="px-5 py-8 text-center text-soft">The search isn’t answering. Try again in a moment.</p>}
           {asked && !rows.length && !server.failed && (waiting
             ? <p className="px-5 py-8 text-center text-soft">Searching…</p>
