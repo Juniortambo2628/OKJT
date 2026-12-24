@@ -1,5 +1,31 @@
 # Upgrading
 
+## 0.46.1 → 0.47 (ui 0.14.0, site 0.14.0, dashboard 0.31.0)
+
+`npm i @okjt/ui@^0.14.0 @okjt/site@^0.14.0 @okjt/dashboard@^0.31.0`, together.
+
+**Every dialog now has one look**, Mkreativity's `DetailDialog`: a solid card with
+a hairline and wide corners, the title over a line with a round close button, the
+buttons under a line at the bottom. It was asked for everywhere, so it isn't behind
+an option. `Modal`, `AdminModal`, `ConfirmHost`, `TwoPaneDialog`, `TwoPaneForm`,
+`MediaPicker`, a table row's details and `DetailDialog` all draw from it.
+
+- **A dialog you draw yourself**: use the kit's, or `DIALOG` (`@okjt/ui`, or
+  `@okjt/ui/dialog` on a public page): `backdrop`, `card`, `corners`, `header`,
+  `title`, `description`, `round`, `body`, `footer`, and `screen`, `sides`, `parts`,
+  `part(on)` for two sides. Then delete your own styles.
+- **`TwoPaneDialog` has back and next buttons** ("2 / 5") at the bottom left. Take
+  your own Back and Next out of `footer`. Its parts are a list beside a thin line,
+  gold (your accent) beside the open one; a part takes an `icon`, and one part
+  alone has no list.
+- **`Modal`'s tabs** go down the left on a large screen from `maxWidth="2xl"` up.
+- **`AdminModal`'s body scrolls** and its title and close button stay.
+- **Fixed for dark looks:** what dims the page no longer uses `black`, which a theme
+  that swaps black and white turned into a pale haze, and `glass.css` keeps every
+  dialog solid (a row's details were see-through). `--okjt-dialog-backdrop` still
+  changes the dimming.
+- **Fixed:** Escape in a box opened over a `TwoPaneDialog` closes that box only.
+
 ## 0.46 → 0.46.1 (dashboard 0.30.1)
 
 `npm i @okjt/dashboard@^0.30.1`. **Fixed, nothing to do:** with `shell.search` on,

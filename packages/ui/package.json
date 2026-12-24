@@ -1,6 +1,6 @@
 {
   "name": "@okjt/ui",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Theme tokens and shared building blocks (buttons, dialogs, menus, feedback, permissions) for OKJTech sites and dashboards",
   "type": "module",
   "license": "MIT",
@@ -13,6 +13,7 @@
     ".": "./dist/index.js",
     "./helpers": "./dist/helpers.js",
     "./search": "./dist/search.js",
+    "./dialog": "./dist/dialog.js",
     "./color-mode": "./dist/colorModeEntry.js",
     "./theme": "./src/theme.js",
     "./contrast": "./src/contrast.js",
