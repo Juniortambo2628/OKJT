@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Overlay } from '@okjt/ui';
+import { DIALOG, Overlay } from '@okjt/ui';
 import { X } from 'lucide-react';
 
 export default function AdminModal({ isOpen, onClose, title, children, size = 'md' }) {
@@ -16,14 +16,14 @@ export default function AdminModal({ isOpen, onClose, title, children, size = 'm
 
   return (
     <Overlay onClose={onClose} closeOnBackdrop={false}>
-      <div role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} className={`bg-surface rounded-2xl w-full ${sizeClasses[size]} p-6 shadow-xl animate-in zoom-in duration-200`}>
-        <div className="flex justify-between items-center mb-6">
-          <h2 id={titleId} className="text-xl font-medium text-body">{title}</h2>
-          <button onClick={onClose} aria-label="Close dialog" className="p-1 hover:bg-tone-100 rounded-lg transition-colors">
-            <X className="w-5 h-5 text-tone-400" />
+      <div role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} className={`${DIALOG.card} ${DIALOG.corners} max-h-[88vh] w-full ${sizeClasses[size]} animate-in zoom-in duration-200`}>
+        <div className={DIALOG.header}>
+          <h2 id={titleId} className={DIALOG.title}>{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close dialog" className={DIALOG.round}>
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        {children}
+        <div className={DIALOG.body}>{children}</div>
       </div>
     </Overlay>
   );

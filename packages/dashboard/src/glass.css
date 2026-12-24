@@ -35,7 +35,7 @@
   border-color: var(--okjt-glass-line, rgb(255 250 235 / 0.12)) !important;
   box-shadow: none;
 }
-.admin-theme :is([role="dialog"], [role="alertdialog"], [role="menu"], [class~="absolute"], [class~="fixed"])[class~="bg-surface"] {
+.admin-theme :is([role="dialog"], [role="alertdialog"], [role="menu"], [class~="okjt-dialog"], [class~="absolute"], [class~="fixed"])[class~="bg-surface"] {
   background: var(--okjt-glass-solid, #1c170f);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;

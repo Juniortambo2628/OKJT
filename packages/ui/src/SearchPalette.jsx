@@ -1,3 +1,4 @@
+import { DIALOG } from './dialogLook.js';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, History, Search, X } from 'lucide-react';
 import { labelCase } from './labelCase.js';
@@ -202,7 +203,7 @@ export default function SearchPalette({ onClose, Link, items = NONE, loading = f
       aria-label={placeholder}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      className="okjt-search m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-surface p-0 font-sans text-body backdrop:bg-black/60 backdrop:backdrop-blur-sm sm:mx-auto sm:mt-[12dvh] sm:h-fit sm:w-[min(42rem,calc(100vw-3rem))] sm:rounded-[1.75rem] sm:border sm:border-line"
+      className={`okjt-search m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-surface p-0 font-sans text-body ${DIALOG.nativeBackdrop} sm:mx-auto sm:mt-[12dvh] sm:h-fit sm:w-[min(42rem,calc(100vw-3rem))] sm:rounded-[2rem] sm:border sm:border-line`}
     >
       <div className="flex h-full flex-col sm:max-h-[min(40rem,76dvh)]">
         <div className="flex shrink-0 items-center gap-3 border-b border-line py-3 pl-5 pr-3">

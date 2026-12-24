@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AdminPageHero, AdminPageLayout, AdminSummaryCards, TwoPaneDialog } from '@okjt/dashboard';
-import { Button } from '@okjt/ui';
+import { Button, labelCase } from '@okjt/ui';
 
 /**
  * A dashboard page, as in Mkreativity (Kevin, 23 December 2026): the title
@@ -47,7 +47,7 @@ export function Rows({ items, empty }) {
 export function Sided({ title, subtitle, sections, active, onSelect, onClose, footer }) {
   const current = sections.find((s) => s.id === active) ?? sections[0];
   return (
-    <TwoPaneDialog open title={title} subtitle={subtitle} sections={sections.map(({ id, label, hint }) => ({ id, label, hint }))}
+    <TwoPaneDialog open title={title} subtitle={subtitle} sections={sections.map(({ id, label, hint }) => ({ id, label: labelCase(label), hint }))}
       active={current.id} onSelect={onSelect} onClose={onClose} footer={footer}>
       {current.content}
     </TwoPaneDialog>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Save } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { Button } from '@okjt/ui';
 import TwoPaneDialog from './TwoPaneDialog.js';
 
@@ -69,7 +69,6 @@ export default function TwoPaneForm({
   // A section is ticked once the person has been through it (moved on from it) and it has nothing to fix.
   const go = (id) => { setVisited((v) => new Set(v).add(active)); setActive(id); };
   const all = [...sections, { id: CHECK, label: 'Check details', hint: Object.keys(errors).length ? `${Object.keys(errors).length} to fix` : 'Ready to save' }];
-  const index = all.findIndex((s) => s.id === active);
   const current = sections.find((s) => s.id === active);
 
   const submit = async () => {
@@ -106,8 +105,6 @@ export default function TwoPaneForm({
       footer={(
         <>
           {draftKey && restored && <Button onClick={discard}>Discard draft</Button>}
-          {index > 0 && <Button icon={ArrowLeft} onClick={() => go(all[index - 1].id)}>Back</Button>}
-          {active !== CHECK && <Button icon={ArrowRight} onClick={() => go(all[index + 1].id)}>Next</Button>}
           <Button edit variant="secondary" icon={Save} loading={saving} onClick={submit}>{submitLabel}</Button>
         </>
       )}

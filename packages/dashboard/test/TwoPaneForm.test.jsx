@@ -51,9 +51,30 @@ describe('TwoPaneForm', () => {
 })
 
 describe('TwoPaneDialog', () => {
+  it('goes through its parts with back and next, which a dialog with one part does not have', () => {
+    const onSelect = vi.fn()
+    const parts = [{ id: 'a', label: 'Who it is' }, { id: 'b', label: 'Fees', done: true }]
+    const { rerender } = render(<TwoPaneDialog open title="Add" sections={parts} active="a" onSelect={onSelect} onClose={() => {}}>Form</TwoPaneDialog>)
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Who it is/ })).toHaveAttribute('aria-current', 'step')
+    expect(screen.getByRole('button', { name: /Fees ?\(done\)/ })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(onSelect).toHaveBeenCalledWith('b')
+    rerender(<TwoPaneDialog open title="Add" sections={parts.slice(0, 1)} active="a" onSelect={onSelect} onClose={() => {}}>Form</TwoPaneDialog>)
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull()
+    expect(screen.queryByRole('navigation')).toBeNull()
+  })
+
   const dialog = (onClose) => (
     <TwoPaneDialog open title="Add" sections={[{ id: 'a', label: 'Who' }]} active="a" onSelect={() => {}} onClose={onClose}><input aria-label="Name" /></TwoPaneDialog>
   )
+  it('stays open when Escape closes a box opened over it', () => {
+    const onClose = vi.fn()
+    render(<>{dialog(onClose)}<div role="alertdialog"><button type="button">Delete</button></div></>)
+    screen.getByRole('button', { name: 'Delete' }).focus()
+    fireEvent.keyDown(document.activeElement, { key: 'Escape' })
+    expect(onClose).not.toHaveBeenCalled()
+  })
   it('leaves the focus in the field when the page passes a new onClose', () => {
     const latest = vi.fn()
     const { rerender } = render(dialog(() => {}))

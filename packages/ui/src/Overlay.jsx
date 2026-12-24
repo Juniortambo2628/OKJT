@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
+import { DIALOG } from './dialogLook.js';
 
 /**
  * Full-screen overlay primitive used by every modal, lightbox and fullscreen
@@ -23,7 +24,7 @@ export default function Overlay({
   children,
   onClose,
   className = 'flex items-center justify-center p-4',
-  backdropClassName = 'bg-black/60 backdrop-blur-sm',
+  backdropClassName = DIALOG.backdrop,
   zIndex = 100,
   closeOnBackdrop = true,
   lockScroll = true,

@@ -116,7 +116,7 @@ export default function VersionHistoryDrawer({ module, onClose, onRestored }) {
   let lastDay = null;
 
   return (
-    <Overlay onClose={onClose} className="flex justify-end" backdropClassName="bg-black/30" zIndex={90}>
+    <Overlay onClose={onClose} className="flex justify-end" backdropClassName="bg-[rgb(0_0_0/0.3)]" zIndex={90}>
       <motion.aside
         role="dialog"
         aria-modal="true"

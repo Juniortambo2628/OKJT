@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Overlay from './Overlay.js';
+import { DIALOG } from './dialogLook.js';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { normalizeTabs, resolveActiveTab, resolvePanelContent, tabForKey } from './modalTabs.js';
@@ -63,7 +64,7 @@ function useDialogFocus(ref) {
 function CloseButton({ onClose, className }) {
   return (
     <button type="button" aria-label="Close" onClick={onClose} className={className}>
-      <X className="w-5 h-5" />
+      <X className="h-4 w-4" aria-hidden="true" />
     </button>
   );
 }
@@ -78,8 +79,8 @@ function TabIcon({ icon }) {
   return icon;
 }
 
-/** The row of tabs under the title (F2). Arrow keys, Home and End move between them. */
-function TabList({ tabs, activeId, onSelect, idFor, label }) {
+/** The tabs: a row under the title, down the left of a wide dialog (`sided`). Arrow keys, Home and End move between them. */
+function TabList({ tabs, activeId, onSelect, idFor, label, sided }) {
   const refs = useRef({});
   const onKeyDown = (e) => {
     const next = tabForKey(tabs, activeId, e.key);
@@ -89,7 +90,7 @@ function TabList({ tabs, activeId, onSelect, idFor, label }) {
     refs.current[next]?.focus();
   };
   return (
-    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex shrink-0 gap-1 overflow-x-auto border-b border-tone-100 px-6">
+    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className={sided ? DIALOG.parts : 'flex shrink-0 gap-1 overflow-x-auto border-b border-line p-3 [scrollbar-width:none]'}>
       {tabs.map((tab) => {
         const active = tab.id === activeId;
         return (
@@ -104,9 +105,7 @@ function TabList({ tabs, activeId, onSelect, idFor, label }) {
             tabIndex={active ? 0 : -1}
             disabled={tab.disabled}
             onClick={() => onSelect(tab.id)}
-            className={`relative -mb-px flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-              active ? 'border-accent text-body' : 'border-transparent text-soft hover:text-body'
-            }`}
+            className={sided ? DIALOG.part(active) : DIALOG.part(active).replace(/ lg:\S+/g, '')}
           >
             <TabIcon icon={tab.icon} />
             {tab.label}
@@ -175,31 +174,31 @@ function Panel({
   const footerNode = typeof footer === 'function' ? footer(activeId) : footer;
   const drag = useSheetDrag(sheet && closeable, onClose);
   const header = (title != null || drawClose) && (
-    <div className="flex shrink-0 items-start justify-between gap-4 px-6 pt-6 pb-4">
+    <div className={DIALOG.header}>
       <div className="min-w-0">
-        {title != null && <h2 id={titleId} className="text-xl font-medium text-body">{title}</h2>}
-        {description != null && <p className="mt-1 text-sm text-soft">{description}</p>}
+        {title != null && <h2 id={titleId} className={DIALOG.title}>{title}</h2>}
+        {description != null && <p className={DIALOG.description}>{description}</p>}
       </div>
       {drawClose && (
         <CloseButton
           onClose={onClose}
-          className="-mr-2 -mt-1 shrink-0 rounded-lg p-1.5 text-tone-400 transition-colors hover:bg-tone-100 hover:text-tone-700"
+          className={DIALOG.round}
         />
       )}
     </div>
   );
 
-  // Every class below is today's when sheet and fixedHeight are off.
+  // Wide enough for two sides: the tabs go down the left on a large screen.
+  const sided = hasTabs && /max-w-(\[|[2-7]xl)/.test(widthClass);
   const panelClass = classNames.panel ?? (sheet
     ? `relative w-full ${widthClass} mt-auto sm:my-auto outline-none`
     : `relative w-full ${widthClass} my-auto outline-none`);
   const cardClass = [
-    'flex flex-col overflow-hidden bg-surface shadow-xl',
-    sheet ? 'max-h-[92dvh] rounded-t-2xl sm:max-h-[88vh] sm:rounded-2xl' : 'max-h-[88vh] rounded-2xl',
+    DIALOG.card,
+    sheet ? 'max-h-[92dvh] rounded-t-3xl sm:max-h-[88vh] sm:rounded-[2rem]' : `max-h-[88vh] ${DIALOG.corners}`,
     fixedHeight ? 'h-[min(40rem,88dvh)]' : '',
     className,
   ].filter(Boolean).join(' ');
-  const defaultCardClass = `flex max-h-[88vh] flex-col overflow-hidden rounded-2xl bg-surface shadow-xl ${className}`.trim();
 
   return (
     <motion.div
@@ -213,7 +212,7 @@ function Panel({
     >
       {carded ? (
         <div
-          className={sheet || fixedHeight ? cardClass : defaultCardClass}
+          className={cardClass}
           style={drag.offset ? { transform: `translateY(${drag.offset}px)`, transition: 'none' } : undefined}
         >
           {sheet && closeable ? (
@@ -224,26 +223,18 @@ function Panel({
               {header}
             </div>
           ) : header}
-          {hasTabs && (
-            <TabList tabs={tabs} activeId={activeId} onSelect={selectTab} idFor={idFor} label={typeof title === 'string' ? title : label} />
-          )}
           {hasTabs ? (
-            <div
-              role="tabpanel"
-              id={idFor(activeId, 'panel')}
-              aria-labelledby={idFor(activeId, 'tab')}
-              className="min-h-0 flex-1 overflow-y-auto px-6 pt-4 pb-6"
-            >
-              {body}
+            <div className={sided ? DIALOG.sides : 'flex min-h-0 flex-1 flex-col'}>
+              <TabList tabs={tabs} activeId={activeId} onSelect={selectTab} idFor={idFor} label={typeof title === 'string' ? title : label} sided={sided} />
+              <div role="tabpanel" id={idFor(activeId, 'panel')} aria-labelledby={idFor(activeId, 'tab')} className={DIALOG.body}>
+                {body}
+              </div>
             </div>
           ) : (
-            <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">{body}</div>
+            <div className={DIALOG.body}>{body}</div>
           )}
           {footerNode != null && (
-            <div className={sheet
-              ? 'flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-tone-100 px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]'
-              : 'flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-tone-100 px-6 py-4'}
-            >
+            <div className={DIALOG.footer}>
               {footerNode}
             </div>
           )}
@@ -256,7 +247,7 @@ function Panel({
               className="absolute -top-3 -right-3 z-10 w-9 h-9 rounded-full bg-surface shadow-lg border border-tone-200 flex items-center justify-center text-tone-500 hover:text-tone-800 hover:bg-tone-50 transition-colors"
             />
           )}
-          <div className={classNames.body ?? `max-h-[88vh] overflow-y-auto rounded-2xl ${className}`.trim()}>
+          <div className={classNames.body ?? `max-h-[88vh] overflow-y-auto rounded-3xl ${className}`.trim()}>
             {body}
           </div>
         </>
@@ -298,7 +289,7 @@ function Panel({
  * close button and footer as the content, with showClose={false}):
  * @param {string} [overlayClassName]   Replaces how the dialog sits on the page
  *                                      (default: centred, scrolling, p-4).
- * @param {string} [backdropClassName]  Replaces the backdrop (default bg-black/60 backdrop-blur-sm).
+ * @param {string} [backdropClassName]  Replaces the backdrop (default DIALOG.backdrop).
  * @param {{ panel?: string, body?: string }} [classNames]
  *   panel replaces the panel's classes, its width included; body replaces the
  *   scrolling area's (without title or footer).
