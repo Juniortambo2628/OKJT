@@ -20,6 +20,7 @@ export { default as Spinner } from './Spinner.js';
 export { default as ContextMenu } from './ContextMenu.js';
 export { default as useDismiss } from './useDismiss.js';
 export { default as ConfirmHost } from './ConfirmHost.js';
+export { default as MessageHost } from './MessageHost.js';
 export {
   registerConfirmHost, confirmOptions, confirmAction, promptAction, notifyError, notifySuccess, notifyUndo, undoable,
 } from './feedback.js';
