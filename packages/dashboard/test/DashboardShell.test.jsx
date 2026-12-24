@@ -2,7 +2,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Wallet, PieChart } from 'lucide-react'
-import { DashboardProvider, DashboardShell } from '../dist/index.js'
+import { AdminToolbarSearch, DashboardProvider, DashboardShell } from '../dist/index.js'
 
 const api = { post: vi.fn(async () => ({ data: { presence: [], badges: { expenses: 2 } } })), get: vi.fn(async () => ({ data: [] })) }
 const shell = {
@@ -14,12 +14,12 @@ const shell = {
   AccountMenu: ({ compactLinks }) => <div>Account ({compactLinks.length} links)</div>,
 }
 
-function renderShell(path = '/app/expenses', extra = {}) {
+function renderShell(path = '/app/expenses', extra = {}, page = <p>Page body</p>) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <QueryClientProvider client={new QueryClient()}>
         <DashboardProvider dashboard={{ api, modules: [{ key: 'expenses', path: '/app/expenses', label: 'Expenses' }], home: { label: 'Home', path: '/app' }, shell: { ...shell, ...extra } }}>
-          <DashboardShell><p>Page body</p></DashboardShell>
+          <DashboardShell>{page}</DashboardShell>
         </DashboardProvider>
       </QueryClientProvider>
     </MemoryRouter>,
@@ -106,6 +106,17 @@ describe('DashboardShell', () => {
       expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Expenses', 'Analytics'])
       fireEvent.change(screen.getByRole('combobox'), { target: { value: 'money' } })
       expect(screen.getByRole('option')).toHaveAttribute('href', '/app/expenses')
+    })
+    it("takes Ctrl K on a page with its own search, which keeps '/'", () => {
+      const { unmount } = renderShell('/app', { search: true }, <AdminToolbarSearch placeholder="Search guests" />)
+      fireEvent.keyDown(document.body, { key: '/' })
+      expect(screen.getByRole('searchbox', { name: 'Search guests' })).toHaveFocus()
+      fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true })
+      expect(screen.getByRole('combobox')).toBeInTheDocument()
+      unmount()
+      renderShell('/app', {}, <AdminToolbarSearch placeholder="Search guests" />)
+      fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true })
+      expect(screen.getByRole('searchbox', { name: 'Search guests' })).toHaveFocus()
     })
     it("finds the project's records too", async () => {
       renderShell('/app', { search: { find: async (q) => [{ to: '/app/guests/1', title: `Guest ${q}`, group: 'guests', icon: 'fa-user' }] } })

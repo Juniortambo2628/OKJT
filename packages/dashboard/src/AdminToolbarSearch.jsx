@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { Search, X } from 'lucide-react';
+import { useDashboard } from './DashboardProvider.js';
 import { useSearch } from './SearchContext.js';
 
 /**
  * AdminToolbarSearch — the single admin search box, rendered inside the shared
  * floating toolbar. Bound to the global SearchContext unless the page passes
- * its own `value` / `onChange`. Press "/" or Ctrl/⌘+K anywhere to focus it.
+ * its own `value` / `onChange`. Press "/" or Ctrl/⌘+K anywhere to focus it; with
+ * `shell.search` on, Ctrl/⌘+K is the header's and "/" stays this one's.
  *
  * @param {string}   [placeholder]
  * @param {string}   [value]     - Controlled value (defaults to the global query)
@@ -16,13 +18,14 @@ export default function AdminToolbarSearch({ placeholder = 'Search...', value, o
   const query = value ?? global.searchQuery;
   const setQuery = onChange ?? global.setSearchQuery;
   const inputRef = useRef(null);
+  const headerSearch = Boolean(useDashboard().shell.search);
 
   useEffect(() => {
     const onKeyDown = (e) => {
       const target = e.target;
       const typing = target instanceof HTMLElement
         && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
-      const isShortcut = (e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing);
+      const isShortcut = (!headerSearch && e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing);
       if (!isShortcut) return;
       e.preventDefault();
       inputRef.current?.focus();
@@ -30,7 +33,7 @@ export default function AdminToolbarSearch({ placeholder = 'Search...', value, o
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [headerSearch]);
 
   return (
     <div className="relative">
