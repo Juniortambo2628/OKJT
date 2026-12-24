@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { SiteNav, SiteProvider } from '../dist/index.js'
-import { indexItems, pagesOf, searchItems } from '../dist/searchItems.js'
+import { pagesOf } from '../dist/SiteSearch.js'
 
 const Leaf = () => null
 const site = {
@@ -28,25 +28,8 @@ const open = (search) => {
 const box = () => screen.getByRole('combobox')
 const type = (value) => fireEvent.change(box(), { target: { value } })
 
-describe('searchItems', () => {
-  const find = (q) => searchItems(indexItems(items), q).map((g) => [g.title, g.items.length])
-  it('finds words whatever their capitals, accents and marks', () => {
-    for (const q of ['mpesa', 'M-PESA', 'm-pesa pay', 'lipa']) expect(find(q)).toEqual([['services', 1]])
-    expect(searchItems(indexItems([{ title: 'Café' }]), 'cafe')).toHaveLength(1)
-  })
-  it('needs every word, and puts names before the words under them', () => {
-    expect(find('clinic nairobi')).toEqual([['projects', 1]])
-    expect(find('clin')[0]).toEqual(['articles', 8])
-    expect(find('clinic payments')).toEqual([])
-    expect(find('  ?')).toEqual([])
-  })
-  it('up to three letters only start a word, not "nda" in "calendar"', () => {
-    expect(find('ho')).toEqual([['projects', 1]])
-    for (const q of ['us', 'ous']) expect(find(q)).toEqual([])
-  })
-  it('lists the site\'s own pages by name, without those kept from search engines', () => {
-    expect(pagesOf(site.seo).map((p) => p.title)).toEqual(['Home', 'About'])
-  })
+it('lists the site\'s own pages by name, without those kept from search engines', () => {
+  expect(pagesOf(site.seo).map((p) => p.title)).toEqual(['Home', 'About'])
 })
 
 describe('site.search', () => {

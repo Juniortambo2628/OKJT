@@ -121,7 +121,7 @@ Any path not in `seo.pages` (and not resolved) gets the defaults and `noindex`.
 |---|---|
 | `SiteLayout` | Nav, page, footer; `overlay` puts the nav over a full-bleed hero, `cta={false}` drops the footer's call to action |
 | `SiteNav`, `SiteFooter`, `Seo` | The parts `SiteLayout` uses |
-| `SiteSearch` | The top bar's search for the whole site, switched on by `site.search` (`true`, or `{ useItems, suggestions, help, placeholder, pages }`) |
+| `SiteSearch` | The top bar's search for the whole site, in `@okjt/ui/search`'s window, switched on by `site.search` (`true`, or `{ useItems, suggestions, help, placeholder, pages }`) |
 | `Container`, `Logo`, `PillLink`, `Eyebrow`, `Chip`, `SectionHeading` | Page width, the brand mark, call-to-action links, labels, headings |
 | `PhotoHero`, `HeroOrnament` | A full-bleed photo hero with a large light headline |
 | `ImageCard` | A large rounded card with a photo behind its words; a link when given `to` |

@@ -65,6 +65,7 @@ const DEFAULT_SHELL = {
   headerActions: ['online', 'share', 'history', 'tour'],
   HeaderStart: null,
   Search: null,
+  search: false,
   HistoryDrawer: null,
   ShareModal: null,
 };
@@ -121,7 +122,10 @@ const DEFAULT_SHELL = {
  *                     own components (leave one out to hide it)
  *   shell.HeaderStart  the project's own pieces after the page title (e.g. a
  *                     workspace switcher)
- *   shell.Search      the project's search, before who's online
+ *   shell.search      a search in the header, before who's online: true for the
+ *                     dashboard's pages, or { find, all, suggestions, … } for the
+ *                     project's records too (off: false). See DashboardSearch.
+ *   shell.Search      the project's own search in its place, a component
  *   shell.HistoryDrawer, shell.ShareModal   the project's own version history
  *                     and share panels ({ open, onClose }) in place of the
  *                     kit's (which need okjt/laravel-kit's API)
