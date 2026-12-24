@@ -61,6 +61,15 @@ describe('SignInPage', () => {
     expect(api.post).toHaveBeenLastCalledWith('/verify-2fa', { challenge: 'C2', code: 'abcdefghij-klmnopqrst' })
   })
 
+  it("lets the project set the button's colour and its words, white on the accent otherwise", () => {
+    renderWith({ get: vi.fn(), post: vi.fn() }, <SignInPage />)
+    const { className } = screen.getByRole('button', { name: 'Sign in' })
+    expect(className).toContain('text-[color:var(--okjt-auth-on-button,#ffffff)]')
+    for (const [stop, was] of [['from', 'var(--color-accent-dark)'], ['via', 'var(--color-accent-strong)'], ['to', 'var(--okjt-auth-glow,var(--color-accent-soft))']]) {
+      expect(className).toContain(`${stop}-[var(--okjt-auth-button,${was})]`)
+    }
+  })
+
   it('remembers the person when asked, and links to the forgotten-password page', async () => {
     const api = { get: vi.fn(), post: vi.fn(async () => ({ data: { user: { id: 1 } } })) }
     renderWith(api, <SignInPage remember forgotHint={<a href="/forgot-password">Forgot password?</a>} />, '/', 'session')
