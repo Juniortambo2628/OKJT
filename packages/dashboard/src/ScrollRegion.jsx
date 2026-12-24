@@ -23,7 +23,7 @@ export default function ScrollRegion({ label, className = '', children }) {
   const scrolls = useScrolls(ref);
   return (
     <div ref={ref} {...(scrolls ? { tabIndex: 0, role: 'group', 'aria-label': label } : {})}
-      className={`${className} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40`}>
+      className={scrolls ? `${className} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40` : className}>
       {children}
     </div>
   );
