@@ -539,7 +539,7 @@ function BottomSheet({ panel, manage, onClose }) {
   const selection = useSelection(panel);
   const bold = useLook() === 'bold';
   return (
-    <Overlay onClose={onClose} className="flex items-end justify-center" backdropClassName={bold ? 'bg-black/50' : 'bg-black/25'} zIndex={60}>
+    <Overlay onClose={onClose} className="flex items-end justify-center" backdropClassName={bold ? 'bg-[rgb(0_0_0/0.5)]' : 'bg-[rgb(0_0_0/0.25)]'} zIndex={60}>
       <motion.div
         role="dialog"
         aria-modal="true"

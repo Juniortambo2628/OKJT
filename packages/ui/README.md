@@ -156,6 +156,7 @@ node node_modules/@okjt/ui/tools/style-snapshot.mjs compare before/ after/
 | `labelCase` | A label in Title Case; the kit never uses capitals |
 | `SearchPalette`, `SearchButton`, `useSearchKeys` (from `@okjt/ui/search`) | The search window, its button and its keys. `site.search` and `shell.search` use them |
 | `Button`, `buttonClass` | The one button: `primary`, `secondary`, `danger`; `edit` or `action` hide it for viewers |
+| `DIALOG` | How every dialog looks, as classes, for one you draw yourself. Also `@okjt/ui/dialog`, without the rest |
 | `Modal`, `Overlay`, `PortalWhen` | Dialogs and the layer under them. `Modal` takes `tabs`, a `footer` per tab, `fixedHeight` and `sheet` (a bottom sheet on phones) |
 | `SegmentedControl` | A row of options, one chosen |
 | `ThemeToggle`, `useColorMode` | Switch between the theme's light and dark colours (see Dark mode and light mode); also in `@okjt/ui/color-mode`, which needs only `react` and `lucide-react` |

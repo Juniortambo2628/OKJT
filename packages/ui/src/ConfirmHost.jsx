@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, HelpCircle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import Overlay from './Overlay.js';
 import Button from './Button.js';
+import { DIALOG } from './dialogLook.js';
 import { registerConfirmHost } from './feedback.js';
 
 /** Renders the dialogs requested through confirmAction(). Mount once. */
@@ -30,7 +31,6 @@ export default function ConfirmHost() {
   const opts = request?.opts;
   const danger = opts?.tone === 'danger';
   const blocked = (opts?.requireText && typed.trim() !== opts.requireText) || (opts?.input && !typed.trim());
-  const Icon = danger ? AlertTriangle : HelpCircle;
 
   return (
     <AnimatePresence>
@@ -44,18 +44,15 @@ export default function ConfirmHost() {
             initial={{ opacity: 0, scale: 0.96, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96 }}
-            className="bg-surface rounded-2xl shadow-2xl w-full max-w-md p-6"
+            className={`${DIALOG.card} ${DIALOG.corners} max-h-[88vh] w-full max-w-lg`}
           >
-            <div className="flex gap-4">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${danger ? 'bg-red-50 text-red-600' : 'bg-accent/10 text-accent'}`}>
-                <Icon className="w-5 h-5" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <h2 id="confirm-title" className="text-lg font-semibold text-tone-800">{opts.title}</h2>
-                {opts.message && <p id="confirm-message" className="mt-1 text-sm text-tone-600 whitespace-pre-line">{opts.message}</p>}
+            <div className={DIALOG.header}><h2 id="confirm-title" className={DIALOG.title}>{opts.title}</h2></div>
+            {(opts.message || opts.input || opts.requireText) && (
+              <div className={DIALOG.body}>
+                {opts.message && <p id="confirm-message" className="text-sm text-body whitespace-pre-line">{opts.message}</p>}
                 {opts.input && (
                   <form onSubmit={(e) => { e.preventDefault(); if (!blocked) close(true); }}>
-                    <label className="block mt-4 text-sm text-tone-600">
+                    <label className="block mt-4 text-sm text-body">
                       {opts.input.label}
                       <input
                         autoFocus
@@ -63,7 +60,7 @@ export default function ConfirmHost() {
                         onChange={(e) => setTyped(e.target.value)}
                         placeholder={opts.input.placeholder}
                         list={opts.input.suggestions?.length ? 'confirm-suggestions' : undefined}
-                        className="mt-1 w-full px-3 py-2 rounded-lg border border-tone-200 focus:outline-none focus:ring-2 focus:ring-accent/30"
+                        className="mt-1 w-full px-3 py-2 rounded-lg border border-line-strong bg-transparent text-ink focus:outline-none focus:ring-2 focus:ring-accent/30"
                       />
                     </label>
                     {opts.input.suggestions?.length > 0 && (
@@ -74,23 +71,24 @@ export default function ConfirmHost() {
                   </form>
                 )}
                 {opts.requireText && (
-                  <label className="block mt-4 text-sm text-tone-600">
+                  <label className="block mt-4 text-sm text-body">
                     Type <strong>{opts.requireText}</strong> to confirm
                     <input
                       autoFocus
                       value={typed}
                       onChange={(e) => setTyped(e.target.value)}
-                      className="mt-1 w-full px-3 py-2 rounded-lg border border-tone-200 focus:outline-none focus:ring-2 focus:ring-accent/30"
+                      className="mt-1 w-full px-3 py-2 rounded-lg border border-line-strong bg-transparent text-ink focus:outline-none focus:ring-2 focus:ring-accent/30"
                     />
                   </label>
                 )}
               </div>
-            </div>
-            <div className="mt-6 flex justify-end gap-2">
+            )}
+            <div className={DIALOG.footer}>
               <Button onClick={() => close(false)}>{opts.cancelLabel}</Button>
               <Button
                 ref={confirmRef}
                 variant={danger ? 'danger' : 'secondary'}
+                icon={danger ? AlertTriangle : undefined}
                 disabled={blocked}
                 onClick={() => close(true)}
               >

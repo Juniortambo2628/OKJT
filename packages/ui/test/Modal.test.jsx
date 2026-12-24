@@ -1,5 +1,5 @@
-import { render, screen, fireEvent } from '@testing-library/react'
-import { Modal } from '../dist/index.js'
+import { act, render, screen, fireEvent } from '@testing-library/react'
+import { ConfirmHost, confirmAction, DIALOG, Modal } from '../dist/index.js'
 
 describe('Modal', () => {
   it('keeps the transparent panel and floating close button by default', () => {
@@ -112,9 +112,9 @@ describe('Modal', () => {
   it('keeps its own classes when none are given', () => {
     render(<Modal open onClose={vi.fn()} label="Plain" maxWidth="md"><p>Body</p></Modal>)
     const overlay = screen.getByRole('dialog', { name: 'Plain' })
-    expect(overlay.className).toBe('fixed inset-0 bg-black/60 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 overflow-y-auto')
+    expect(overlay.className).toBe(`fixed inset-0 ${DIALOG.backdrop} flex items-start sm:items-center justify-center p-4 overflow-y-auto`)
     const body = screen.getByText('Body').parentElement
-    expect(body.className).toBe('max-h-[88vh] overflow-y-auto rounded-2xl')
+    expect(body.className).toBe('max-h-[88vh] overflow-y-auto rounded-3xl')
     expect(body.parentElement.className).toBe('relative w-full max-w-md my-auto outline-none')
   })
 
@@ -122,8 +122,8 @@ describe('Modal', () => {
   it('keeps the card\'s own classes when none of the F2 options are used', () => {
     render(<Modal open onClose={vi.fn()} title="Card" maxWidth="md" footer={<button type="button">Save</button>}><p>Body</p></Modal>)
     const body = screen.getByText('Body').parentElement
-    expect(body.className).toBe('min-h-0 flex-1 overflow-y-auto px-6 pb-6')
-    expect(body.parentElement.className).toBe('flex max-h-[88vh] flex-col overflow-hidden rounded-2xl bg-surface shadow-xl')
+    expect(body.className).toBe(DIALOG.body)
+    expect(body.parentElement.className).toBe(`${DIALOG.card} max-h-[88vh] ${DIALOG.corners}`)
     expect(body.parentElement.parentElement.className).toBe('relative w-full max-w-md my-auto outline-none')
     expect(body.parentElement.getAttribute('style')).toBeNull()
     expect(screen.queryByRole('tablist')).toBeNull()
@@ -188,7 +188,7 @@ describe('Modal', () => {
   it('keeps one height with fixedHeight', () => {
     render(<Modal open onClose={vi.fn()} title="T" fixedHeight><p>Body</p></Modal>)
     expect(screen.getByText('Body').parentElement.parentElement.className).toBe(
-      'flex flex-col overflow-hidden bg-surface shadow-xl max-h-[88vh] rounded-2xl h-[min(40rem,88dvh)]'
+      `${DIALOG.card} max-h-[88vh] ${DIALOG.corners} h-[min(40rem,88dvh)]`
     )
   })
 
@@ -198,13 +198,37 @@ describe('Modal', () => {
     const overlay = screen.getByRole('dialog', { name: 'Sheet' })
     expect(overlay.className).toContain('items-end sm:items-center')
     const card = screen.getByText('Body').parentElement.parentElement
-    expect(card.className).toContain('max-h-[92dvh] rounded-t-2xl sm:max-h-[88vh] sm:rounded-2xl')
+    expect(card.className).toContain('max-h-[92dvh] rounded-t-3xl sm:max-h-[88vh] sm:rounded-[2rem]')
     const header = screen.getByRole('heading', { name: 'Sheet' }).closest('.touch-none')
     fireEvent.pointerDown(header, { clientY: 100, button: 0 })
     fireEvent.pointerMove(header, { clientY: 160 })
     expect(card.style.transform).toBe('translateY(60px)')
     fireEvent.pointerUp(header, { clientY: 300 })
     expect(onClose).toHaveBeenCalled()
+  })
+
+  // Kevin, 24 December 2026: one look for every dialog, Mkreativity's.
+  it('puts the tabs down the left of a wide dialog, and in a row in a narrow one', () => {
+    const tabs = [{ id: 'a', label: 'Details', content: 'A' }, { id: 'b', label: 'Media', content: 'B' }]
+    const { unmount } = render(<Modal open onClose={vi.fn()} title="Wide" maxWidth="4xl" tabs={tabs} />)
+    expect(screen.getByRole('tablist').className).toBe(DIALOG.parts)
+    unmount()
+    render(<Modal open onClose={vi.fn()} title="Narrow" maxWidth="lg" tabs={tabs} />)
+    expect(screen.getByRole('tablist').className).not.toContain('lg:')
+    expect(screen.getByRole('tab', { name: 'Details' }).className).not.toContain('lg:')
+  })
+
+  it('dims the page with a colour of its own, as TenaFi swaps black and white in its dark look', () => {
+    expect(DIALOG.backdrop + DIALOG.nativeBackdrop).not.toMatch(/bg-black/)
+  })
+
+  it('is the look of the confirm box too', async () => {
+    render(<ConfirmHost />)
+    act(() => { confirmAction({ title: 'Delete the guest?', message: 'It can’t be undone.', confirmLabel: 'Delete', tone: 'danger' }) })
+    const box = await screen.findByRole('alertdialog', { name: 'Delete the guest?' })
+    expect(box.className).toContain(DIALOG.card)
+    expect(box).toHaveTextContent('It can’t be undone.')
+    expect(screen.getByRole('button', { name: 'Delete' }).parentElement.className).toBe(DIALOG.footer)
   })
 
   it('springs back from a short slow drag, and cannot be swiped when not closeable', () => {

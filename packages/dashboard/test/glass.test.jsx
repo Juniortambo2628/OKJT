@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { render, screen } from '@testing-library/react'
-import { AdminSectionCard, TwoPaneDialog } from '../dist/index.js'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { AdminModal, AdminRecordTable, AdminSectionCard, TwoPaneDialog } from '../dist/index.js'
 
 const css = readFileSync(resolve('dist/glass.css'), 'utf8').replace(/@media[\s\S]*$/, '')
 const pkg = JSON.parse(readFileSync(resolve('package.json'), 'utf8'))
@@ -27,6 +27,17 @@ describe('glass.css (lifted from Mkreativity)', () => {
     expect(document.getElementById('list').matches(solid)).toBe(true)
     expect(document.getElementById('card').matches(solid)).toBe(false)
     document.body.innerHTML = ''
+    document.documentElement.classList.remove('admin-theme')
+  })
+  // TenaFi's row details were see-through: the dialog's role is on the layer around the card.
+  it('every dialog is solid, a row\'s details included', () => {
+    const solid = [...css.matchAll(/^(\.admin-theme [^{]+)\{/gm)].map((m) => m[1].trim())[1]
+    document.documentElement.classList.add('admin-theme')
+    render(<><AdminRecordTable label="Users" columns={[{ id: 'name', label: 'Name' }]} rows={[{ id: 1, name: 'Akinyi' }]} /><AdminModal isOpen title="Edit" onClose={() => {}}>Form</AdminModal></>)
+    fireEvent.click(screen.getByRole('button', { name: /Akinyi/ }))
+    const cards = document.querySelectorAll('.okjt-dialog')
+    expect(cards).toHaveLength(2)
+    cards.forEach((card) => expect(card.matches(solid)).toBe(true))
     document.documentElement.classList.remove('admin-theme')
   })
   it('a long form opened from a card is not held inside its glass', () => {

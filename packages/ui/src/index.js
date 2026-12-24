@@ -8,6 +8,7 @@ export { buttonClass, BUTTON_BASE, BUTTON_VARIANTS, BUTTON_SIZES, BUTTON_FONTS }
 export { default as Badge } from './Badge.js';
 export { default as Overlay, PortalWhen } from './Overlay.js';
 export { default as Modal } from './Modal.js';
+export { DIALOG } from './dialogLook.js';
 export { default as SegmentedControl } from './SegmentedControl.js';
 export { default as ThemeToggle } from './ThemeToggle.js';
 export { default as useColorMode, setColorMode } from './colorMode.js';

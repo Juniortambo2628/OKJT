@@ -1,18 +1,19 @@
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { DIALOG, labelCase } from '@okjt/ui';
 
 /**
  * A dialog for long forms and information that would otherwise scroll:
  * named sections on the left, one section at a time on the right. On phones
  * it fills the screen and the sections become a row of steps at the top.
  * Sections are parallel views (not a forced sequence); `done` marks the ones
- * already checked.
+ * already checked. The back and next buttons at the bottom left go through
+ * them too, so a page doesn't add its own.
  *
- *   <TwoPaneDialog open title sections={[{ id, label, hint, done }]} active onSelect onClose footer>
+ *   <TwoPaneDialog open title sections={[{ id, label, hint, icon, done }]} active onSelect onClose footer>
  *
- * The page behind it dims with the ink; a dark theme, whose ink is light, sets
- * --okjt-dialog-backdrop (e.g. rgb(0 0 0 / 0.6)) in its CSS.
+ * It looks as every dialog in the kit does (DIALOG in @okjt/ui).
  *
  * Drawn on the page's body, so a blurred card it was opened from (whose
  * backdrop-filter would hold anything fixed inside it) can't trap it.
@@ -22,12 +23,19 @@ import { X } from 'lucide-react';
 export default function TwoPaneDialog({ open, title, subtitle, sections, active, onSelect, onClose, footer, children }) {
   const titleId = useId();
   const panelRef = useRef(null);
+  const rowRef = useRef(null);
   const close = useRef(onClose);
   close.current = onClose;
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') close.current(); };
+    // Escape closes the dialog on top: not this one while the focus is in another opened over it (a confirm box).
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      const inside = document.activeElement?.closest?.('[role="dialog"], [role="alertdialog"], dialog');
+      if (inside && inside !== panelRef.current) return;
+      close.current();
+    };
     document.addEventListener('keydown', onKey);
     // Only on opening: a page that passes a new onClose each render must not
     // pull the focus out of the field someone is typing in.
@@ -39,58 +47,75 @@ export default function TwoPaneDialog({ open, title, subtitle, sections, active,
     };
   }, [open]);
 
+  // On a phone the parts are a row that scrolls: keep the chosen one in view.
+  useEffect(() => {
+    const row = rowRef.current;
+    const on = row?.querySelector('[aria-current]');
+    if (on) row.scrollTo?.({ left: on.offsetLeft - row.offsetLeft - 12, behavior: 'smooth' });
+  }, [open, active]);
+
   if (!open || typeof document === 'undefined') return null;
 
+  const many = sections.length > 1;
+  const index = sections.findIndex((s) => s.id === active);
+  const step = (label, n, Icon) => (
+    <button type="button" className={DIALOG.round} disabled={!sections[n]} onClick={() => onSelect(sections[n].id)} aria-label={label}>
+      <Icon className="h-4 w-4" aria-hidden="true" />
+    </button>
+  );
+
   return createPortal(
-    <div className="fixed inset-0 z-[150] flex items-stretch justify-center bg-[var(--okjt-dialog-backdrop,color-mix(in_oklab,var(--color-ink)_40%,transparent))] sm:items-center sm:p-6">
-      <div
-        ref={panelRef}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="flex h-full w-full flex-col overflow-hidden bg-surface shadow-xl outline-none sm:h-[min(44rem,90vh)] sm:max-w-5xl sm:rounded-2xl"
-      >
-        <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+    <div className={`fixed inset-0 z-[150] flex items-stretch justify-center sm:items-center ${DIALOG.backdrop}`}>
+      <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} className={`${DIALOG.screen} outline-none`}>
+        <header className={DIALOG.header}>
           <div className="min-w-0">
-            <h2 id={titleId} className="truncate !font-sans !text-lg !font-semibold !text-ink">{title}</h2>
-            {subtitle && <p className="mt-0.5 text-sm text-tone-500">{subtitle}</p>}
+            <h2 id={titleId} className={DIALOG.title}>{title}</h2>
+            {subtitle && <p className={DIALOG.description}>{subtitle}</p>}
           </div>
-          <button type="button" onClick={onClose} className="rounded-full p-2 text-tone-500 hover:bg-tint" aria-label="Close">
-            <X className="h-5 w-5" aria-hidden="true" />
+          <button type="button" onClick={onClose} className={DIALOG.round} aria-label="Close">
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </header>
 
-        <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
-          <nav aria-label="Sections" className="shrink-0 border-b border-line bg-paper sm:w-56 sm:border-b-0 sm:border-r">
-            <ol className="flex gap-1 overflow-x-auto p-2 sm:flex-col sm:p-3">
-              {sections.map((s, i) => {
-                const on = s.id === active;
-                return (
-                  <li key={s.id} className="shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => onSelect(s.id)}
-                      aria-current={on ? 'step' : undefined}
-                      className={`flex w-full items-start gap-3 rounded-xl px-3 py-2 text-left transition-colors ${on ? 'bg-fill text-on-ink' : 'text-body hover:bg-tint'}`}
-                    >
-                      <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[length:max(11px,var(--okjt-min-text,0px))] font-semibold ${on ? 'bg-on-ink/20' : s.done ? 'bg-positive text-white' : 'bg-line text-soft'}`}>
-                        {s.done && !on ? '✓' : i + 1}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-sm font-semibold">{s.label}</span>
-                        {s.hint && <span className={`hidden text-xs sm:block ${on ? 'text-on-ink/70' : 'text-tone-500'}`}>{s.hint}</span>}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          </nav>
-          <section className="min-h-0 flex-1 overflow-y-auto p-5">{children}</section>
+        <div className={DIALOG.sides}>
+          {many && (
+            <nav aria-label="Sections" className="contents">
+              <ol ref={rowRef} className={DIALOG.parts}>
+                {sections.map((s, i) => {
+                  const on = i === index;
+                  const Icon = s.done && !on ? Check : s.icon;
+                  return (
+                    <li key={s.id} className="shrink-0">
+                      <button type="button" onClick={() => onSelect(s.id)} aria-current={on ? 'step' : undefined} className={DIALOG.part(on)}>
+                        {Icon
+                          ? <Icon className={`h-4 w-4 shrink-0 ${s.done && !on ? 'text-positive' : ''}`} aria-hidden="true" />
+                          : <span className="w-4 shrink-0 text-center tabular-nums">{i + 1}</span>}
+                        <span className="min-w-0">
+                          <span className={DIALOG.partName}>{labelCase(s.label)}{s.done && <span className="sr-only"> (done)</span>}</span>
+                          {s.hint && <span className={DIALOG.partHint}>{s.hint}</span>}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
+          )}
+          <section className={DIALOG.body}>{children}</section>
         </div>
 
-        {footer && <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">{footer}</footer>}
+        {(many || footer) && (
+          <footer className={DIALOG.footer}>
+            {many && (
+              <div className="mr-auto flex items-center gap-3 text-sm text-soft">
+                {step('Previous', index - 1, ChevronLeft)}
+                <span aria-live="polite">{index + 1} / {sections.length}</span>
+                {step('Next', index + 1, ChevronRight)}
+              </div>
+            )}
+            {footer}
+          </footer>
+        )}
       </div>
     </div>,
     document.body,

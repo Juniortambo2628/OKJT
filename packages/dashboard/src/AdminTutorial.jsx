@@ -232,7 +232,7 @@ export default function AdminTutorial({ steps: allSteps, onComplete, isRestarted
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="absolute inset-0 bg-black/60 backdrop-blur-[2px] pointer-events-auto"
+        className="absolute inset-0 bg-[rgb(0_0_0/0.6)] backdrop-blur-[2px] pointer-events-auto"
         onClick={handleComplete}
         style={{
             clipPath: coords ? `polygon(0% 0%, 0% 100%, ${coords.left - 4}px 100%, ${coords.left - 4}px ${coords.top - 4}px, ${coords.right + 4}px ${coords.top - 4}px, ${coords.right + 4}px ${coords.bottom + 4}px, ${coords.left - 4}px ${coords.bottom + 4}px, ${coords.left - 4}px 100%, 100% 100%, 100% 0%)` : 'none'
