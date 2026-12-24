@@ -65,6 +65,11 @@ describe('SearchPalette with a server to ask', () => {
     expect(names()).toEqual(['Expenses'])
   })
 
+  it("draws no focus frame inside the window, whatever the project's own rules", () => {
+    open({})
+    for (const c of ['!outline-none', '!border-0', '!shadow-none']) expect(screen.getByRole('combobox')).toHaveClass(c)
+  })
+
   it('a late answer to an older query is not shown, nor opened by Enter', async () => {
     const answers = {}
     open({ items: [], find: (q) => new Promise((done) => { answers[q] = done }) })

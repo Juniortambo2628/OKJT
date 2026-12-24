@@ -208,6 +208,7 @@ export default function SearchPalette({ onClose, Link, items = NONE, loading = f
       <div className="flex h-full flex-col sm:max-h-[min(40rem,76dvh)]">
         <div className="flex shrink-0 items-center gap-3 border-b border-line py-3 pl-5 pr-3">
           <Search className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
+          {/* The window is this box while it's open, so a project's focus outline would draw a second frame inside it. */}
           <input
             autoFocus
             type="text"
@@ -225,7 +226,7 @@ export default function SearchPalette({ onClose, Link, items = NONE, loading = f
             value={query}
             onChange={(e) => type(e.target.value)}
             onKeyDown={onKeyDown}
-            className="min-w-0 flex-1 border-0 bg-transparent p-0 py-2 text-base text-ink outline-none placeholder:text-faint focus:ring-0"
+            className="min-w-0 flex-1 !border-0 bg-transparent p-0 py-2 text-base text-ink !shadow-none !outline-none placeholder:text-faint"
           />
           <button type="button" onClick={onClose} aria-label="Close search" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-body transition-colors hover:bg-tint hover:text-ink"><X className="h-4 w-4" aria-hidden="true" /></button>
         </div>
