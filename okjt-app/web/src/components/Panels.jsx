@@ -85,6 +85,7 @@ export function TabSection({ id, eyebrow, title, text, items, className = 'py-16
         <ShowcaseTabs
           hash
           keep
+          fit
           label={eyebrow || (typeof title === 'string' ? title : 'Sections')}
           heading={(
             <>
@@ -100,7 +101,7 @@ export function TabSection({ id, eyebrow, title, text, items, className = 'py-16
             note: item.note,
             icon: item.icon,
             render: () => (
-              <ShowcaseCard frame={item.image && { src: mediaUrl(item.image), alt: '' }} meta={item.meta} tag={item.tag} title={item.title || item.name} actions={item.actions}>
+              <ShowcaseCard fit frame={item.image && { src: mediaUrl(item.image), alt: '' }} meta={item.meta} tag={item.tag} title={item.title || item.name} actions={item.actions}>
                 {item.body}
               </ShowcaseCard>
             ),

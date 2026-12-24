@@ -11,6 +11,7 @@ export { default as MediaFrame, MediaFill } from './MediaFrame.js';
 export { default as PhoneFrame } from './PhoneFrame.js';
 export { default as DetailDialog } from './DetailDialog.js';
 export { default as ShowcaseTabs } from './ShowcaseTabs.js';
+export { default as ScrollBody } from './ScrollBody.js';
 export { default as FolderCard } from './FolderCard.js';
 export { default as FeatureExplorer } from './FeatureExplorer.js';
 export { default as FeatureGroup } from './FeatureGroup.js';

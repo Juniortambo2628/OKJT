@@ -575,6 +575,7 @@ Asked for by a project between releases:
 - [x] Kit 0.43.1 (dashboard 0.29.2): the toolbar's search icon shows on glass, found on Naoa's and TenaFi's dashboards (the blurred box was painted over it).
 - [x] Kit 0.43.2 (dashboard 0.29.3): open menus are solid on glass, and the notifications list fits a phone, found on Mkreativity's dashboard.
 - [x] Kit 0.43.3 (dashboard 0.29.4): the toolbar's Filters panel fits a phone, found on Naoa's and TenaFi's dashboards.
+- [x] Kit 0.44 (site 0.11): `ShowcaseTabs fit`, `ShowcaseCard fit` and `ScrollBody`, for okjtech.co.ke's two-column sections, whose cards grew past the screen (asked for by Kevin, 24 December 2026). Optional; Mkreativity's job pages and Tena-host's "Trusted by" stay as they are until they ask for it.
 - [x] Consumers: Mkreativity moved onto these (its pull requests 21 to 24); Tena-host swapped `Partners` for `ShowcaseTabs` and its public pages dropped `uppercase` (131), as did Naoa (58), Najenga (131) and okjt-app. Left alone: Naoa's invitations and guest pages (the couple's own design) and Tena-host's dashboards (not on the kit yet). Kit candidate from these: `ShowcaseTabs` phones still lean with reduced motion (`motion-reduce:transform-none` doesn't reset Tailwind 4's `rotate`).
 
 ---

@@ -125,7 +125,8 @@ Any path not in `seo.pages` (and not resolved) gets the defaults and `noindex`.
 | `PhotoHero`, `HeroOrnament` | A full-bleed photo hero with a large light headline |
 | `ImageCard` | A large rounded card with a photo behind its words; a link when given `to` |
 | `Photo` | A photo filling its parent; a list of keys cross-fades. While loading or if it fails, a warm gradient shows (restyle it with `.okjt-photo`) |
-| `ShowcaseTabs` | A list on the left, the chosen one on a dark card on the right, with phones or a summary |
+| `ShowcaseTabs` | A list on the left, the chosen one on a dark card on the right, with phones or a summary; `fit` keeps the card within the screen |
+| `ScrollBody` | The part of a card that scrolls when there is more than fits |
 | `DetailDialog` | More about a card: topics on the left, words and a live phone on the right |
 | `PhoneFrame` | A phone with anything inside |
 | `FolderCard` | A card with a folder flap that slides down over its picture |

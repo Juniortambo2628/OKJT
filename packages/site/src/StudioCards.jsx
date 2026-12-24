@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Chip, Eyebrow } from './ui.js';
 import { labelCase } from './labelCase.js';
+import ScrollBody from './ScrollBody.js';
 import { Reveal, useStill } from './StudioMotion.js';
 import { CARD, CARD_META, CARD_PAD, CARD_PHOTO, CARD_SHADE, CARD_TEXT, CARD_TITLE, CARD_TOP, CARD_W, GUTTER, RADIUS, SHOWCASE_TITLE, TITLE_XL } from './studioStyle.js';
 
@@ -80,22 +81,23 @@ export function SectionTitle({ eyebrow, children, className = '', titleClass = T
  * @param {string} [meta]     - Small words over the picture
  * @param {ReactNode} [tag]   - A badge in the picture's corner
  * @param {ReactNode} [actions] - Buttons, under everything
+ * @param {boolean} [fit]     - In a `ShowcaseTabs fit`: the picture and the buttons stay, what's between them scrolls
  */
-export function ShowcaseCard({ image, frame, meta, title, tag, children, actions, as: Title = 'h3' }) {
+export function ShowcaseCard({ image, frame, meta, title, tag, children, actions, fit = false, as: Title = 'h3' }) {
   const top = (meta || tag) && <div className="flex items-center justify-between gap-3"><p className={CARD_META}>{meta}</p>{tag}</div>;
   return (
-    <div className="flex h-full flex-col gap-5">
+    <div className={`flex flex-col gap-5 ${fit ? 'min-h-0 flex-1' : 'h-full'}`}>
       {image || frame ? (
-        <div className={`relative shrink-0 overflow-hidden ${frame ? 'h-32' : 'h-48'} sm:h-56 ${RADIUS}`}>
+        <div className={`relative shrink-0 overflow-hidden ${frame || fit ? 'h-32' : 'h-48'} ${fit ? 'sm:h-[clamp(8rem,21svh,14rem)]' : 'sm:h-56'} ${RADIUS}`}>
           <div className={`absolute bg-cover ${frame ? 'inset-[-12%] bg-top opacity-70 blur-2xl' : 'inset-0 bg-center'}`} style={{ backgroundImage: url(frame?.src ?? image) }} aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/50" aria-hidden="true" />
           {frame && <img src={frame.src} alt={frame.alt ?? ''} loading="lazy" className="absolute -bottom-px left-[46%] top-8 hidden w-[62%] rounded-tl-2xl border border-white/20 object-cover object-left-top sm:block" />}
           {top && <div className="absolute inset-x-5 top-5">{top}</div>}
           <Title className={`absolute bottom-5 left-5 ${frame ? 'right-5 sm:right-auto sm:max-w-[42%]' : 'right-5'} ${SHOWCASE_TITLE}`}>{title}</Title>
         </div>
-      ) : <div>{top}<Title className={`${top ? 'mt-3' : ''} ${SHOWCASE_TITLE}`}>{title}</Title></div>}
-      <div className="flex-1 space-y-5">{children}</div>
-      {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
+      ) : <div className={fit ? 'shrink-0' : undefined}>{top}<Title className={`${top ? 'mt-3' : ''} ${SHOWCASE_TITLE}`}>{title}</Title></div>}
+      {fit ? <ScrollBody label={typeof title === 'string' ? title : undefined}>{children}</ScrollBody> : <div className="flex-1 space-y-5">{children}</div>}
+      {actions && <div className={`flex flex-wrap gap-3${fit ? ' shrink-0' : ''}`}>{actions}</div>}
     </div>
   );
 }

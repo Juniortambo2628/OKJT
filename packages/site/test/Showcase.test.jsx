@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { Link, MemoryRouter } from 'react-router-dom'
-import { DetailDialog, FolderCard, ShowcaseTabs, SiteProvider } from '../dist/index.js'
+import { DetailDialog, FolderCard, ScrollBody, ShowcaseTabs, SiteProvider } from '../dist/index.js'
 
 const inSite = (node) => render(<SiteProvider site={{ media: { a: { src: '/a.png', alt: 'Sign-up page', phone: true } } }}>{node}</SiteProvider>)
 
@@ -74,6 +74,34 @@ describe('ShowcaseTabs (lifted from TenaFi\'s "Trusted by")', () => {
     expect(screen.getByRole('tab', { name: 'Second' })).toHaveAttribute('aria-controls', screen.getByRole('tabpanel').id)
     fireEvent.click(screen.getByRole('tab', { name: 'First' }))
     expect(screen.getByLabelText('Note')).toHaveValue('kept')
+  })
+  it('fit: the card is no taller than the screen, and the panels nobody chose are out of reach', () => {
+    const two = [{ id: 'one', name: 'First', render: () => <input aria-label="Note" /> }, { id: 'two', name: 'Second', render: () => <a href="/two">Read it</a> }]
+    const { container, unmount } = inSite(<ShowcaseTabs keep fit label="Notes" items={two} />)
+    const card = container.querySelector('.okjt-showcase').lastElementChild
+    expect(card.className).toContain('max-h-[calc(100svh-8rem)]')
+    expect(screen.getAllByRole('tabpanel')).toHaveLength(1)
+    expect(document.querySelector('a[href="/two"]').closest('[role=tabpanel]').className).toMatch(/invisible hidden/)
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByRole('tabpanel', { name: 'Second' }).className).not.toMatch(/invisible|hidden/)
+    unmount()
+    inSite(<ShowcaseTabs keep label="Notes" items={two} />)
+    expect(document.querySelector('.okjt-showcase').innerHTML).not.toMatch(/100svh/)
+  })
+  it('ScrollBody: takes the focus and fades at the edge only while there is more to read', () => {
+    const size = (name, value) => vi.spyOn(Element.prototype, name, 'get').mockReturnValue(value)
+    const tall = size('scrollHeight', 500), seen = size('clientHeight', 200)
+    const { unmount } = render(<ScrollBody label="Scale">Words</ScrollBody>)
+    const body = screen.getByRole('group', { name: 'Scale' })
+    expect(body).toHaveAttribute('tabindex', '0')
+    body.scrollTop = 300
+    fireEvent.scroll(body)
+    expect(screen.getByRole('group', { name: 'Scale' })).toBe(body)
+    unmount()
+    tall.mockReturnValue(200)
+    render(<ScrollBody label="Scale">Words</ScrollBody>)
+    expect(screen.queryByRole('group')).toBeNull()
+    tall.mockRestore(); seen.mockRestore()
   })
   it('holds the phones straight for people who ask for less motion', () => {
     inSite(<ShowcaseTabs label="Clients" items={items} />)

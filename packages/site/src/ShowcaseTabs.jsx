@@ -34,6 +34,10 @@ function AddressMarks({ items, onPick }) {
 
 const TILT = ['lg:translate-y-2.5 lg:-rotate-3', 'lg:rotate-3'];
 
+/* `fit`: as tall as the screen under the top bar, and beside a longer list it stays in view.
+   Not on a screen too short to scroll inside (a phone on its side): there it's as tall as its words. */
+const FIT = 'lg:px-10 [@media(min-height:32rem)]:max-h-[calc(100svh-8rem)] lg:[@media(min-height:32rem)]:sticky lg:[@media(min-height:32rem)]:top-[6.5rem] lg:self-start';
+
 function Screen({ screen, className }) {
   return (
     <figure className={`m-0 w-full motion-reduce:![rotate:none] motion-reduce:![translate:none] ${className}`}>
@@ -65,8 +69,11 @@ function Screen({ screen, className }) {
  * @param {boolean} [hash]  "#id" in the address opens that item, so links to a part of a page keep working
  * @param {boolean} [keep]  Every panel stays on the page, the others hidden: their words and links can
  *   still be read by search engines, and what someone typed or ticked in one is there when they come back
+ * @param {boolean} [fit]   The card is never taller than the screen, so its arrows are always in view. For
+ *   `render()` items whose long part scrolls: a `ShowcaseCard fit`, or your own `ScrollBody`. With `keep`,
+ *   the card is also one height for every item on a laptop (the tallest one's, up to the screen's).
  */
-export default function ShowcaseTabs({ items, label, heading, value, onChange, panelClassName = '', hash = false, keep = false }) {
+export default function ShowcaseTabs({ items, label, heading, value, onChange, panelClassName = '', hash = false, keep = false, fit = false }) {
   const id = useId();
   const row = useRef(null);
   // Nothing chosen yet is the first item, also when an earlier one arrives later.
@@ -84,7 +91,7 @@ export default function ShowcaseTabs({ items, label, heading, value, onChange, p
   const arrow = 'flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20';
 
   const panel = (item) => {
-    if (item.render) return <div className="w-full flex-1">{item.render()}</div>;
+    if (item.render) return <div className={fit ? 'flex min-h-0 w-full flex-1 flex-col' : 'w-full flex-1'}>{item.render()}</div>;
     const screens = (item.screens || []).slice(0, 2);
     return (
       <>
@@ -104,6 +111,21 @@ export default function ShowcaseTabs({ items, label, heading, value, onChange, p
       </>
     );
   };
+
+  const kept = (item) => (
+    <div
+      key={item.id}
+      id={`${id}-panel-${item.id}`}
+      role="tabpanel"
+      aria-labelledby={`${id}-tab-${item.id}`}
+      // `fit`: on a laptop they lie on top of each other, unseen, so the card keeps the tallest one's height.
+      {...(fit ? { 'aria-hidden': item === active ? undefined : true } : { hidden: item !== active })}
+      className={fit ? `min-h-0 w-full flex-1 flex-col items-center gap-6 lg:col-start-1 lg:row-start-1 lg:flex ${item === active ? 'flex' : 'invisible hidden'}`
+        : item === active ? 'flex w-full flex-1 flex-col items-center gap-6 lg:gap-8' : undefined}
+    >
+      {panel(item)}
+    </div>
+  );
 
   return (
     <div className={`okjt-showcase grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12${hash ? ' relative' : ''}`}>
@@ -140,15 +162,13 @@ export default function ShowcaseTabs({ items, label, heading, value, onChange, p
 
       <div
         {...(keep ? {} : { id: `${id}-panel`, role: 'tabpanel', 'aria-labelledby': `${id}-tab-${active.id}` })}
-        className={`relative isolate flex min-w-0 flex-col items-center gap-6 overflow-hidden rounded-[2rem] bg-[linear-gradient(160deg,var(--color-panel),var(--color-ink-deep))] p-5 sm:p-8 lg:col-span-7 lg:gap-8 lg:p-10 ${panelClassName}`}
+        className={`relative isolate flex min-w-0 flex-col items-center gap-6 overflow-hidden rounded-[2rem] bg-[linear-gradient(160deg,var(--color-panel),var(--color-ink-deep))] p-5 sm:p-8 lg:col-span-7 ${fit ? FIT : 'lg:gap-8 lg:p-10'} ${panelClassName}`}
       >
-        {keep ? items.map((item) => (
-          <div key={item.id} id={`${id}-panel-${item.id}`} role="tabpanel" aria-labelledby={`${id}-tab-${item.id}`} hidden={item !== active} className={item === active ? 'flex w-full flex-1 flex-col items-center gap-6 lg:gap-8' : undefined}>
-            {panel(item)}
-          </div>
-        )) : panel(active)}
+        {!keep ? panel(active)
+          : fit ? <div className="flex min-h-0 w-full flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">{items.map(kept)}</div>
+            : items.map(kept)}
         {items.length > 1 && (
-          <div className="flex items-center gap-4 text-sm text-white/80">
+          <div className={`flex items-center gap-4 text-sm text-white/80${fit ? ' shrink-0' : ''}`}>
             <button type="button" className={arrow} onClick={() => go(index - 1)} aria-label="Previous"><ChevronLeft className="h-5 w-5" aria-hidden="true" /></button>
             <span aria-live="polite">{index + 1} / {items.length}</span>
             <button type="button" className={arrow} onClick={() => go(index + 1)} aria-label="Next"><ChevronRight className="h-5 w-5" aria-hidden="true" /></button>
