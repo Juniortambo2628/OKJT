@@ -29,7 +29,7 @@ Peer dependencies: `react`, `react-dom`, `react-router-dom`,
 ## Set it up
 
 ```jsx
-import { PermissionsProvider, ConfirmHost } from '@okjt/ui';
+import { PermissionsProvider, ConfirmHost, MessageHost } from '@okjt/ui';
 import { DashboardProvider, SearchProvider, AdminChromeProvider } from '@okjt/dashboard';
 
 const dashboard = {
@@ -47,6 +47,7 @@ function Providers({ children }) {
           <AdminChromeProvider>
             {children}
             <ConfirmHost />
+            <MessageHost />
           </AdminChromeProvider>
         </SearchProvider>
       </DashboardProvider>
@@ -201,7 +202,8 @@ toolbar sits above it and the page ends clear of it.
 dashboard's pages; `{ find(query, { signal }) }` adds the project's records, a
 promise of `[{ to, title, text?, group?, icon?, image? }]` from its server,
 which must give only what that person may see. Ctrl or ⌘ K opens it, also on a page with a toolbar search, which keeps "/".
-`DashboardSearch` lists the other settings.
+`DashboardSearch` lists the other settings. `shell.accountLinks` (the account
+menu's pages, only those this person may open) are found too.
 
 **A skeleton while a page loads** (`shell.pageSkeleton`, off by default): the
 page gets its own Suspense boundary inside the shell, so a lazy route that is

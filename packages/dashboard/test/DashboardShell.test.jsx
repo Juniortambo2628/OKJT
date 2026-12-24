@@ -107,6 +107,15 @@ describe('DashboardShell', () => {
       fireEvent.change(screen.getByRole('combobox'), { target: { value: 'money' } })
       expect(screen.getByRole('option')).toHaveAttribute('href', '/app/expenses')
     })
+    it("finds the account menu's pages, which the menu is given too", () => {
+      const accountLinks = [{ path: '/app/settings', icon: Wallet, label: 'Settings', keywords: 'password' }]
+      const Menu = ({ links }) => <nav aria-label="Account">{links.map((l) => <a key={l.path} href={l.path}>{l.label}</a>)}</nav>
+      renderShell('/app', { search: true, accountLinks, AccountMenu: Menu })
+      expect(within(screen.getByRole('navigation', { name: 'Account' })).getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/app/settings')
+      fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
+      fireEvent.change(screen.getByRole('combobox'), { target: { value: 'password' } })
+      expect(within(screen.getByRole('group', { name: 'Account' })).getByRole('option')).toHaveAttribute('href', '/app/settings')
+    })
     it("takes Ctrl K on a page with its own search, which keeps '/'", () => {
       const { unmount } = renderShell('/app', { search: true }, <AdminToolbarSearch placeholder="Search guests" />)
       fireEvent.keyDown(document.body, { key: '/' })

@@ -2,12 +2,12 @@ import { Link } from 'react-router-dom';
 import { SearchButton, SearchPalette, useSearchKeys } from '@okjt/ui/search';
 import { useDashboard } from './DashboardProvider.js';
 
-/** The dashboard's pages, from its sidebar and quick links, each once. A page's group is searched too. */
-function pagesOf({ nav, quickLinks }) {
+/** The dashboard's pages, from its sidebar, quick links and account menu, each once. A page's group is searched too. */
+function pagesOf({ nav, quickLinks, accountLinks }) {
   const pages = new Map();
-  for (const { title, items } of [...nav, { items: quickLinks }]) {
+  for (const { title, items, group = 'Pages' } of [...nav, { items: quickLinks }, { title: 'Account', group: 'Account', items: accountLinks }]) {
     for (const { path, label, icon, keywords = '' } of items) {
-      if (!pages.has(path)) pages.set(path, { to: path, title: label, icon, keywords: `${title ?? ''} ${keywords}`, group: 'Pages' });
+      if (!pages.has(path)) pages.set(path, { to: path, title: label, icon, keywords: `${title ?? ''} ${keywords}`, group });
     }
   }
   return [...pages.values()];
@@ -16,7 +16,7 @@ function pagesOf({ nav, quickLinks }) {
 /**
  * The header's search, in the kit's search window (@okjt/ui/search), opened by
  * its button or Ctrl / ⌘ K. `shell.search` switches it on: true for the
- * dashboard's pages, or
+ * dashboard's pages (`shell.accountLinks` too, under "Account"), or
  *
  *   find(query, { signal })  the project's own records: a promise of
  *                [{ to, title, text?, group?, icon?, image? }] from its server,

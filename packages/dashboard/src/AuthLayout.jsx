@@ -4,11 +4,16 @@ import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 /**
- * Four colours of the sign-in pages can be set in the app's CSS, and
- * otherwise follow the theme: --okjt-auth-glow (where the button's gradient
- * ends; accent-soft), --okjt-auth-focus (a focused field's border and ring;
+ * The sign-in pages' colours can be set in the app's CSS, and otherwise
+ * follow the theme: --okjt-auth-glow (where the button's gradient ends;
+ * accent-soft), --okjt-auth-focus (a focused field's border and ring;
  * accent), --okjt-auth-placeholder (faint) and --okjt-auth-card (behind the
  * "or" between the ways of signing in; white).
+ *
+ * The button: --okjt-auth-button makes it one colour in place of the
+ * gradient, and --okjt-auth-on-button sets its words (white). A project with
+ * a light accent needs both, or its white words can't be read.
+ * --okjt-auth-button-shadow is the colour of the glow under it (accent).
  *
  * The sign-in pages' frame: a light card with the form, and on desktop a
  * panel beside it (`aside`, e.g. a showcase of the app). Phones get the form
@@ -90,13 +95,13 @@ export const AuthField = forwardRef(function AuthField({ id, label, type = 'text
   );
 });
 
-/** The copper gradient pill button of the sign-in pages. */
+/** The pill button of the sign-in pages: the accent's gradient, or --okjt-auth-button. */
 export function AuthSubmit({ loading, children, ...props }) {
   return (
     <button
       type="submit"
       disabled={loading}
-      className="w-full h-12 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-accent-dark via-accent-strong to-[var(--okjt-auth-glow,var(--color-accent-soft))] shadow-[0_10px_24px_-10px_color-mix(in_srgb,var(--color-accent-strong)_80%,transparent)] transition hover:brightness-105 active:brightness-95 disabled:opacity-70 flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--okjt-auth-focus,var(--color-accent))]/30"
+      className="w-full h-12 rounded-full text-sm font-semibold text-[color:var(--okjt-auth-on-button,#ffffff)] bg-gradient-to-r from-[var(--okjt-auth-button,var(--color-accent-dark))] via-[var(--okjt-auth-button,var(--color-accent-strong))] to-[var(--okjt-auth-button,var(--okjt-auth-glow,var(--color-accent-soft)))] shadow-[0_10px_24px_-10px_var(--okjt-auth-button-shadow,color-mix(in_srgb,var(--color-accent-strong)_80%,transparent))] transition hover:brightness-105 active:brightness-95 disabled:opacity-70 flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--okjt-auth-focus,var(--color-accent))]/30"
       {...props}
     >
       {loading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}

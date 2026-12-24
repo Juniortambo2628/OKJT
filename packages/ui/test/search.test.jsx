@@ -52,6 +52,24 @@ describe('SearchPalette with a server to ask', () => {
     expect(screen.getByRole('status')).toHaveTextContent('2 results')
   })
 
+  it('says it is still searching under the pages already found, until the server answers', async () => {
+    let answer
+    open({ find: () => new Promise((done) => { answer = done }) })
+    type('exp')
+    expect(names()).toEqual(['Expenses'])
+    expect(screen.getByText('Searching…')).toBeInTheDocument()
+    await wait()
+    expect(screen.getByText('Searching…')).toBeInTheDocument()
+    await act(async () => answer([]))
+    expect(screen.queryByText('Searching…')).toBeNull()
+    expect(names()).toEqual(['Expenses'])
+  })
+
+  it("draws no focus frame inside the window, whatever the project's own rules", () => {
+    open({})
+    for (const c of ['!outline-none', '!border-0', '!shadow-none']) expect(screen.getByRole('combobox')).toHaveClass(c)
+  })
+
   it('a late answer to an older query is not shown, nor opened by Enter', async () => {
     const answers = {}
     open({ items: [], find: (q) => new Promise((done) => { answers[q] = done }) })

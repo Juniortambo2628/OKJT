@@ -291,6 +291,9 @@ function Panel({
  *                                for content that has its own.
  * @param {boolean} [closeable]   Escape, the backdrop and the close button close it
  *                                (default true). False for a step that must be finished.
+ * @param {boolean} [closeOnBackdrop] A click outside closes it (default: as `closeable`). False
+ *                                for typed or sorted work a stray click must not lose; Escape
+ *                                and the close button still close it.
  * @param {string} [className]    Extra classes for the panel (its own background, a height).
  *
  * For a project whose dialogs have their own look (it draws its own header,
@@ -330,6 +333,7 @@ export default function Modal({
   footer,
   showClose = true,
   closeable = true,
+  closeOnBackdrop = closeable,
   className = '',
   overlayClassName,
   backdropClassName,
@@ -352,7 +356,7 @@ export default function Modal({
       {open && (
         <Overlay
           onClose={closeable ? onClose : undefined}
-          closeOnBackdrop={closeable}
+          closeOnBackdrop={closeOnBackdrop && closeable}
           zIndex={9998}
           className={overlayClassName ?? (sheet
             ? 'flex items-end sm:items-center justify-center sm:p-4 overflow-y-auto'

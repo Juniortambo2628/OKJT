@@ -162,7 +162,7 @@ node node_modules/@okjt/ui/tools/style-snapshot.mjs compare before/ after/
 | `ThemeToggle`, `useColorMode` | Switch between the theme's light and dark colours (see Dark mode and light mode); also in `@okjt/ui/color-mode`, which needs only `react` and `lucide-react` |
 | `ContextMenu`, `useDismiss` | A right-click or "more" menu; close on outside click or Escape |
 | `Skeleton`, `CardSkeleton`, `TimelineSkeleton`, `MessageSkeleton`, `Loader`, `Spinner` | Loading states |
-| `confirmAction`, `promptAction`, `notifySuccess`, `notifyError`, `notifyUndo`, `ConfirmHost` | Styled confirm and prompt dialogs (mount `ConfirmHost` once) and toasts |
+| `confirmAction`, `promptAction`, `notifySuccess`, `notifyError`, `notifyUndo`, `ConfirmHost`, `MessageHost` | Styled confirm and prompt dialogs (mount `ConfirmHost` once) and toasts (mount `MessageHost` once: top right, clear of a dialog's close button on a phone) |
 | `undoable`, `useUndoableRemoval`, `scheduleUndoable` | Undo instead of "are you sure?": the item goes at once and the request is sent only when the 5 s Undo window closes |
 | `StepFlow` | A numbered run of steps, `inline` in a wizard or `docked` at the bottom of a page; progress only when there is some |
 | `formatNumber`, `formatDateTime`, `statusLabel`, `titleCase` | Numbers, dates and status words written the same way everywhere (locale pinned, en-US by default); also in `@okjt/ui/helpers` |

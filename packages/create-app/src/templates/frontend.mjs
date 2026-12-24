@@ -55,9 +55,9 @@ function packageJson(p) {
       preview: 'vite preview',
     },
     dependencies: {
-      '@okjt/dashboard': '^0.31.0',
-      '@okjt/site': '^0.14.0',
-      '@okjt/ui': '^0.14.1',
+      '@okjt/dashboard': '^0.32.0',
+      '@okjt/site': '^0.14.1',
+      '@okjt/ui': '^0.15.0',
       '@tanstack/react-query': '^5.90.12',
       axios: '^1.13.2',
       'date-fns': '^4.1.0',
@@ -174,6 +174,11 @@ function indexCss() {
    lists (AdminPageLayout \`fill\`), where only the rows scroll. */
 @custom-variant fit (@media (min-width: 64rem) and (min-height: 40rem));
 
+:root {
+  /* The sign-in button: one colour its words can be read on (see @okjt/dashboard AuthLayout). */
+  --okjt-auth-button: var(--color-accent-dark);
+}
+
 body {
   background: var(--color-paper);
   color: var(--color-body);
@@ -217,9 +222,9 @@ function appJsx(p) {
     "import { lazy, Suspense } from 'react';",
     "import { BrowserRouter, Route, Routes } from 'react-router-dom';",
     "import { QueryClient, QueryClientProvider } from '@tanstack/react-query';",
-    "import { Toaster } from 'react-hot-toast';",
     "import { AuthProvider } from '@okjt/dashboard';",
     "import { SiteProvider } from '@okjt/site';",
+    "import { MessageHost } from '@okjt/ui';",
     "import api from './services/api';",
     "import { site } from './site.config';",
     "import RequireAuth from './components/RequireAuth';",
@@ -246,7 +251,7 @@ function appJsx(p) {
     '      <BrowserRouter>',
     '        <AuthProvider api={api}>',
     '          <SiteProvider site={site}>',
-    '            <Toaster position="top-right" />',
+    '            <MessageHost />',
     '            <Suspense fallback={null}>',
     '              <Routes>',
     '                <Route path="/" element={<Home />} />',
