@@ -1,5 +1,22 @@
 # Upgrading
 
+## 0.45 → 0.46 (ui 0.13.0, site 0.13.0, dashboard 0.30.0)
+
+`npm i @okjt/ui@^0.13.0 @okjt/site@^0.13.0 @okjt/dashboard@^0.30.0`, together:
+site now uses ui too, and all three must share one copy.
+
+- **A search in the dashboard's header**, off by default: `shell.search: true` finds
+  the dashboard's pages; `{ find(query, { signal }) }` adds your own records, a
+  promise of `[{ to, title, text?, group?, icon?, image? }]` from your server.
+  **The server must give only what that person may see.** Also `all(query)` (a
+  page with every result), `recentKey`, `suggestions`, `placeholder`, `help`,
+  `buttonClass`, `pages: false`. Ctrl or ⌘ K opens it; "/" stays with the page's
+  own search. Use it in place of your own `shell.Search` (which still works).
+- A `find` that fails says the search isn't answering, not that nothing was found.
+- The window is `SearchPalette` in the new `@okjt/ui/search`, for the header, the
+  public top bar (`site.search`, unchanged) or a place of your own. `SiteSearch`
+  in `@okjt/site` uses it and keeps its settings.
+
 ## 0.44 → 0.45 (site 0.12.0)
 
 `npm i @okjt/site@^0.12.0`. Optional: a search for the whole site in the top bar,
