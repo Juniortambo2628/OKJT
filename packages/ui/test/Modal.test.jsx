@@ -42,6 +42,19 @@ describe('Modal', () => {
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
   })
 
+  it('keeps typed work on a click outside when asked, and still closes on Escape and its button', () => {
+    const onClose = vi.fn()
+    const { rerender } = render(<Modal open onClose={onClose} closeOnBackdrop={false} title="Paste a table">x</Modal>)
+    fireEvent.click(screen.getByRole('dialog'))
+    expect(onClose).not.toHaveBeenCalled()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(onClose).toHaveBeenCalledTimes(2)
+    rerender(<Modal open onClose={onClose} title="Paste a table">x</Modal>)
+    fireEvent.click(screen.getByRole('dialog'))
+    expect(onClose).toHaveBeenCalledTimes(3)
+  })
+
   it('closes on Escape when closeable', () => {
     const onClose = vi.fn()
     render(<Modal open onClose={onClose} title="T">x</Modal>)
