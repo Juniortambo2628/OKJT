@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Toaster } from 'react-hot-toast';
+import { MessageHost } from '@okjt/ui';
 import { SiteProvider } from '@okjt/site';
 import { useSiteConfig } from './site.config';
 import { Assistant, CookieConsent, MaintenancePage, PageViews, WhatsAppButton, useMaintenance } from './components/Visitor';
@@ -90,7 +90,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <RouteProgress />
-        <Toaster position="top-right" toastOptions={{ style: { background: '#211c12', color: '#faf5e8', border: '1px solid #3a3221' } }} />
+        <MessageHost toastOptions={{ style: { background: '#211c12', color: '#faf5e8', border: '1px solid #3a3221' } }} />
         <Routes>
           <Route path="/admin/*" element={<Suspense fallback={<PageLoading />}><Admin /></Suspense>} />
           <Route path="/*" element={<PublicSite />} />
