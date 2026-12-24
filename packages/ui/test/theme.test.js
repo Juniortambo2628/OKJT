@@ -172,3 +172,13 @@ test('theme.dashboard.dark gives the dashboard its own dark colours', () => {
   assert.throws(() => defineConfig({ theme: { colors, dashboard: { colors: {}, dark: true } } }), /needs theme.dark/);
   assert.throws(() => defineConfig({ theme: { ...theme, dashboard: { colors: {}, dark: { colors: { brand: '#000' } } } } }), /theme.dashboard.dark.colors has unknown brand/);
 });
+
+test('in a dark mode with a light fill, the accent on it is the light colours\' dark accent', () => {
+  const light = { ...colors, accentSoft: '#D4A7A0', accentDark: '#6E0A1E' };
+  const dark = { ...light, accentSoft: '#E8A9B2' };
+  const block = (css) => css.match(/:root\[data-theme="dark"\] \{([^}]*)\}/)[1];
+  assert.match(compileTheme({ theme: { colors: light } }), /--color-accent-on-fill: var\(--color-accent-soft\);/);
+  assert.match(block(compileTheme({ theme: { colors: light, dark: { colors: { ...dark, fill: '#F4F1EE' } } } })), /--color-accent-on-fill: #6E0A1E;/);
+  assert.match(block(compileTheme({ theme: { colors: light, dark: { colors: { ...dark, fill: '#F4F1EE', accentOnFill: '#112233' } } } })), /--color-accent-on-fill: #112233;/);
+  assert.doesNotMatch(block(compileTheme({ theme: { colors: light, dark: { colors: dark } } })), /accent-on-fill/);
+});
