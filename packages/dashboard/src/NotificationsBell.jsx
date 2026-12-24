@@ -178,7 +178,7 @@ export default function NotificationsBell({ listPath = '/notifications', markAll
             initial={{ opacity: 0, y: 10, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            className="absolute top-full right-0 mt-2 w-80 bg-surface rounded-2xl shadow-xl border border-tone-100 py-2 z-50 overflow-hidden"
+            className="absolute top-full right-0 mt-2 w-80 max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:mt-0 max-sm:w-auto bg-surface rounded-2xl shadow-xl border border-tone-100 py-2 z-50 overflow-hidden"
           >
              <div className="px-4 py-2 border-b border-tone-50 flex justify-between items-center">
                 <span className="text-tone-800 font-medium">Notifications</span>
