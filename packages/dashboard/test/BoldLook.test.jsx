@@ -151,7 +151,7 @@ describe('AdminFloatingToolbar, bold: one picked row', () => {
   })
 
   it('keeps the filled action’s words on phones only when asked (mainLabel)', () => {
-    const actions = [{ id: 'add', label: 'Add Expense', variant: 'primary', onClick: () => {} }, { id: 'csv', label: 'Export', onClick: () => {} }]
+    const actions = [{ id: 'add', label: 'Add Expense', icon: 'plus', variant: 'primary', onClick: () => {} }, { id: 'csv', label: 'Export', onClick: () => {} }]
     const { unmount } = withKit(<AdminFloatingToolbar variant="bold" actions={actions} />)
     expect(screen.getByText('Add Expense')).toHaveClass('max-sm:sr-only')
     unmount()
