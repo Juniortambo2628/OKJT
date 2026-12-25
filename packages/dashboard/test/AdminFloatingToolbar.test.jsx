@@ -82,3 +82,9 @@ describe('an action without an icon', () => {
     expect(screen.getByText('Save').className).toMatch(/hidden|sr-only/)
   })
 })
+
+it.each([['Page tools', undefined], ['Tools for this page', 'bold']])('is a part of the page screen readers can jump to (%s)', (name, variant) => {
+  render(<MemoryRouter><AdminFloatingToolbar variant={variant} actions={[{ id: 'b', label: 'Save', icon: Save, onClick: vi.fn() }]} /></MemoryRouter>)
+  expect(screen.getByRole('region', { name })).toContainElement(screen.getByRole('button', { name: 'Save' }))
+  if (variant) expect(screen.getByRole('toolbar', { name: 'Page tools' })).toBeInTheDocument()
+})
