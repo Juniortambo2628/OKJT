@@ -74,3 +74,15 @@ describe('working together', () => {
     expect(api.get).toHaveBeenCalledWith('/revisions', { params: { module: 'expenses', page: 1 } })
   })
 })
+
+describe('collaborators\' colours', () => {
+  const light = (rgb) => rgb.map((x) => (x / 255 <= 0.03928 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4)).reduce((sum, x, i) => sum + x * [0.2126, 0.7152, 0.0722][i], 0)
+  it('leave the white initials readable, 4.5 to 1 or more', () => {
+    for (let id = 0; id < 7; id += 1) {
+      const { container, unmount } = render(<CollaboratorAvatar person={{ id, name: 'Ann Bee' }} />, { wrapper: setup({ get: vi.fn(async () => ({ data: [] })) }) })
+      const rgb = container.querySelector('[title="Ann Bee"]').style.background.match(/\d+/g).map(Number)
+      expect(1.05 / (light(rgb) + 0.05)).toBeGreaterThanOrEqual(4.5)
+      unmount()
+    }
+  })
+})
