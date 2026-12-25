@@ -3,3 +3,4 @@ dist
 src/okjt-theme.css
 .env
 .env.production
+test-results

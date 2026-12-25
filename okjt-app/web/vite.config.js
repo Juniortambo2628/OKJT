@@ -2,6 +2,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+const API = process.env.API_URL || 'http://127.0.0.1:8000';
+
 // The kit's packages are linked from ../../packages; dedupe makes them use
 // this app's React, router and query client instead of the kit's own copies.
 // In development the API runs beside this app (cd ../backend && php artisan
@@ -13,8 +15,8 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '/api': { target: 'http://127.0.0.1:8000', changeOrigin: true },
-      '/storage': { target: 'http://127.0.0.1:8000', changeOrigin: true },
+      '/api': { target: API, changeOrigin: true },
+      '/storage': { target: API, changeOrigin: true },
     },
   },
   build: {

@@ -15,10 +15,12 @@ export default function AccountMenu() {
   const item = 'flex items-center gap-3 px-4 py-2.5 text-sm text-tone-700 hover:bg-tone-100 focus:bg-tone-100 focus:outline-none';
   return (
     <div className="relative" ref={ref}>
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open} aria-label={`Account menu for ${user?.name || 'you'}`}
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open}
         className="flex items-center gap-2 rounded-full p-1 pr-2 transition-colors hover:bg-contrast/5">
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-accent text-sm font-semibold text-paper">{user?.name?.charAt(0)?.toUpperCase() || 'A'}</span>
-        <span className="hidden max-w-[8rem] truncate text-sm font-medium text-body xl:block">{user?.name || 'Admin'}</span>
+        {/* Hidden words, not a label: a label that leaves out the initial and name on show confuses voice control. */}
+        <span className="sr-only">{`Account menu for ${user?.name || 'you'}`}</span>
+        <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full bg-accent text-sm font-semibold text-paper">{user?.name?.charAt(0)?.toUpperCase() || 'A'}</span>
+        <span aria-hidden="true" className="hidden max-w-[8rem] truncate text-sm font-medium text-body xl:block">{user?.name || 'Admin'}</span>
         <ChevronDown className={`h-4 w-4 text-tone-400 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open && (

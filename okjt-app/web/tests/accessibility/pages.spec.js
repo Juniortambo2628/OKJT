@@ -1,0 +1,67 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+/*
+ * What axe finds against WCAG A and AA, on a phone and a laptop: names for
+ * screen readers, labels, contrast, zoom, structure. Automatic checks find
+ * only some problems, so still try a page with the keyboard.
+ */
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+const SIZES = { phone: { width: 390, height: 844 }, laptop: { width: 1280, height: 800 } };
+
+const PUBLIC = {
+  'the main pages': ['/', '/about', '/services', '/projects', '/projects/flagship', '/our-approach', '/insights', '/client-impact', '/contact', '/book'],
+  'the other pages': ['/how-we-work', '/integrations', '/tools/site-check', '/tools/estimate', '/tools/launch-checklist', '/privacy', '/terms', '/cookies', '/no-such-page', '/admin/login', '/admin/password-reset'],
+};
+// One of each kind of page that opens from a list.
+const LISTS = { '/services': '/api/services', '/projects': '/api/projects', '/insights': '/api/insights', '/our-approach': '/api/pillars' };
+const DASHBOARD = ['', 'projects', 'services', 'pillars', 'insights', 'testimonials', 'clients', 'team', 'values', 'stats', 'requests', 'subscribers', 'rsvps', 'media', 'settings', 'estimator', 'users'].map((page) => `/admin/${page}`);
+// UserSeeder's own account, on the throwaway database.
+const ADMIN = { email: 'admin@okjtech.com', password: 'admin123' };
+
+async function check(page, path) {
+  const errors = [];
+  const onError = (error) => errors.push(error.message);
+  page.on('pageerror', onError);
+  await page.goto(path);
+  await expect(page.locator('h1, h2').first(), path).toBeVisible();
+  // To the end and back, so everything that appears on scrolling has.
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((done) => { setTimeout(done, 40); }); }
+    window.scrollTo(0, 0);
+  });
+  await page.waitForTimeout(600);
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+  const findings = violations.flatMap((v) => v.nodes.map((n) => `${v.id}, ${n.target.join(' ')}: ${n.any[0]?.message ?? v.help}`));
+  page.off('pageerror', onError);
+  expect.soft([...errors, ...findings], path).toEqual([]);
+}
+
+for (const [size, viewport] of Object.entries(SIZES)) {
+  test.describe(`on a ${size}`, () => {
+    test.use({ viewport });
+
+    for (const [name, paths] of Object.entries(PUBLIC)) {
+      test(name, async ({ page }) => {
+        test.setTimeout(150_000);
+        for (const path of paths) await check(page, path);
+      });
+    }
+
+    test('a page from each list', async ({ page, request }) => {
+      test.setTimeout(90_000);
+      for (const [path, api] of Object.entries(LISTS)) {
+        const body = await (await request.get(api)).json();
+        await check(page, `${path}/${(body.data ?? body)[0].slug}`);
+      }
+    });
+
+    test('the dashboard', async ({ page, request }) => {
+      test.setTimeout(180_000);
+      const { token } = await (await request.post('/api/login', { data: ADMIN })).json();
+      await page.addInitScript((value) => localStorage.setItem('auth_token', value), token);
+      for (const path of DASHBOARD) await check(page, path);
+      expect(page.url()).toContain('/admin/users');
+    });
+  });
+}

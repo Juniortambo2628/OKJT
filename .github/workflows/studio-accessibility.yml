@@ -1,0 +1,57 @@
+# Opens the studio site's public pages and dashboard in a browser and checks
+# them for accessibility faults (okjt-app/web/tests/accessibility). On its own,
+# so it never holds up the other checks or a deploy.
+name: Studio accessibility
+
+on:
+  pull_request:
+    paths:
+      - 'okjt-app/**'
+      - 'packages/ui/**'
+      - 'packages/site/**'
+      - 'packages/dashboard/**'
+      - '.github/workflows/studio-accessibility.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-accessibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    name: Pages on a phone and a laptop
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: bcmath, ctype, curl, fileinfo, intl, mbstring, openssl, pdo_sqlite, tokenizer, xml, zip
+          tools: composer:v2
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            okjt-app/web/package-lock.json
+            packages/package-lock.json
+
+      - name: Install the API
+        working-directory: okjt-app/backend
+        run: |
+          composer install --prefer-dist --no-interaction --no-progress
+          cp .env.example .env && php artisan key:generate
+
+      - name: Build the site and dashboard
+        working-directory: okjt-app/web
+        run: npm ci && npm run build
+
+      - name: Check the pages
+        working-directory: okjt-app/web
+        run: npx playwright install --with-deps chromium && npm run test:accessibility
