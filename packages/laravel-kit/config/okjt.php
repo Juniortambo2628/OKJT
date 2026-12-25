@@ -578,4 +578,13 @@ return [
         'coalesce_minutes' => 10,
         'keep_days' => 180,
     ],
+
+    /*
+     * Titles, descriptions and link previews in the HTML the server sends
+     * (Site\PageTags): the file the app's build writes them to. Left out,
+     * public/seo.json.
+     */
+    'site' => [
+        'tags' => null,
+    ],
 ];
