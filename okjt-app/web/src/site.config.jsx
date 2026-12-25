@@ -7,9 +7,9 @@ import { getToken } from './lib/api';
 import { SUGGESTIONS, useSearchItems } from './lib/siteSearch';
 import ServicesMega from './components/ServicesMega';
 
-const LOGO = '/logos/OKJT-Logos/OKJTechLogo-White_Transparent.png';
+const LOGO = '/logos/OKJT-Logos/OKJTechLogo-White_Transparent-480.webp';
 const PLACEHOLDER = '/brand/placeholder.svg';
-const FAVICON = '/logos/OKJT-Logos/OKJTechLogo-Black_BG-favicon.png';
+const FAVICON = '/logos/OKJT-Logos/OKJTech-icon-180.png';
 
 /** Settings that hold each named place's picture or clip on the pages. */
 const PLACES = {
@@ -140,7 +140,7 @@ export function useSiteConfig() {
         },
         watermark: 'okjtech.',
         copyright: 'OKJTechnologies',
-        madeBy: { label: 'Designed and built in Nairobi by', name: 'OKJTechnologies', href: '/about', logo: '/logos/OKJT-Logos/OKJTechLogo-White_Transparent.png' },
+        madeBy: { label: 'Designed and built in Nairobi by', name: 'OKJTechnologies', href: '/about', logo: '/logos/OKJT-Logos/OKJTechLogo-White_Transparent-480.webp' },
       },
 
       legal: {

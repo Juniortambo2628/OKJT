@@ -22,17 +22,29 @@ export const isVideo = (path) => /\.(mp4|webm|mov)(\?.*)?$/i.test(path || '');
 
 /**
  * Lighter copies of the large stock clips that ship with the app, in
- * public/assets/videos/okjt-bg-videos: a 1080p encode (a fraction of the 4K
- * file, and no visible difference at hero size) and its first frame as a
- * poster, shown at once while the clip loads. Matched by the stock clip's
- * number, so an upload of the same file under /storage is lightened too.
+ * public/assets/videos/okjt-bg-videos: 1080p for laptops, 540p for phones
+ * (a fraction of the 4K file, and no visible difference at that size), and
+ * the first frame as a poster, shown at once while the clip loads. Matched by
+ * the stock clip's number, so an upload of the same file is lightened too.
  */
 const CLIPS = '/assets/videos/okjt-bg-videos/';
-const LIGHTER = new Set(['3129671', '3129977']);
+const LIGHTER = new Set(['11041433', '14471945', '15254965', '3129671', '3129977', '3141210', '6466100']);
+/** Uploads of those clips the CMS stored under a name of its own. */
+const UPLOADED = {
+  '5bW8wlAPneJks7L4TyuN2ateYOsT0RDp4rBXDTIS.mp4': '6466100',
+  '6gD1m6EGg40wZ3rP2JRP2rpfq9wgoCAF2Gixh2wm.mp4': '3129671',
+  'MZTuf4gVlfslKKO92C2T4pvPtFXYpigJLdsSxhds.mp4': '3141210',
+  'QRtdlmSbZZDLpPeFiyoDvK9W7ftzgGPNwgCjimER.mp4': '15254965',
+  'gdzgtx1RJR9DhzWYVnPp9RikpozTllGL0Qr7iS4G.mp4': '11041433',
+};
 
-/** A clip's address to play and its poster: { src, poster }. */
+/** A clip's address to play, a phone's smaller one, and its poster: { src, small, poster }. */
 export function clipFor(path) {
-  const id = String(path || '').split('/').pop().match(/^(\d+)-uhd_/)?.[1];
-  if (id && LIGHTER.has(id)) return { src: `${CLIPS}${id}-1080p.mp4`, poster: `${CLIPS}${id}-poster.webp` };
-  return { src: mediaUrl(path), poster: null };
+  const file = String(path || '').split('/').pop();
+  const id = UPLOADED[file] || file.match(/^(\d+)[-_]/)?.[1];
+  if (id && LIGHTER.has(id)) return { src: `${CLIPS}${id}-1080p.mp4`, small: `${CLIPS}${id}-540p.mp4`, poster: `${CLIPS}${id}-poster.webp` };
+  return { src: mediaUrl(path), small: mediaUrl(path), poster: null };
 }
+
+/** A clip bigger than this keeps people on a phone waiting (bytes). */
+export const HEAVY_CLIP = 3 * 1024 * 1024;

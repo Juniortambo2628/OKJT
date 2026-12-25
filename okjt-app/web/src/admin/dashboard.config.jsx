@@ -55,7 +55,7 @@ export const dashboard = {
   // Phones: the bar's main button keeps its words.
   componentDefaults: { FloatingToolbar: { mainLabel: true } },
   shell: {
-    logo: { src: '/logos/OKJT-Logos/OKJTechLogo-White_Transparent.png', alt: 'OKJTech', to: '/admin' },
+    logo: { src: '/logos/OKJT-Logos/OKJTechLogo-White_Transparent-480.webp', alt: 'OKJTech', to: '/admin' },
     nav: NAV,
     quickLinks: [],
     background: 'linear-gradient(180deg, rgb(7 5 4 / 0.62), rgb(7 5 4 / 0.86)), url(/brand/backdrop.webp) center / cover no-repeat fixed',

@@ -13,7 +13,7 @@ import useQuickLook from './Details';
  */
 const KNOWN = [
   { match: /\bnaoa\b/i, src: '/brand/products/naoa.png' },
-  { match: /okj ?tech(nologies)?\b.*(studio|platform|portfolio)/i, src: '/logos/OKJT-Logos/OKJTechLogo-White_Transparent.png' },
+  { match: /okj ?tech(nologies)?\b.*(studio|platform|portfolio)/i, src: '/logos/OKJT-Logos/OKJTechLogo-White_Transparent-480.webp' },
 ];
 
 export const logoFor = (project) => project.logo || KNOWN.find((k) => k.match.test(project.title))?.src || null;
