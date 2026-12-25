@@ -1,5 +1,27 @@
 # Upgrading
 
+## 0.49 → 0.50 (laravel-kit only; the npm packages are unchanged)
+
+`composer require okjt/laravel-kit:^0.50`. Nothing changes until you use it.
+
+- **`Okjt\Kit\Site\PageTags`**: link previews. WhatsApp, Facebook and LinkedIn don't run a
+  page's JavaScript, so the tags `@okjt/site` sets in the browser never reach them, and
+  every page shared looked the same, with no picture. To use it:
+  1. Have the app's build write its `seo` settings to `dist/seo.json` (`"build": "vite build
+     && node scripts/write-seo.mjs"`): `origin`, `siteName`, `locale`, `defaultTitle`,
+     `defaultDescription`, `pages` (with any that `resolve` makes listed out), plus two the
+     server reads: `image: { src, width, height, alt }`, the picture for every page that has
+     no `image` of its own (1200 by 630, JPG, under 300 KB: WhatsApp skips bigger ones), and
+     `private: { '/j/': { title, description } }`, general words for links that aren't for
+     everyone.
+  2. Where Laravel sends the app, `PageTags::apply(file_get_contents($index), $request->path())`.
+  3. `Route::get('/sitemap.xml', [PageTags::class, 'sitemap'])` before the app's own route,
+     and a `Sitemap:` line in `robots.txt`.
+
+  Any page not in `pages` is kept out of search results, and its address is left out of the
+  tags, since a private link is a key. **Never put a name, a fee or anything else from inside
+  a private page in `private`.**
+
 ## 0.48 → 0.49 (ui 0.16.0, site 0.15.0, dashboard 0.33.0)
 
 `npm i @okjt/ui@^0.16.0 @okjt/site@^0.15.0 @okjt/dashboard@^0.33.0`, together: all
