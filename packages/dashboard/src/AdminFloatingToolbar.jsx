@@ -104,6 +104,8 @@ function PlainToolbar({
       {visible ? (
         <motion.div
           key="toolbar"
+          role="region"
+          aria-label="Page tools"
           initial={{ opacity: 0, y: 30, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.96 }}
@@ -159,8 +161,9 @@ function PlainToolbar({
                 aria-label={action.label}
               >
                 {/* Custom controls (e.g. the designer's tools) need the room, so
-                    action labels then only show on very wide screens. */}
-                <span className={children ? 'hidden 2xl:inline' : mainLabel && action.variant === 'secondary' ? undefined : 'hidden sm:inline'}>{action.label}</span>
+                    action labels then only show on very wide screens. Without an
+                    icon the words stay, or the button would be blank. */}
+                <span className={!action.icon ? undefined : children ? 'hidden 2xl:inline' : mainLabel && action.variant === 'secondary' ? undefined : 'hidden sm:inline'}>{action.label}</span>
               </Button>
             ))}
 

@@ -95,3 +95,9 @@ describe('AdminTutorial', () => {
   })
 })
 
+
+it('calls its first step a quick tour, not a new feature', () => {
+  render(<AdminTutorial open steps={[{ title: 'Welcome', content: 'a' }, { title: 'Two', content: 'b' }]} onComplete={() => {}} />)
+  expect(screen.getByText('Quick Tour')).toBeInTheDocument()
+  expect(screen.queryByText('New Feature')).toBeNull()
+})

@@ -1,4 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { AdminFloatingToolbar } from '../dist/index.js'
 import { Save, Trash2 } from 'lucide-react'
 
@@ -72,4 +73,18 @@ describe('AdminFloatingToolbar shared search & filters', () => {
     fireEvent.change(screen.getByPlaceholderText('Find'), { target: { value: 'abcd' } })
     expect(onChange).toHaveBeenCalledWith('abcd')
   })
+})
+
+describe('an action without an icon', () => {
+  it.each([['floating', undefined], ['bold', 'bold']])('keeps its words on phones, so it is never a blank button (%s)', (_, variant) => {
+    render(<MemoryRouter><AdminFloatingToolbar variant={variant} actions={[{ id: 'a', label: 'Cancel', onClick: vi.fn() }, { id: 'b', label: 'Save', icon: Save, onClick: vi.fn() }]} /></MemoryRouter>)
+    expect(screen.getByText('Cancel').className).not.toMatch(/hidden|sr-only/)
+    expect(screen.getByText('Save').className).toMatch(/hidden|sr-only/)
+  })
+})
+
+it.each([['Page tools', undefined], ['Tools for this page', 'bold']])('is a part of the page screen readers can jump to (%s)', (name, variant) => {
+  render(<MemoryRouter><AdminFloatingToolbar variant={variant} actions={[{ id: 'b', label: 'Save', icon: Save, onClick: vi.fn() }]} /></MemoryRouter>)
+  expect(screen.getByRole('region', { name })).toContainElement(screen.getByRole('button', { name: 'Save' }))
+  if (variant) expect(screen.getByRole('toolbar', { name: 'Page tools' })).toBeInTheDocument()
 })

@@ -34,5 +34,6 @@ export function initials(name = '') {
 }
 
 /** A stable soft colour per collaborator, so the same person always looks the same. */
-const COLLABORATOR_COLORS = ['#A67B5B', '#6B8E7F', '#8B6FA6', '#C27C5A', '#5B7FA6', '#A65B7B', '#7F8E5B'];
+/** White initials on each are 4.5 to 1 or more. */
+const COLLABORATOR_COLORS = ['#946D50', '#5D7B6E', '#8669A2', '#AA623F', '#55789D', '#A65B7B', '#6D7A4E'];
 export const collaboratorColor = (id = 0) => COLLABORATOR_COLORS[Math.abs(Number(id) || 0) % COLLABORATOR_COLORS.length];

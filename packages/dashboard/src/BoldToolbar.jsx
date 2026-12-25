@@ -54,7 +54,7 @@ function Action({ action, compact, words = false }) {
   const content = (
     <>
       <DashboardIcon icon={action.icon} />
-      <span className={compact ? 'sr-only' : words ? undefined : 'max-sm:sr-only'}>{action.label}</span>
+      <span className={words || !action.icon ? undefined : compact ? 'sr-only' : 'max-sm:sr-only'}>{action.label}</span>
     </>
   );
   return action.href ? (
@@ -252,15 +252,15 @@ export default function BoldToolbar({ search, filters = [], view, actions = [], 
       {visible ? (
         <motion.div
           key="toolbar"
-          role="toolbar"
-          aria-label="Page tools"
+          role="region"
+          aria-label="Tools for this page"
           initial={{ ...centre, opacity: 0, y: 24 }}
           animate={{ ...centre, opacity: 1, y: 0 }}
           exit={{ ...centre, opacity: 0, y: 16 }}
           transition={{ type: 'spring', stiffness: 320, damping: 28 }}
           className={`${position} w-max max-w-[calc(100vw-1rem)] lg:max-w-[calc(100vw_-_var(--okjt-sidebar-w,16rem)_-_2rem)]`}
         >
-          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 rounded-2xl border border-tone-100 p-1.5 sm:p-2 shadow-[0_16px_48px_rgba(0,0,0,0.55)] backdrop-blur-xl admin-bold-toolbar"
+          <div role="toolbar" aria-label="Page tools" className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 rounded-2xl border border-tone-100 p-1.5 sm:p-2 shadow-[0_16px_48px_rgba(0,0,0,0.55)] backdrop-blur-xl admin-bold-toolbar"
             style={{ background: 'var(--okjt-toolbar-bg, color-mix(in oklab, var(--color-paper-warm) 90%, transparent))', borderColor: 'var(--okjt-toolbar-border, var(--color-tone-100))' }}
           >
             {selecting ? (

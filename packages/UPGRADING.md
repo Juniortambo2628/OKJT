@@ -1,5 +1,19 @@
 # Upgrading
 
+## 0.50 → 0.51 (dashboard 0.34.0)
+
+`npm i @okjt/dashboard@^0.34.0`. ui and site are unchanged. From the signed-in audit of
+Mkreativity, Naoa, Najenga and TenaFi.
+
+- **A toolbar action without an `icon` keeps its words on phones.** The bar shows icons only
+  there, so it was a blank button. Give an action an icon and it is as before.
+- The initials on a collaborator's colour can be read: six of the seven colours are a little
+  darker (white on them was as low as 3.3 to 1).
+- The tour's first step says "Quick Tour" in place of "New Feature".
+- For screen readers, the same on screen: a sign-in page's form is its `main` part (don't put
+  `AuthLayout` inside a `<main>` of your own), and the floating toolbar is a named region
+  ("Page tools"; in the bold look "Tools for this page", around the same `toolbar`).
+
 ## 0.49 → 0.50 (laravel-kit only; the npm packages are unchanged)
 
 `composer require okjt/laravel-kit:^0.50`. Nothing changes until you use it.
