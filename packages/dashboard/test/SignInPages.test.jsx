@@ -300,3 +300,8 @@ describe('AccountMenu', () => {
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/logout'))
   })
 })
+
+it('puts the form in the page\'s main part, for screen readers to jump to', () => {
+  render(<MemoryRouter><AuthLayout title="Welcome back" brand="Demo"><p>The form</p></AuthLayout></MemoryRouter>)
+  expect(screen.getByRole('main')).toContainElement(screen.getByText('The form'))
+})
