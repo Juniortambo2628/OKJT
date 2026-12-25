@@ -89,7 +89,8 @@ export default function AdminToolbarFilters({ filters }) {
             title="Filter & sort"
           >
             <SlidersHorizontal className="w-4 h-4" />
-            <span className="hidden sm:inline max-w-[10rem] truncate">{buttonLabel}</span>
+            {/* Phones show the icon and the count; the word stays for screen readers. */}
+            <span className="max-sm:sr-only max-w-[10rem] truncate">{buttonLabel}</span>
             {activeCount > 0 && (
               <span className="min-w-5 h-5 px-1 rounded-full bg-accent text-[color:var(--color-on-accent,#ffffff)] text-[length:max(10px,var(--okjt-min-text,0px))] font-bold flex items-center justify-center">
                 {activeCount}

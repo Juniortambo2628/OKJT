@@ -70,7 +70,7 @@ export default function AdminBulkActions({ selectedCount = 0, onClearSelection, 
             onClick={action.onClick}
             disabled={action.disabled}
           >
-            <span className="hidden sm:inline">{action.label}</span>
+            <span className="max-sm:sr-only">{action.label}</span>
           </Button>
         ))}
 

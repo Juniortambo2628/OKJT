@@ -32,8 +32,9 @@ export default function AuthLayout({ title, subtitle, children, footer, brand, b
         <section className="flex flex-col px-5 py-8 sm:px-10 lg:px-14 lg:py-12">
           <div className="flex items-center justify-between gap-4">
             {brand && (
-              <Link to="/" className="flex items-center gap-2.5" aria-label="Back to the home page">
-                {brand}
+              <Link to="/" className="flex items-center gap-2.5">
+                {brand}{' '}
+                <span className="sr-only">Back to the home page</span>
               </Link>
             )}
             <Link to="/" className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-soft hover:border-accent hover:text-ink">

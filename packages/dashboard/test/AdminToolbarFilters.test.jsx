@@ -58,3 +58,11 @@ describe('AdminToolbarFilters', () => {
     expect(screen.queryByTitle('Filter & sort')).not.toBeInTheDocument()
   })
 })
+
+it('has a name on a phone too, where only its icon shows', () => {
+  const { rerender } = render(<AdminToolbarFilters filters={{ groups: [statusGroup('active')] }} />)
+  expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument()
+  expect(screen.getByText('Filters')).toHaveClass('max-sm:sr-only')
+  rerender(<AdminToolbarFilters filters={{ groups: [statusGroup('declined')] }} />)
+  expect(screen.getByText('Declined')).toHaveClass('max-sm:sr-only')
+})

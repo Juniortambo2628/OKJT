@@ -5,7 +5,7 @@ import { Skeleton, Spinner } from '@okjt/ui';
 /** Cards loading: the grid's shape, so nothing jumps when they arrive. */
 export function CardGridSkeleton({ count = 6, className = 'sm:grid-cols-2 lg:grid-cols-3' }) {
   return (
-    <div className={`grid gap-5 ${className}`} aria-busy="true" aria-label="Loading">
+    <div className={`grid gap-5 ${className}`} role="status" aria-busy="true" aria-label="Loading">
       {Array.from({ length: count }).map((_, i) => <Skeleton key={i} className="h-80 rounded-[1.75rem] !bg-surface" />)}
     </div>
   );

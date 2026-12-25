@@ -40,7 +40,7 @@ export default function SectionNav({ sections, label, numbered = false, classNam
                 className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${current ? 'bg-fill text-on-ink' : `bg-surface text-soft hover:text-ink${marked ? ` ${MARK_HOST}` : ''}`}`}
               >
                 <HoverMark on={marked}>
-                  {numbered && <span className={`mr-1.5 tabular-nums ${current ? 'text-accent-soft' : 'text-faint'}`}>{String(i + 1).padStart(2, '0')}</span>}
+                  {numbered && <span className={`mr-1.5 tabular-nums ${current ? 'text-accent-on-fill' : 'text-faint'}`}>{String(i + 1).padStart(2, '0')}</span>}
                   {section.label}
                 </HoverMark>
               </a>

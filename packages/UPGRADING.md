@@ -1,5 +1,41 @@
 # Upgrading
 
+## 0.48 → 0.49 (ui 0.16.0, site 0.15.0, dashboard 0.33.0)
+
+`npm i @okjt/ui@^0.16.0 @okjt/site@^0.15.0 @okjt/dashboard@^0.33.0`, together: all
+three must share one copy of ui. Found by running an accessibility check (axe, WCAG A
+and AA) on every project's pages.
+
+**These look a little different, because they couldn't be read:**
+
+- `Journey`'s, `FeatureGroup`'s and the legal pages' numbers are in `accent`, not the
+  paler `accentSoft`. Links in a legal page are underlined.
+- **`accentOnFill`**, a new optional colour: the accent on a filled card or control (a
+  tip's title, the chosen chapter's number, the highlighted plan). It is `accentSoft`, as
+  before, until you set it. **Set it in `theme.dark.colors` if that mode's `fill` is light**
+  (Najenga and Naoa), usually to the light colours' `accentDark`: the pale accent on it was
+  1.7 to 1. If you list the light colours for a part that stays light in dark mode (Naoa's
+  `.stay-light`), add `--color-accent-on-fill: var(--color-accent-soft)` there too.
+
+**The same on screen, better for screen readers and keyboards:**
+
+- The dashboard's account button, the sign-in pages' logo link and, on a phone, the
+  toolbars' buttons (Filters, a page's own actions, the actions on chosen rows) now have
+  names that match what they show. The logo link was "Back to the
+  home page"; it now starts with the brand's own words, so a test that looks for that
+  exact name needs a pattern (`/Back to the home page/`). The account button's name
+  ("Account menu for Ann") is now hidden text instead of an `aria-label`: `getByRole`
+  finds it as before, `getByLabelText` doesn't.
+- A side panel with more than fits can be reached and scrolled with the keyboard.
+- The arrow beside a menu with a wide panel is never smaller than 24 pixels to press (it
+  was 21 where the page's text is scaled down).
+
+**New projects** (`create-okjt-app` 0.1.48): the home page goes through Laravel, so it
+gets the security headers (`DirectoryIndex index.php` in `backend/public/.htaccess`, which
+the web server otherwise skips for the built `index.html`); browsers always ask for the
+newest `index.html`; and `/login` opened in a browser goes to the sign-in page.
+The live projects already send the headers on their home pages.
+
 ## 0.47.1 → 0.48 (ui 0.15.0, site 0.14.1, dashboard 0.32.0)
 
 `npm i @okjt/ui@^0.15.0 @okjt/site@^0.14.1 @okjt/dashboard@^0.32.0`, together: all

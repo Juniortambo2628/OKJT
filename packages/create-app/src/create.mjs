@@ -62,6 +62,12 @@ export function patchLaravel(backend, p) {
   if (!app.includes("'frontend_url'")) {
     writeFileSync(appConfig, app.replace(/(\n\s*'url' => env\('APP_URL'[^\n]*\n)/, (m) => `${m}\n    // Where the React app is (links in emails, Google sign-in's return).\n    'frontend_url' => env('FRONTEND_URL', env('APP_URL')),\n`));
   }
+  // The home page goes through Laravel too, so it gets the security headers:
+  // otherwise the web server hands out public/index.html (the built app) itself.
+  const htaccess = join(backend, 'public/.htaccess');
+  if (existsSync(htaccess) && !readFileSync(htaccess, 'utf8').includes('DirectoryIndex')) {
+    writeFileSync(htaccess, `DirectoryIndex index.php\n\n${readFileSync(htaccess, 'utf8')}`);
+  }
   if (p.features.google) {
     const servicesPath = join(backend, 'config/services.php');
     const services = readFileSync(servicesPath, 'utf8');

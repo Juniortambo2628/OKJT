@@ -43,7 +43,7 @@ function Sidebar({ sections, active }) {
                 className={`-ml-px flex gap-3 border-l-2 py-1.5 pl-4 text-sm transition-colors ${active === s.id ? 'border-ink font-medium text-ink' : `border-transparent text-muted hover:text-body${mark ? ` ${MARK_HOST}` : ''}`}`}
               >
                 <HoverMark on={mark && active !== s.id} inner="flex gap-3">
-                  <span className="w-5 shrink-0 tabular-nums text-accent-soft">{i + 1}.</span>{s.title}
+                  <span className="w-5 shrink-0 tabular-nums text-accent">{i + 1}.</span>{s.title}
                 </HoverMark>
               </a>
             </li>
@@ -89,9 +89,9 @@ export default function LegalPage({ title, intro, sections }) {
             {sections.map((s, i) => (
               <section key={s.id} id={s.id} className={`${SECTION_OFFSET} lg:scroll-mt-28 border-t border-tint pt-10 mt-10 first-of-type:mt-10`}>
                 <h2 className="!font-display text-2xl !font-normal tracking-tight !text-ink">
-                  <span className="mr-2 text-accent-soft">{i + 1}.</span>{s.title}
+                  <span className="mr-2 text-accent">{i + 1}.</span>{s.title}
                 </h2>
-                <div className="mt-4 max-w-3xl space-y-3 leading-relaxed text-body [&_a]:text-accent-strong [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-1.5">{s.body}</div>
+                <div className="mt-4 max-w-3xl space-y-3 leading-relaxed text-body [&_a]:text-accent-strong [&_a]:underline [&_a]:underline-offset-4 [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-1.5">{s.body}</div>
               </section>
             ))}
             <div className="mt-12 border-t border-tint pt-6 text-sm text-muted">

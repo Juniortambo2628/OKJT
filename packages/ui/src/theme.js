@@ -37,6 +37,7 @@ export const OPTIONAL_COLOR_TOKENS = {
   fillHover: ['A filled control on hover (default: body)', 'var(--color-body)'],
   onAccent: ['Text and icons on accent fills (secondary buttons, the current step, an active filter): white, or dark when the accent is light (a dark mode\'s accent)', '#ffffff'],
   onInk: ['Text and icons on ink-coloured fills (dark buttons, chosen tabs): white on light pages, dark on dark pages', '#ffffff'],
+  accentOnFill: ['The accent on a filled control or card (a tip\'s title, the chosen chapter\'s number, the highlighted plan): accentSoft; a dark mode with a light `fill` needs a darker one, such as the light colours\' accentDark', 'var(--color-accent-soft)'],
   panel: ['Dark panels that always carry light text (the footer)', 'var(--color-ink)'],
 };
 

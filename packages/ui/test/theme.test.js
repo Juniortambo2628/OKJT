@@ -172,3 +172,10 @@ test('theme.dashboard.dark gives the dashboard its own dark colours', () => {
   assert.throws(() => defineConfig({ theme: { colors, dashboard: { colors: {}, dark: true } } }), /needs theme.dark/);
   assert.throws(() => defineConfig({ theme: { ...theme, dashboard: { colors: {}, dark: { colors: { brand: '#000' } } } } }), /theme.dashboard.dark.colors has unknown brand/);
 });
+
+test('accentOnFill is accentSoft until a project sets it, in either mode', () => {
+  const block = (css) => css.match(/:root\[data-theme="dark"\] \{([^}]*)\}/)[1];
+  assert.match(compileTheme({ theme: { colors } }), /--color-accent-on-fill: var\(--color-accent-soft\);/);
+  assert.doesNotMatch(block(compileTheme({ theme: { colors, dark: { colors } } })), /accent-on-fill/);
+  assert.match(block(compileTheme({ theme: { colors, dark: { colors: { ...colors, accentOnFill: '#6E0A1E' } } } })), /--color-accent-on-fill: #6E0A1E;/);
+});
