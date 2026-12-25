@@ -54,7 +54,7 @@ function Action({ action, compact, words = false }) {
   const content = (
     <>
       <DashboardIcon icon={action.icon} />
-      <span className={compact ? 'sr-only' : words ? undefined : 'max-sm:sr-only'}>{action.label}</span>
+      <span className={words || !action.icon ? undefined : compact ? 'sr-only' : 'max-sm:sr-only'}>{action.label}</span>
     </>
   );
   return action.href ? (
