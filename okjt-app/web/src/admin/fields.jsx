@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Bold, ChevronLeft, ChevronRight, Heading2, Heading3, ImagePlus, Italic, Link2, List, ListOrdered, Loader2, Plus, Quote, Trash2, Upload, X } from 'lucide-react';
 import { AdminInput, AdminSelect, AdminTextarea, ToggleButton } from '@okjt/dashboard';
 import api, { errorMessage, unwrap } from '../lib/api';
-import { mediaUrl, isVideo } from '../lib/media';
+import { mediaUrl, isVideo, HEAVY_CLIP } from '../lib/media';
 import { DIALOG, notifyError } from '@okjt/ui';
 import { useEscape } from './parts';
 
@@ -15,6 +15,9 @@ export async function uploadFile(file) {
   const body = new FormData();
   body.append('file', file);
   const { data } = await api.post('/upload', body, { headers: { 'Content-Type': 'multipart/form-data' } });
+  if (file.type.startsWith('video/') && file.size > HEAVY_CLIP) {
+    notifyError(`${file.name} is uploaded, but at ${Math.round(file.size / 1048576)} MB it’s slow to load on a phone. A copy under 3 MB is better.`);
+  }
   return data.path ? `/storage/${data.path}` : data.url;
 }
 

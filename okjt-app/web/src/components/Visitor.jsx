@@ -160,7 +160,7 @@ export function MaintenancePage({ title, description, estimatedBack }) {
   return (
     <main className="grid min-h-dvh place-items-center bg-paper px-6 text-center">
       <div className="max-w-lg">
-        <img src="/logos/OKJT-Logos/OKJTechLogo-White_Transparent.png" alt="OKJTech" className="mx-auto h-10 w-auto" />
+        <img src="/logos/OKJT-Logos/OKJTechLogo-White_Transparent-480.webp" alt="OKJTech" className="mx-auto h-10 w-auto" />
         <h1 className="mt-10 !font-display text-4xl !font-light !text-ink">{title || 'System maintenance'}</h1>
         <p className="mt-4 leading-relaxed text-soft">{description}</p>
         {estimatedBack && <p className="mt-6 text-sm text-accent">Back {estimatedBack}</p>}
