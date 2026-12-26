@@ -26,6 +26,17 @@ prune_releases() {
     done
 }
 
+# `pm2 start`, without its table of every app on the server: deploy logs are
+# public when the repository is. A failure still shows what pm2 said. (Through
+# a file, not $(…): a PM2 daemon started here could hold a pipe open.)
+pm2_start() {
+  local out code=0; out="$(mktemp)"
+  pm2 start "$@" >"$out" 2>&1 || code=$?
+  grep -vE '^[[:space:]]*(│|┌|├|└|host metrics)' "$out" || true
+  rm -f "$out"
+  return "$code"
+}
+
 # PM2 field for a named process (status, restart_time…), "missing" if absent.
 pm2_field() {
   pm2 jlist 2>/dev/null | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const p=JSON.parse(d||"[]").find(x=>x.name===process.argv[1]);console.log(p?(p.pm2_env[process.argv[2]]??""):"missing")})' "$1" "$2"

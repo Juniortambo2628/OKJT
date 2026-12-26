@@ -21,7 +21,7 @@ switch_current "$APP_ROOT" "$REL"
 log "Restarting $APP_NAME on 127.0.0.1:$PORT"
 pm2 delete "$APP_NAME" >/dev/null 2>&1 || true
 PORT="$PORT" HOSTNAME=127.0.0.1 NODE_ENV=production \
-  pm2 start "$(command -v node)" --name "$APP_NAME" --interpreter none --cwd "$REL" \
+  pm2_start "$(command -v node)" --name "$APP_NAME" --interpreter none --cwd "$REL" \
   -- --env-file="$SHARED/.env" "$REL/server.js"
 pm2 save
 
