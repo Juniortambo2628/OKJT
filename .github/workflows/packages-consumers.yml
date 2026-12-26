@@ -64,7 +64,7 @@ jobs:
             dir: frontend
             visual: true
           - project: Najenga
-            repo: Juniortambo2628/Najenga
+            repo: Juniortambo2628/najenga-app
             ref: main
             dir: frontend
             visual: false
@@ -132,7 +132,7 @@ jobs:
             ref: main
             dir: backend
           - project: Najenga
-            repo: Juniortambo2628/Najenga
+            repo: Juniortambo2628/najenga-app
             ref: main
             dir: .
     defaults:
