@@ -9,8 +9,8 @@ name: Kit consumers
 # Naoa's Playwright visual suite (API mocked, no backend) is the screenshot
 # proof that nothing on screen changed.
 #
-# Private repositories: add a CONSUMERS_TOKEN secret, a fine-grained token
-# with Contents: read on Naoa and Najenga. Without it the default token is
+# Naoa and Najenga are public. For a private repository, add a CONSUMERS_TOKEN secret, a fine-grained token
+# with Contents: read on each of them. Without it the default token is
 # used, which reads public repositories only.
 
 on:
@@ -59,7 +59,7 @@ jobs:
       matrix:
         include:
           - project: Naoa
-            repo: Juniortambo2628/Naoa
+            repo: Juniortambo2628/naoa-app
             ref: main
             dir: frontend
             visual: true
@@ -128,7 +128,7 @@ jobs:
       matrix:
         include:
           - project: Naoa
-            repo: Juniortambo2628/Naoa
+            repo: Juniortambo2628/naoa-app
             ref: main
             dir: backend
           - project: Najenga
