@@ -1,5 +1,16 @@
 # Upgrading
 
+## 0.51 → 0.52 (laravel-kit only; the npm packages are unchanged)
+
+`composer require okjt/laravel-kit:^0.52`. **Update every project that uses the media library.**
+
+- **`MediaLibrary::store()` names a file by what it is**, not by the name it was sent with, and
+  records the type it found. A file that is not one of the accepted images or videos is refused
+  with a validation error, also when a project calls `store()` without `imageRules()` /
+  `mediaRules()`. Ordinary uploads are stored as before (a `.jpeg` now becomes `.jpg`).
+- Look through what is stored already. In the project's `backend/`, this should list nothing:
+  `find storage/app/public -type f \( -iname '*.html' -o -iname '*.htm' -o -iname '*.svg' -o -iname '*.xml' -o -iname '*.xhtml' \)`
+
 ## 0.50 → 0.51 (dashboard 0.34.0)
 
 `npm i @okjt/dashboard@^0.34.0`. ui and site are unchanged. From the signed-in audit of

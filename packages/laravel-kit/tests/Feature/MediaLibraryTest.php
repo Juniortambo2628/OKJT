@@ -115,11 +115,49 @@ class MediaLibraryTest extends TestCase
 
     public function test_an_image_that_cannot_be_read_is_stored_as_uploaded(): void
     {
-        $broken = UploadedFile::fake()->createWithContent('broken.jpg', 'not really a jpeg');
+        // Starts like a JPEG, but there is no picture in it.
+        $bytes = "\xFF\xD8\xFF\xE0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00";
+        $broken = UploadedFile::fake()->createWithContent('broken.jpg', $bytes);
         $asset = app(MediaLibrary::class)->store($broken);
 
-        $this->assertSame('not really a jpeg', Storage::disk('public')->get($asset->path));
+        $this->assertSame($bytes, Storage::disk('public')->get($asset->path));
         $this->assertNull($asset->width);
+    }
+
+    public function test_the_stored_extension_and_type_come_from_the_content(): void
+    {
+        $gif = base64_decode('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==');
+        // A real file on disk: the fakes answer getMimeType() from the name.
+        $path = tempnam(sys_get_temp_dir(), 'kit');
+        file_put_contents($path, $gif);
+
+        $this->actingAs($this->admin())
+            ->post('/api/media', ['files' => [new UploadedFile($path, 'picture.html', 'text/html', null, true)]], ['Accept' => 'application/json'])
+            ->assertCreated();
+
+        $asset = MediaAsset::sole();
+        $this->assertStringEndsWith('.gif', $asset->path);
+        $this->assertSame('image/gif', $asset->mime);
+        $this->assertSame('picture.html', $asset->name);
+        @unlink($path);
+    }
+
+    public function test_store_refuses_a_file_that_is_not_an_image_or_video(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'kit');
+        file_put_contents($path, 'only words');
+
+        try {
+            app(MediaLibrary::class)->store(new UploadedFile($path, 'photo.jpg', 'image/jpeg', null, true));
+            $this->fail('A text file was stored');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->assertArrayHasKey('file', $e->errors());
+        } finally {
+            @unlink($path);
+        }
+
+        $this->assertSame(0, MediaAsset::count());
+        $this->assertSame([], Storage::disk('public')->allFiles());
     }
 
     public function test_the_table_name_and_limits_come_from_config(): void

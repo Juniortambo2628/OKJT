@@ -5,6 +5,7 @@ namespace Okjt\Kit\Media;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 
@@ -19,6 +20,11 @@ use Intervention\Image\ImageManager;
  * GIF and video are stored as they are. If optimising fails (GD without an
  * encoder, e.g. AVIF), the original bytes are stored: an upload never fails
  * over optimisation.
+ *
+ * The extension a file is stored under comes from what the file is, never from
+ * the name it was sent with: the web server picks a stored file's type from
+ * its extension. Anything that isn't one of the types below is refused, also
+ * when a project calls store() without the rules.
  *
  * Accepted types are declared here once (IMAGE_* / VIDEO_*) and given to
  * controllers as rules (imageRules / mediaRules) and to the browser as an
@@ -36,10 +42,25 @@ class MediaLibrary
 
     public const VIDEO_MIMES = ['video/mp4', 'video/webm'];
 
-    /** Formats re-encoded. Animated GIF is left as it is so it keeps moving. */
-    private const OPTIMIZABLE = ['jpg', 'jpeg', 'png', 'webp', 'avif'];
+    /** Detected type => the extension it is stored under. */
+    private const EXTENSION_FOR = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+        'image/gif' => 'gif',
+        'image/avif' => 'avif',
+        'video/mp4' => 'mp4',
+        'video/webm' => 'webm',
+    ];
 
-    /** Store an uploaded file (optimising images) and record it in the library. */
+    /** Formats re-encoded. Animated GIF is left as it is so it keeps moving. */
+    private const OPTIMIZABLE = ['jpg', 'png', 'webp', 'avif'];
+
+    /**
+     * Store an uploaded file (optimising images) and record it in the library.
+     *
+     * @throws ValidationException when the file is not an accepted image or video
+     */
     public function store(UploadedFile $file, ?string $folder = null, ?int $userId = null): MediaAsset
     {
         $disk = config('okjt.media.disk', 'public');
@@ -48,7 +69,10 @@ class MediaLibrary
         $quality = (int) config('okjt.media.quality', 82);
         $userId ??= auth()->id();
 
-        $extension = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'bin');
+        $mime = strtolower((string) $file->getMimeType());
+        $extension = self::EXTENSION_FOR[$mime] ?? throw ValidationException::withMessages([
+            'file' => 'This kind of file cannot be uploaded.',
+        ]);
         $kind = in_array($extension, self::VIDEO_EXTENSIONS, true) ? 'video' : 'image';
         $path = $folder.'/'.uniqid('m_', true).'.'.$extension;
         [$width, $height] = [null, null];
@@ -79,7 +103,7 @@ class MediaLibrary
             'path' => $path,
             'url' => Storage::disk($disk)->url($path),
             'name' => $file->getClientOriginalName() ?: basename($path),
-            'mime' => $file->getClientMimeType(),
+            'mime' => $mime,
             'kind' => $kind,
             'size' => Storage::disk($disk)->size($path),
             'width' => $width,
