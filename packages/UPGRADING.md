@@ -1,5 +1,17 @@
 # Upgrading
 
+## 0.52 → 0.53 (laravel-kit only; the npm packages are unchanged)
+
+`composer require okjt/laravel-kit:^0.53`. **It installs on Laravel 13 as well as 12.** Nothing
+else changes, and a project on Laravel 12 has nothing to do. Laravel 12 stops getting security
+fixes on 24 February 2027. When a project moves (Laravel's own upgrade guide has the rest):
+
+- Set `'serializable_classes' => false` in its `config/cache.php`, as new Laravel 13 projects
+  have, only once nothing it caches is an object: a cached Collection then comes back broken.
+  The kit itself caches only lists, text and numbers.
+- A route that leaves out `ValidateCsrfToken` must name `PreventRequestForgery` instead, or the
+  check is no longer left out.
+
 ## 0.51 → 0.52 (laravel-kit only; the npm packages are unchanged)
 
 `composer require okjt/laravel-kit:^0.52`. **Update every project that uses the media library.**

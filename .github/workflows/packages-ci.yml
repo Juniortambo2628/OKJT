@@ -50,8 +50,14 @@ jobs:
       - run: npm test
 
   laravel-kit:
-    name: laravel-kit (PHPUnit)
+    name: laravel-kit (PHPUnit, Laravel ${{ matrix.laravel }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { laravel: 12, testbench: '^10.0' }
+          - { laravel: 13, testbench: '^11.0' }
     defaults:
       run:
         working-directory: packages/laravel-kit
@@ -64,5 +70,5 @@ jobs:
           extensions: mbstring, pdo_sqlite, sqlite3
           coverage: none
 
-      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: composer update --prefer-dist --no-interaction --no-progress --with "orchestra/testbench:${{ matrix.testbench }}"
       - run: vendor/bin/phpunit
