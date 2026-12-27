@@ -59,14 +59,15 @@ class UploadController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|mimes:jpg,jpeg,png,webp,svg,mp4,gif|max:20480',
+            // No SVG: it can carry a script, and uploads are served from the site's own address.
+            'file' => 'required|file|mimes:jpg,jpeg,png,webp,mp4,gif|max:20480',
         ]);
 
         $file = $request->file('file');
-        $mime = $file->getClientMimeType();
-        $isImage = str_starts_with($mime, 'image/');
+        // What the file is, not what the sender says it is.
+        $mime = (string) $file->getMimeType();
 
-        if ($isImage && $mime !== 'image/svg+xml') {
+        if (str_starts_with($mime, 'image/')) {
             // Optimize image: resize to max 1920x1920, convert to WebP, compress to 80% quality
             $manager = new ImageManager(new Driver);
             $image = $manager->read($file);
@@ -87,7 +88,7 @@ class UploadController extends Controller
             ], 201);
         }
 
-        // For non-images (videos, SVGs, etc.), store as-is
+        // Video is stored as it is
         $path = $file->store('uploads', 'public');
 
         return response()->json([
@@ -121,12 +122,20 @@ class UploadController extends Controller
         }
 
         $file = Storage::disk('public')->get($path);
-        $mime = Storage::disk('public')->mimeType($path);
+        $mime = (string) Storage::disk('public')->mimeType($path);
 
-        return response($file, 200)
+        $response = response($file, 200)
             ->header('Content-Type', $mime)
             ->header('Access-Control-Allow-Origin', '*')
             ->header('Access-Control-Allow-Methods', 'GET, OPTIONS');
+
+        // An SVG from before they were refused still shows in a page, but its own
+        // address downloads it, so it can't run anything.
+        if (! preg_match('#^(image/(jpeg|png|webp|gif)|video/)#', $mime)) {
+            $response->header('Content-Disposition', 'attachment');
+        }
+
+        return $response;
     }
 
     private function formatBytes(int $bytes, int $precision = 2): string

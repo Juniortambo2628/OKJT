@@ -10,6 +10,9 @@ import { useEscape } from './parts';
 
 export const inputClass = 'bg-paper text-ink placeholder:text-tone-400';
 
+/** The pictures the server takes (UploadController); it refuses SVG. */
+export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif';
+
 /** Upload one file to the media library; resolves to its stored path (uploads/…). */
 export async function uploadFile(file) {
   const body = new FormData();
@@ -133,7 +136,7 @@ export function GalleryField({ label, value, onChange, hint }) {
           {hint && <span className="text-xs text-tone-500">{hint}</span>}
         </div>
       </div>
-      <input ref={input} type="file" multiple hidden accept="image/*" onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
+      <input ref={input} type="file" multiple hidden accept={IMAGE_ACCEPT} onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
       <MediaPicker open={picking} onClose={() => setPicking(false)} onPick={add} accept="image" multiple />
     </div>
   );
@@ -171,7 +174,7 @@ export function MediaField({ label, value, onChange, accept = 'image', hint }) {
           {hint && <p className="text-xs text-tone-500">{hint}</p>}
         </div>
       </div>
-      <input ref={input} type="file" hidden accept={accept === 'image' ? 'image/*' : 'image/*,video/mp4'} onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} />
+      <input ref={input} type="file" hidden accept={accept === 'image' ? IMAGE_ACCEPT : `${IMAGE_ACCEPT},video/mp4`} onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} />
       <MediaPicker open={picking} onClose={() => setPicking(false)} onPick={onChange} accept={accept === 'image' ? 'image' : 'media'} />
     </div>
   );

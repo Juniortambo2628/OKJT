@@ -4,7 +4,7 @@ import { EmptyState, QueryError, useAdminAction, useFilteredItems, useRowSelecti
 import { notifyError, notifySuccess } from '@okjt/ui';
 import api, { errorMessage } from '../lib/api';
 import { mediaUrl } from '../lib/media';
-import { uploadFile, useMedia } from './fields';
+import { IMAGE_ACCEPT, uploadFile, useMedia } from './fields';
 import { Page } from './parts';
 
 /** Everything uploaded: pick a picture or clip, and the bar copies its address, opens or deletes it. */
@@ -97,7 +97,7 @@ export default function Media() {
         },
       }))}
     >
-      <input ref={input} type="file" multiple hidden accept="image/*,video/mp4" onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
+      <input ref={input} type="file" multiple hidden accept={`${IMAGE_ACCEPT},video/mp4`} onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
     </Page>
   );
 }
