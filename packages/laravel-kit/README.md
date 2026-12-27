@@ -1,6 +1,6 @@
 # okjt/laravel-kit
 
-The server half of the OKJT kit, for Laravel 12 APIs: **workspaces** (the
+The server half of the OKJT kit, for Laravel 12 and 13 APIs: **workspaces** (the
 record people work on together — a project, a wedding, a site), **roles** in
 each workspace, the middleware that enforces both, and **version history**
 with restore.
