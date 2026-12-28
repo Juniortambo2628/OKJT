@@ -17,6 +17,50 @@ it as they are and there is only ever one copy of ui.
 - **`okjt-seo`** writes `dist/seo.json` for the server's link previews:
   `"build": "vite build && okjt-seo"`, in place of the project's own `scripts/write-seo.mjs`.
 
+## 0.53 → 0.54 (dashboard 0.35.0, site 0.16.0, laravel-kit)
+
+`npm i @okjt/dashboard@^0.35.0 @okjt/site@^0.16.0` and `composer require okjt/laravel-kit:^0.54`.
+ui is unchanged. **Nothing changes on screen until you use it.** What TFE worked around in its own
+code while moving onto the kit:
+
+Dashboard:
+
+- **`badge` on an item of `shell.nav`**: a count of the project's own (unread messages), in the
+  sidebar and on the phone tab bar. It needs no collaboration API, and takes the place of its count.
+- **`shell.currentDot: false`** leaves the dot off the sidebar's current item, for a project where
+  a dot means "new".
+- **`panel.contentButton: { label, icon }`** (`AdminPageLayout`): below 1024px, a panel with both
+  items and `content` puts the content behind a button on the toolbar. Without it a picked item
+  opens the content in a sheet over the page, as before.
+- **`AdminRecordTable dropColumns`**: on a card too narrow for them, the last columns are left to
+  "More", so the row's name keeps at least 14rem. Give the columns a `width` in rem.
+- **`@import "@okjt/dashboard/fit.css"`** defines the `fit` variant the kit's pages need to fit the
+  window. It replaces a project's own `@custom-variant fit` line; without either, no page fits.
+- **`SignInPage passkey`** also takes a function, for a project's own button:
+  `passkey={(values) => <PasskeyButton values={values} />}`, where `values()` gives
+  `{ email, remember }` as typed so far.
+- **`AuthSelect`** and **`AuthCheck`**: a list and a tick box beside `AuthField`.
+- The `admin-theme` class is on the page before its first paint, so a dashboard in other colours
+  than the site no longer flashes the site's. Nothing to do.
+
+Site:
+
+- **`site.HeaderStart`** and **`site.HeaderEnd`**: the project's own pieces after the logo and at
+  the bar's end, each drawn once. (`themeToggle` is drawn twice, once for each width.)
+- **`openSiteMenu()`**, **`closeSiteMenu()`** and **`toggleSiteMenu()`** work the top bar's phone
+  menu from elsewhere, such as a tab bar.
+- **`length`** on `FlyThrough`, `ExpandCard` and `CardRail`: how much scrolling the scene takes
+  (`length="190vh"`). With reduced motion they are flat, as before.
+- **`StudioHero scrim`** darkens the picture under the words, for a picture nobody chose for the
+  place (a photo by day, a partner's logo).
+
+Server:
+
+- **`php artisan okjt:check-removed-assets <the live release's public directory>`**, run by a deploy
+  before the new release goes live: it fails when a file that went away from `public/assets`
+  (`--dir` for another directory) is still used by anything saved in the database. It names the
+  column and the file, never the value.
+
 ## 0.52 → 0.53 (laravel-kit only; the npm packages are unchanged)
 
 `composer require okjt/laravel-kit:^0.53`. **It installs on Laravel 13 as well as 12.** Nothing

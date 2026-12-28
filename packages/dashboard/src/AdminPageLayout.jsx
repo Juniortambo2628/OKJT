@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import AdminFloatingToolbar from './AdminFloatingToolbar.js';
 import AdminSectionCard from './AdminSectionCard.js';
 import useSection from './useSection.js';
-import { SidePanelAside, SidePanelMobileBar } from './AdminSidePanel.js';
+import { SidePanelAside, SidePanelMobileBar, useContentButton } from './AdminSidePanel.js';
 import { useComponentDefaults, useDashboard } from './DashboardProvider.js';
 
 /**
@@ -44,6 +44,8 @@ import { useComponentDefaults, useDashboard } from './DashboardProvider.js';
  *                                      default panel (DashboardProvider), if any.
  *                                      A page panel makes the page fit the viewport
  *                                      like `fill` (the left column scrolls).
+ *                                      `contentButton: { label, icon }` puts a panel's `content` behind a
+ *                                      toolbar button on small screens, when it has items as well.
  *
  * @param {Array}     [sections]       - The one-card workspace: [{ id, label, icon?, badge?, count?, dot?,
  *                                      group?, description?, title?, actions?, footer?, flush?, render() | content }].
@@ -159,8 +161,10 @@ function PlainPageLayout({
   const defaultPanel = useDashboard().useDefaultPanel();
   const shownPanel = pagePanel || defaultPanel;
   const panel = shownPanel && compact ? { narrow: true, ...shownPanel } : shownPanel;
+  const { panel: phonePanel, action: contentAction, sheet } = useContentButton(panel);
+  const pageActions = contentAction ? [...(actions || []), contentAction] : actions;
   const showToolbar = !toolbarHidden
-    && ((actions && actions.length > 0) || search || filters || toolbarContent || picker || status || selection);
+    && ((pageActions && pageActions.length > 0) || search || filters || toolbarContent || picker || status || selection);
 
   const top = compact && summary
     ? (
@@ -202,7 +206,7 @@ function PlainPageLayout({
       >
         {fitPage ? <div className="fit:shrink-0 space-y-5">{top}</div> : top}
 
-        {panel && panel.mobile !== false && <SidePanelMobileBar panel={panel} />}
+        {panel && panel.mobile !== false && <SidePanelMobileBar panel={phonePanel} />}
 
         <div className={`lg:flex lg:gap-5 ${fitPage ? 'fit:flex-1 fit:min-h-0' : ''}`}>
           {/* A size container: card grids inside use @-breakpoints (e.g. @3xl:grid-cols-3),
@@ -220,10 +224,11 @@ function PlainPageLayout({
       </motion.div>
 
       {showToolbar && (
-        <AdminFloatingToolbar actions={actions} search={search} filters={filters} picker={picker} status={status} statusLabel={statusLabel} selection={selection}>
+        <AdminFloatingToolbar actions={pageActions} search={search} filters={filters} picker={picker} status={status} statusLabel={statusLabel} selection={selection}>
           {toolbarContent}
         </AdminFloatingToolbar>
       )}
+      {sheet}
     </>
   );
 }
@@ -236,6 +241,8 @@ function BoldPageLayout({ hero, summary = null, toolbar = null, panel: givenPane
   const defaultPanel = useDashboard().useDefaultPanel();
   const shownPanel = pagePanel === false ? null : pagePanel || defaultPanel;
   const panel = shownPanel && compact ? { narrow: true, ...shownPanel } : shownPanel;
+  const { panel: phonePanel, action: contentAction, sheet } = useContentButton(panel && !panel.desktopOnly ? panel : null);
+  const tools = contentAction ? { ...toolbar, actions: [...(toolbar?.actions || []), contentAction] } : toolbar;
   // Header 4rem + the content area's padding (2rem top, 6rem bottom for the toolbar).
   // A site with a different shell passes chromeHeight.
   const classes = `${chromeHeight ? 'fit:h-[calc(100dvh-var(--okjt-chrome-h))]' : 'fit:h-[calc(100dvh-12rem)]'} fit:flex fit:flex-col ${className}`.trim();
@@ -259,9 +266,10 @@ function BoldPageLayout({ hero, summary = null, toolbar = null, panel: givenPane
         </div>
       )}
 
-      {toolbar && <AdminFloatingToolbar variant="bold" {...toolbar} />}
+      {tools && <AdminFloatingToolbar variant="bold" {...tools} />}
+      {sheet}
 
-      {panel && !panel.desktopOnly && panel.mobile !== false && <SidePanelMobileBar panel={panel} />}
+      {panel && !panel.desktopOnly && panel.mobile !== false && <SidePanelMobileBar panel={phonePanel} />}
 
       <div className={`fit:flex-1 fit:min-h-0 ${panel ? 'lg:flex lg:gap-5' : ''}`}>
         <div data-scroll-region={fill ? undefined : true} className={`min-w-0 ${panel ? 'lg:flex-1' : ''} ${body} ${workspace ? 'gap-4 ' : ''}${bodyClassName}`}>

@@ -68,6 +68,7 @@ export function tabBarItems(nav = [], tabs = [], pathname = '') {
         icon: item.icon,
         primary: Boolean(t.primary),
         current: current?.path === item.path,
+        ...(item.badge !== undefined && { badge: item.badge }),
       };
     })
     .filter(Boolean);

@@ -12,6 +12,7 @@ use Okjt\Kit\Backups\BackupService;
 use Okjt\Kit\Commerce\Listeners\ApplyMpesaPayment;
 use Okjt\Kit\Commerce\Services\CommerceSettings;
 use Okjt\Kit\Console\ApplyRetention;
+use Okjt\Kit\Console\CheckRemovedAssets;
 use Okjt\Kit\Console\CommerceQuotes;
 use Okjt\Kit\Console\CreateBackup;
 use Okjt\Kit\Console\HealthCheck;
@@ -128,7 +129,7 @@ class KitServiceProvider extends ServiceProvider
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([CreateBackup::class, VerifyBackup::class, ApplyRetention::class, ReconcileMpesa::class, HealthCheck::class]);
+            $this->commands([CreateBackup::class, VerifyBackup::class, ApplyRetention::class, ReconcileMpesa::class, HealthCheck::class, CheckRemovedAssets::class]);
             if (config('okjt.commerce.enabled')) {
                 $this->commands([CommerceQuotes::class]);
             }

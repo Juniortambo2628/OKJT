@@ -17,7 +17,8 @@ import { loginWithPasskey, passkeysSupported } from './passkeys.js';
  * the ForgotPasswordPage, beside it), `emailCode` (a link to sign in with a
  * code sent by email instead), `status` (a note above the form, e.g. "Your
  * password has been reset."), `passkey` (false hides the passkey button; a
- * node replaces it), `labels` (the button and placeholder wording) and
+ * node replaces it, or a function given `values()`, which returns the email
+ * typed so far and whether to be remembered: `{ email, remember }`), `labels` (the button and placeholder wording) and
  * `emailAutoComplete` ('username webauthn' for passkey autofill).
  */
 const LABELS = {
@@ -64,7 +65,7 @@ export default function SignInPage({
   const [rememberMe, setRememberMe] = useState(false);
   const [emailedCode, setEmailedCode] = useState('');
 
-  const { register, handleSubmit, resetField, formState: { errors } } = useForm();
+  const { register, handleSubmit, resetField, getValues, formState: { errors } } = useForm();
 
   const done = (result) => {
     const problem = onSignedIn?.(result);
@@ -212,7 +213,8 @@ export default function SignInPage({
   }
 
   const byCode = method === 'code';
-  const passkeyButton = passkey !== undefined ? passkey : passkeysSupported() && (
+  const values = () => ({ email: (getValues('email') || '').trim(), remember: offerRemember && rememberMe });
+  const passkeyButton = typeof passkey === 'function' ? passkey(values) : passkey !== undefined ? passkey : passkeysSupported() && (
     <button
       type="button"
       onClick={handlePasskey}

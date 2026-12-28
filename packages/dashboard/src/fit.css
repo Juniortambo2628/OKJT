@@ -1,0 +1,5 @@
+/* The `fit` variant the kit's classes use: a screen wide and tall enough for a
+   dashboard page to fit the window, with only its card scrolling. Without it no
+   page fits, and nothing says so. Import it beside Tailwind:
+     @import "@okjt/dashboard/fit.css"; */
+@custom-variant fit (@media (min-width: 64rem) and (min-height: 40rem));

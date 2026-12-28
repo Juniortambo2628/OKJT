@@ -1,6 +1,6 @@
 import { forwardRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ChevronDown, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 /**
@@ -14,6 +14,10 @@ import { Link } from 'react-router-dom';
  * gradient, and --okjt-auth-on-button sets its words (white). A project with
  * a light accent needs both, or its white words can't be read.
  * --okjt-auth-button-shadow is the colour of the glow under it (accent).
+ *
+ * Mistakes and notices are drawn for a light card, in Tailwind's reds and
+ * greens. On a dark one set those on `.auth-page`: --color-red-50, -200, -600
+ * and -700, and --color-emerald-50, -200 and -700.
  *
  * The sign-in pages' frame: a light card with the form, and on desktop a
  * panel beside it (`aside`, e.g. a showcase of the app). Phones get the form
@@ -92,6 +96,50 @@ export const AuthField = forwardRef(function AuthField({ id, label, type = 'text
         )}
       </div>
       {error && <div id={`${id}-error`} className="mt-1.5 pl-5 text-xs text-red-600">{error}</div>}
+    </div>
+  );
+});
+
+/** A list to choose from, shaped as AuthField: give it `<option>`s. */
+export const AuthSelect = forwardRef(function AuthSelect({ id, label, error, className = '', children, ...props }, ref) {
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="block text-xs font-semibold text-body mb-2">{label}</label>
+      <div className="relative">
+        <select
+          id={id}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className={`${fieldClass} appearance-none pr-12 ${error ? '!border-red-300' : ''}`}
+          {...props}
+          ref={ref}
+        >
+          {children}
+        </select>
+        <ChevronDown className="pointer-events-none absolute right-5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden="true" />
+      </div>
+      {error && <div id={`${id}-error`} className="mt-1.5 pl-5 text-xs text-red-600">{error}</div>}
+    </div>
+  );
+});
+
+/** A box to tick, with its words beside it (agreeing to terms). */
+export const AuthCheck = forwardRef(function AuthCheck({ id, error, className = '', children, ...props }, ref) {
+  return (
+    <div className={className}>
+      <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-soft">
+        <input
+          id={id}
+          type="checkbox"
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className="mt-1 h-4 w-4 shrink-0 rounded border-line accent-[var(--okjt-auth-focus,var(--color-accent))]"
+          {...props}
+          ref={ref}
+        />
+        <span>{children}</span>
+      </label>
+      {error && <div id={`${id}-error`} className="mt-1.5 pl-7 text-xs text-red-600">{error}</div>}
     </div>
   );
 });

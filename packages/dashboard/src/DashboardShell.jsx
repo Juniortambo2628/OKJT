@@ -12,6 +12,7 @@ import DashboardSidebar from './DashboardSidebar.js';
 import DashboardHeader from './DashboardHeader.js';
 import DashboardTabBar from './DashboardTabBar.js';
 import PageSkeleton from './PageSkeleton.js';
+import useBeforePaint from './useBeforePaint.js';
 import { useDashboard } from './DashboardProvider.js';
 
 // Each page starts with an empty search so a query typed on one list never
@@ -109,8 +110,9 @@ export default function DashboardShell({ children }) {
   const [statusSlot, setStatusSlot] = useState(null);
 
   // Admin-only accessibility styles (contrast, focus rings, reduced motion) —
-  // on <html> so portalled toolbars, menus and dialogs get them too.
-  useEffect(() => {
+  // on <html> so portalled toolbars, menus and dialogs get them too. Set before
+  // the first paint, or a dashboard in other colours than the site flashes the site's.
+  useBeforePaint(() => {
     document.documentElement.classList.add('admin-theme');
     return () => document.documentElement.classList.remove('admin-theme');
   }, []);

@@ -57,7 +57,7 @@ const ITEM = 'relative z-[1] flex w-full flex-col items-center justify-center ga
  *
  * A tab is a sidebar item (shell.nav) picked by path; a path that isn't in the
  * nav is left out. A tab shows a dot when its page has changes by others, as
- * the sidebar does. Portalled to <body>, so a transformed ancestor can't move it.
+ * the sidebar does, or a `badge` of its own. Portalled to <body>, so a transformed ancestor can't move it.
  */
 export default function DashboardTabBar({ onMenu, menuOpen = false }) {
   const { shell } = useDashboard();
@@ -98,7 +98,7 @@ export default function DashboardTabBar({ onMenu, menuOpen = false }) {
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const moduleKey = moduleForPath(tab.path)?.key;
-          const newCount = tab.current ? 0 : badges[moduleKey] || 0;
+          const newCount = tab.current ? 0 : tab.badge ?? (badges[moduleKey] || 0);
           return (
             <li key={tab.path} className="min-w-0 flex-1">
               <Link

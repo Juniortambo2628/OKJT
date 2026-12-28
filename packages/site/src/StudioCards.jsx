@@ -207,8 +207,9 @@ function DeckLayer({ i, turn, children }) {
  * Huge cards that slide sideways as you scroll down.
  *
  * @param {Array} items  [{ title, who?, when?, text, image | frame, more? }]
+ * @param {string} [length]  How much scrolling it takes, e.g. '300vh' (60vh a card, and 100vh)
  */
-export function CardRail({ id, eyebrow, title, titleClass, cardTitleClass, items }) {
+export function CardRail({ id, eyebrow, title, titleClass, cardTitleClass, items, length }) {
   const still = useStill();
   const ref = useRef(null);
   const track = useRef(null);
@@ -238,7 +239,7 @@ export function CardRail({ id, eyebrow, title, titleClass, cardTitleClass, items
   // Without the motion the row scrolls sideways by hand, so every card can still be reached.
   if (still) return <section id={id} tabIndex={0} aria-label={typeof title === 'string' ? title : eyebrow} className="overflow-x-auto py-20">{inner}</section>;
   return (
-    <section id={id} ref={ref} className="relative" style={{ height: `${items.length * 60 + 100}vh` }}>
+    <section id={id} ref={ref} className="relative" style={{ height: length ?? `${items.length * 60 + 100}vh` }}>
       <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden pt-16">
         <motion.div style={{ x }}>{inner}</motion.div>
       </div>
@@ -248,8 +249,8 @@ export function CardRail({ id, eyebrow, title, titleClass, cardTitleClass, items
 
 const SPOTS = [[-30, -22], [28, -26], [-36, 18], [34, 20], [-8, -34], [10, 30], [-22, 2], [24, -4], [0, 26]];
 
-/** Pictures flying out of the dark toward you while the words hold still. */
-export function FlyThrough({ id, images, children }) {
+/** Pictures flying out of the dark toward you while the words hold still. `length`: how much scrolling it takes ('320vh'). */
+export function FlyThrough({ id, images, length, children }) {
   const still = useStill();
   const ref = useRef(null);
   const progress = useProgress(ref);
@@ -265,7 +266,7 @@ export function FlyThrough({ id, images, children }) {
     );
   }
   return (
-    <section id={id} ref={ref} className="relative h-[320vh]">
+    <section id={id} ref={ref} className="relative h-[320vh]" style={length ? { height: length } : undefined}>
       <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0" style={{ perspective: '900px' }} aria-hidden="true">
           {images.map((image, i) => <FlyImage key={i} image={image} i={i} count={images.length} progress={progress} spot={SPOTS[i % SPOTS.length]} />)}
@@ -288,8 +289,8 @@ function FlyImage({ image, i, count, progress, spot }) {
   );
 }
 
-/** A card that starts tilted in 3D and straightens until it fills the screen. `image`, or `media` that fills its parent. */
-export function ExpandCard({ id, image, media, children }) {
+/** A card that starts tilted in 3D and straightens until it fills the screen. `image`, or `media` that fills its parent. `length`: how much scrolling it takes ('200vh'). */
+export function ExpandCard({ id, image, media, length, children }) {
   const still = useStill();
   const ref = useRef(null);
   const progress = useProgress(ref, ['start end', 'end end']);
@@ -307,7 +308,7 @@ export function ExpandCard({ id, image, media, children }) {
   );
   if (still) return <section id={id} className="relative h-[100vh] overflow-hidden">{inner}</section>;
   return (
-    <section id={id} ref={ref} className="relative h-[200vh]">
+    <section id={id} ref={ref} className="relative h-[200vh]" style={length ? { height: length } : undefined}>
       <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden" style={{ perspective: '1400px' }}>
         <motion.div style={{ width, height, rotateX, rotateZ, borderRadius }} className="relative overflow-hidden shadow-[0_80px_160px_-60px_#000]">{inner}</motion.div>
       </div>

@@ -582,6 +582,37 @@ function BottomSheet({ panel, manage, onClose }) {
   );
 }
 
+/**
+ * A panel with both items and `content`, and `contentButton: { label, icon? }`:
+ * below `lg` the content is behind that button on the page's toolbar, in place
+ * of a sheet over the page each time an item is picked. Gives the panel for the
+ * phone bar, the toolbar action (null: nothing to add) and the sheet.
+ */
+export function useContentButton(panel) {
+  const wanted = !!(panel?.contentButton && panel.content && panel.items?.length);
+  const [small, setSmall] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const query = wanted && window.matchMedia?.('(max-width: 1023.98px)');
+    if (!query) return undefined;
+    const update = () => setSmall(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, [wanted]);
+  if (!wanted || !small) return { panel, action: null, sheet: null };
+  const { label, icon } = panel.contentButton;
+  return {
+    panel: { ...panel, content: undefined },
+    action: { id: 'panel-content', label, icon, onClick: () => setOpen(true) },
+    sheet: (
+      <AnimatePresence>
+        {open && <BottomSheet panel={{ ...panel, title: label, subtitle: undefined, icon, items: undefined }} manage={null} onClose={() => setOpen(false)} />}
+      </AnimatePresence>
+    ),
+  };
+}
+
 /** Mobile: the bar under the header (chips, or a button that opens the sheet). */
 export function SidePanelMobileBar({ panel }) {
   const { iconFor } = useDashboard();
