@@ -167,6 +167,7 @@ node node_modules/@okjt/ui/tools/style-snapshot.mjs compare before/ after/
 | `undoable`, `useUndoableRemoval`, `scheduleUndoable` | Undo instead of "are you sure?": the item goes at once and the request is sent only when the 5 s Undo window closes |
 | `StepFlow` | A numbered run of steps, `inline` in a wizard or `docked` at the bottom of a page; progress only when there is some |
 | `formatNumber`, `formatDateTime`, `statusLabel`, `titleCase` | Numbers, dates and status words written the same way everywhere (locale pinned, en-US by default); also in `@okjt/ui/helpers` |
+| `formatDay`, `formatTime`, `formatDayTime`, `formatMoney` | "5 Jan 2027", "14:05", "5 Jan 2027, 14:05" and "KES 15,000", the same whatever language the browser is set to. `month: 'long'`, `weekday`, `year: false`, `none` (what to print where there is no date), `locale`, `timeZone`; `currency`, `decimals`. A date without a time keeps its calendar day everywhere. Also in `@okjt/ui/helpers` |
 | `PermissionsProvider`, `usePermissions`, `useVisibleActions` | What the signed-in person may do: `{ role, isOwner, canEdit }`; everything allowed outside a provider |
 
 Peer dependencies for these (not for the theme command): `react`,
