@@ -1,5 +1,22 @@
 # Upgrading
 
+## 0.54 → 0.55 (ui 0.16.1)
+
+`npm i @okjt/ui@^0.16.1`. dashboard, site and laravel-kit are unchanged, and nothing changes on
+screen until a project uses one of these. A patch number, so dashboard's and site's `^0.16.0` take
+it as they are and there is only ever one copy of ui.
+
+- **Dates, times and money read one way**: `formatDay` ("5 Jan 2027"), `formatTime` ("14:05"),
+  `formatDayTime` ("5 Jan 2027, 14:05") and `formatMoney` ("KES 15,000"), from `@okjt/ui` or
+  `@okjt/ui/helpers`. Options: `month: 'long'`, `weekday`, `year: false`, `none: '—'` (where there
+  is no date), `locale`, `timeZone`; `currency`, `decimals`. Use them in place of
+  `toLocaleDateString()`, which reads 1/5/2027 on a computer set to American English.
+  A project's own versions can go: Mkreativity's `format.js` (`day`, `time`, `dayTime`, `kes`),
+  Najenga's `Utils/formatDate.js`, TenaFi's `lib/dates.js`. `formatDateTime` stays as it was, in
+  American English, for TFE.
+- **`okjt-seo`** writes `dist/seo.json` for the server's link previews:
+  `"build": "vite build && okjt-seo"`, in place of the project's own `scripts/write-seo.mjs`.
+
 ## 0.53 → 0.54 (dashboard 0.35.0, site 0.16.0, laravel-kit)
 
 `npm i @okjt/dashboard@^0.35.0 @okjt/site@^0.16.0` and `composer require okjt/laravel-kit:^0.54`.
