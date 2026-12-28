@@ -8,6 +8,14 @@ import { labelCase } from './labelCase.js';
 import { SearchButton, useSearchKeys } from '@okjt/ui/search';
 import SiteSearch from './SiteSearch.js';
 
+const MENU = 'okjt:site-menu';
+const tellMenu = (detail) => window.dispatchEvent(new CustomEvent(MENU, { detail }));
+
+/** The top bar's phone menu, from anywhere on the page (a tab bar's Menu, a link that opens a dialog). */
+export const openSiteMenu = () => tellMenu(() => true);
+export const closeSiteMenu = () => tellMenu(() => false);
+export const toggleSiteMenu = () => tellMenu((open) => !open);
+
 /**
  * The marketing pages' top bar: logo, a pill of page links, and the account
  * links. `overlay` = transparent over a hero photo until the page scrolls.
@@ -20,10 +28,17 @@ import SiteSearch from './SiteSearch.js';
  * beside the account links and, on phones, beside the menu button. It gets
  * `className` with the bar's colours (white over the hero).
  *
+ * `site.HeaderStart`, `site.HeaderEnd`: the project's own pieces after the logo
+ * and at the bar's end (a Back link; a signed-in person's bell and menu), each
+ * drawn once, at every width. They get `className`, as the toggle does.
+ *
+ * `openSiteMenu()`, `closeSiteMenu()` and `toggleSiteMenu()` work the phone menu
+ * from elsewhere (a tab bar's Menu).
+ *
  * `site.search`: a search button in the same places, for the whole site (see SiteSearch).
  */
 export default function SiteNav({ overlay = false }) {
-  const { nav, accountLinks: links, themeToggle: Toggle, search } = useSite();
+  const { nav, accountLinks: links, themeToggle: Toggle, HeaderStart, HeaderEnd, search } = useSite();
   const isAuthenticated = useSignedIn();
   const mark = useLinkHover();
   const megaItem = nav.find((item) => item.mega);
@@ -51,6 +66,12 @@ export default function SiteNav({ overlay = false }) {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const change = (e) => setOpen(e.detail);
+    window.addEventListener(MENU, change);
+    return () => window.removeEventListener(MENU, change);
   }, []);
 
   useEffect(() => {
@@ -86,10 +107,34 @@ export default function SiteNav({ overlay = false }) {
     </button>
   );
 
+  const account = (
+    <div className="hidden items-center gap-3 lg:flex">
+      {searchButton}
+      {Toggle && <Toggle className={toggleClass} />}
+      {isAuthenticated ? (
+        <PillLink to={links.home.to} variant={light ? 'light' : 'dark'} size="sm">{links.home.label}</PillLink>
+      ) : (
+        <>
+          <Link to={links.signIn.to} className={`text-[length:max(13px,var(--okjt-min-text,0px))] leading-4 font-semibold ${light ? 'text-white hover:text-white/80' : 'text-body hover:text-ink'}`}>{labelCase(links.signIn.label)}</Link>
+          <PillLink to={links.signUp.to} variant={light ? 'light' : 'dark'} size="sm" className={search ? 'whitespace-nowrap' : ''}>{links.signUp.label}</PillLink>
+        </>
+      )}
+    </div>
+  );
+  const phoneTools = Toggle || search ? (
+    <div className="flex items-center gap-1 lg:hidden">
+      {searchButton}
+      {Toggle && <Toggle className={toggleClass} />}
+      {menuButton}
+    </div>
+  ) : menuButton;
+
   return (
     <header ref={header} onMouseLeave={() => setMega(false)} className={`okjt-site-nav ${light ? 'okjt-site-nav-over' : 'okjt-site-nav-solid'} fixed inset-x-0 top-0 z-40 transition-all duration-300 ${light ? 'py-5' : 'border-b border-line/70 bg-tint/85 py-3 backdrop-blur-xl'}`}>
       <Container className="flex items-center justify-between gap-4">
-        <Logo light={light} />
+        {HeaderStart
+          ? <div className="flex min-w-0 items-center gap-3"><Logo light={light} /><HeaderStart className={toggleClass} /></div>
+          : <Logo light={light} />}
 
         <nav aria-label="Main" className={`hidden items-center gap-1 rounded-full p-1 lg:flex ${light ? 'border border-white/30 bg-white/10 backdrop-blur-md' : 'border border-line bg-tint/70'}`}>
           {nav.map((item) => {
@@ -117,26 +162,13 @@ export default function SiteNav({ overlay = false }) {
           })}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
-          {searchButton}
-          {Toggle && <Toggle className={toggleClass} />}
-          {isAuthenticated ? (
-            <PillLink to={links.home.to} variant={light ? 'light' : 'dark'} size="sm">{links.home.label}</PillLink>
-          ) : (
-            <>
-              <Link to={links.signIn.to} className={`text-[length:max(13px,var(--okjt-min-text,0px))] leading-4 font-semibold ${light ? 'text-white hover:text-white/80' : 'text-body hover:text-ink'}`}>{labelCase(links.signIn.label)}</Link>
-              <PillLink to={links.signUp.to} variant={light ? 'light' : 'dark'} size="sm" className={search ? 'whitespace-nowrap' : ''}>{links.signUp.label}</PillLink>
-            </>
-          )}
-        </div>
-
-        {Toggle || search ? (
-          <div className="flex items-center gap-1 lg:hidden">
-            {searchButton}
-            {Toggle && <Toggle className={toggleClass} />}
-            {menuButton}
+        {HeaderEnd ? (
+          <div className="flex shrink-0 items-center gap-3">
+            {account}
+            <HeaderEnd className={toggleClass} />
+            {phoneTools}
           </div>
-        ) : menuButton}
+        ) : <>{account}{phoneTools}</>}
       </Container>
 
       {mega && megaItem && <megaItem.mega.Menu id={megaItem.mega.id} onNavigate={closeAll} />}

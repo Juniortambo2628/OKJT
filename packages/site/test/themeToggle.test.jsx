@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { SiteProvider, SiteNav } from '../dist/index.js'
+import { SiteProvider, SiteNav, openSiteMenu, closeSiteMenu, toggleSiteMenu } from '../dist/index.js'
 
 const base = {
   brand: { name: 'Acme', logo: { light: '/l.svg', dark: '/d.svg' } },
@@ -60,5 +60,30 @@ describe('site.useColorMode', () => {
     unmount()
     nav({ ...base, useColorMode: () => ({ mode: 'light' }) })
     expect(logo()).toHaveAttribute('src', '/d.svg')
+  })
+})
+
+// From TFE: a Back link and the signed-in person's bell and menu had only the
+// toggle's slot, which is drawn twice (once for each width).
+describe('site.HeaderStart, site.HeaderEnd, and the menu from elsewhere', () => {
+  it('each is drawn once, at the two ends of the bar', () => {
+    nav({ ...base, HeaderStart: ({ className }) => <a className={className} href="/up">Back</a>, HeaderEnd: ({ className }) => <button className={className}>Bell</button> })
+    const back = screen.getByRole('link', { name: 'Back' })
+    const bell = screen.getByRole('button', { name: 'Bell' })
+    const pages = screen.getByRole('navigation', { name: 'Main' })
+    expect(back.compareDocumentPosition(pages) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(pages.compareDocumentPosition(bell) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(bell.parentElement).toContainElement(screen.getByRole('button', { name: 'Open menu' }))
+  })
+  it('the phone menu opens, closes and toggles', () => {
+    nav(base)
+    const open = () => screen.queryByRole('button', { name: 'Close menu' }) !== null
+    act(() => openSiteMenu()); act(() => openSiteMenu())
+    expect(open()).toBe(true)
+    act(() => toggleSiteMenu())
+    expect(open()).toBe(false)
+    act(() => toggleSiteMenu())
+    act(() => closeSiteMenu())
+    expect(open()).toBe(false)
   })
 })

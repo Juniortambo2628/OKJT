@@ -12,7 +12,7 @@ import { sidebarActivePath } from './tabBar.js';
  * The dashboard's sidebar: the logo, then the pages in groups
  * (DashboardProvider `shell.nav`: [{ title?, items: [{ path, icon, label, id }] }]).
  * Each page shows who else is on it and how many changes others made since
- * you last opened it. Below lg it slides in over the page. With
+ * you last opened it (or the item's own `badge`). Below lg it slides in over the page. With
  * `shell.collapsible`, `collapsed` folds it to a rail of icons on wide screens.
  */
 export default function DashboardSidebar({ isOpen, onClose, collapsed = false }) {
@@ -82,7 +82,7 @@ export default function DashboardSidebar({ isOpen, onClose, collapsed = false })
                   {section.items.map((item) => {
                     const isActive = item.path === activePath;
                     const moduleKey = moduleForPath(item.path)?.key;
-                    const newCount = isActive ? 0 : badges[moduleKey] || 0;
+                    const newCount = isActive ? 0 : item.badge ?? (badges[moduleKey] || 0);
                     const here = presence.filter(p => p.current_module === moduleKey);
                     const label = [item.label, newCount && `${newCount} new`, here.length && `${here.map(p => p.name).join(', ')} here`]
                       .filter(Boolean).join(', ');
@@ -118,7 +118,7 @@ export default function DashboardSidebar({ isOpen, onClose, collapsed = false })
                               )}
                             </span>
                           )}
-                          {isActive && !rail && (
+                          {isActive && !rail && shell.currentDot && (
                             <motion.div
                               layoutId="sidebar-indicator"
                               className={`${here.length ? '' : 'ml-auto'} w-1.5 h-1.5 rounded-full flex-shrink-0`}

@@ -79,6 +79,17 @@ describe('@okjt/site/studio (lifted from Mkreativity)', () => {
     expect(screen.getByRole('heading', { name: 'Start' })).toBeInTheDocument()
     expect(screen.getByTestId('m')).toBeInTheDocument()
   })
+  it('a scene takes the scrolling it is given, and its own without', () => {
+    const { container } = render(<><FlyThrough images={['/a.jpg']} length="190vh" /><ExpandCard image="/a.jpg" length="160vh" /><CardRail title="Work" items={cards} length="300vh" /><CardRail title="More" items={cards} /><FlyThrough images={['/a.jpg']} /></>)
+    expect([...container.querySelectorAll('section')].map((el) => el.style.height)).toEqual(['190vh', '160vh', '300vh', '220vh', ''])
+  })
+  it('hero: the picture is darkened only when asked', () => {
+    const { container, unmount } = render(<StudioHero image="/a.jpg" title="One" />)
+    expect(container.querySelector('[data-scrim]')).toBeNull()
+    unmount()
+    const asked = render(<StudioHero image="/a.jpg" title="One" scrim />)
+    expect(asked.container.querySelector('[data-scrim]')).not.toBeNull()
+  })
   it('up to three figures share one row on a phone', () => {
     const { container } = render(<StatRow stats={[{ value: '1', label: 'a' }, { value: '2', label: 'b' }]} />)
     expect(container.firstChild.className).toMatch(/grid-flow-col/)

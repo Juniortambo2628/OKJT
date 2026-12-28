@@ -12,7 +12,7 @@ export { default as AdminToolbarFilters, countActiveFilters } from './AdminToolb
 export { countActiveFilterLists } from './BoldToolbar.js';
 export { SidePanelNav, SidePanelAside, SidePanelMobileBar } from './AdminSidePanel.js';
 export { default as AdminListPanel } from './AdminListPanel.js';
-export { default as AdminRecordTable, useRowSelection } from './AdminRecordTable.js';
+export { default as AdminRecordTable, useRowSelection, columnsThatFit } from './AdminRecordTable.js';
 export { default as AdminSectionCard } from './AdminSectionCard.js';
 export { default as useSection } from './useSection.js';
 export { default as AdminPagination, pageWindow } from './AdminPagination.js';
@@ -69,7 +69,7 @@ export { default as NotificationsBell, useNotifications } from './NotificationsB
 export { loginWithPasskey, registerPasskey, passkeysSupported } from './passkeys.js';
 
 // Sign-in pages and the account menu
-export { default as AuthLayout, AuthField, AuthSubmit, AuthError } from './AuthLayout.js';
+export { default as AuthLayout, AuthField, AuthSelect, AuthCheck, AuthSubmit, AuthError } from './AuthLayout.js';
 export { default as SignInPage } from './SignInPage.js';
 export { default as GoogleCallbackPage } from './GoogleCallbackPage.js';
 export { default as VerifyEmailPage } from './VerifyEmailPage.js';

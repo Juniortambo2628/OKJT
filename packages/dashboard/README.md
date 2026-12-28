@@ -94,7 +94,7 @@ export default function Expenses() {
 | `AdminPageLayout` | The page: `hero`, `summary`, content, `panel`, and the toolbar's `actions`, `search`, `filters`; `fill` fits the viewport |
 | `AdminPageHero` | Title, breadcrumbs, description; a compact copy appears in the header once it scrolls away |
 | `AdminSummaryCards`, `StatCard` | Summary numbers; a card can apply a filter. `variant="stats"`: just the figures |
-| `AdminRecordTable`, `useRowSelection` | A compact table that always fits; a picked row's actions go on the toolbar |
+| `AdminRecordTable`, `useRowSelection` | A compact table that always fits (`dropColumns`: with room for the names); a picked row's actions go on the toolbar |
 | `AdminFloatingToolbar`, `AdminToolbarSearch`, `AdminToolbarFilters`, `countActiveFilters` | The toolbar and its parts |
 | `SidePanelAside`, `SidePanelMobileBar`, `SidePanelNav` | The side panel: sections, tools, lists; chips and a sheet on phones |
 | `AdminListPanel`, `AdminPagination`, `pageWindow`, `AdminBulkActions` | Lists, paging, actions on a selection |
@@ -132,7 +132,8 @@ export default function Expenses() {
 </AdminPageLayout>
 ```
 
-On laptops (the `fit` variant: 1024px wide and 640px tall) the page fits the window. On phones, short windows
+On laptops (the `fit` variant: 1024px wide and 640px tall) the page fits the window. The variant is a line in
+your stylesheet: `@import "@okjt/dashboard/fit.css";`. On phones, short windows
 and at high zoom the card flows with the page instead, since a scroll box inside a scrolling page traps the
 thumb. The fitted height is the window less the shell (7rem, or 12rem in the bold look): a site whose shell has
 more padding passes `chromeHeight="9rem"` (or sets it in `componentDefaults.PageLayout`).

@@ -11,8 +11,10 @@ import { HERO_BOX, HERO_LEAD, TITLE_XL } from './studioStyle.js';
  * @param {string} [image]  - The photo's address
  * @param {node}   [media]  - Or anything that fills its parent (a looping clip)
  * @param {boolean} [flash] - The camera flash (default true)
+ * @param {boolean} [scrim] - Darken the picture under the words: for one nobody chose for
+ *                            this place (a photo by day, someone's own logo)
  */
-export function LiveHero({ image, media, flash = true, children }) {
+export function LiveHero({ image, media, flash = true, scrim = false, children }) {
   const still = useStill();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
@@ -28,6 +30,7 @@ export function LiveHero({ image, media, flash = true, children }) {
   return (
     <section id="hero" ref={ref} onPointerMove={move} className="relative isolate min-h-[100svh] overflow-hidden">
       <motion.div className="absolute inset-[-4%] -z-20 bg-cover bg-center" style={{ backgroundImage: image ? `url("${image}")` : undefined, scale: still ? 1.05 : scale, x, y }}>{media}</motion.div>
+      {scrim && <div data-scrim className="absolute inset-0 -z-10 bg-gradient-to-t from-paper/80 via-paper/40 to-transparent lg:bg-gradient-to-r lg:from-paper/50 lg:via-transparent" />}
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(120%_90%_at_20%_40%,transparent_0%,color-mix(in_srgb,var(--color-paper)_55%,transparent)_55%,color-mix(in_srgb,var(--color-paper)_92%,transparent)_100%)]" />
       <div className="absolute inset-x-0 bottom-0 -z-10 h-56 bg-gradient-to-b from-transparent to-paper" />
       <div className={`okjt-softbox -z-10 ${still ? '' : 'is-live'}`} />
@@ -42,9 +45,9 @@ export function LiveHero({ image, media, flash = true, children }) {
  * accent), a few words, the buttons and the numbers, all on the first screen.
  * `above` is anything over the small line, such as breadcrumbs.
  */
-export function StudioHero({ image, media, flash, above, eyebrow, title, accent, children, lead, actions, stats, titleClass = TITLE_XL }) {
+export function StudioHero({ image, media, flash, scrim, above, eyebrow, title, accent, children, lead, actions, stats, titleClass = TITLE_XL }) {
   return (
-    <LiveHero image={image} media={media} flash={flash}>
+    <LiveHero image={image} media={media} flash={flash} scrim={scrim}>
       <Container>
         <div className={HERO_BOX}>
           {above}
