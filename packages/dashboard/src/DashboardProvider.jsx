@@ -45,6 +45,7 @@ const DEFAULT_SHELL = {
   sidebarWidth: 280,
   collapsible: false,
   railWidth: 80,
+  currentDot: true,
   sidebarClass: '',
   logoBoxClass: 'p-4',
   logoClass: 'h-10 w-auto',
@@ -94,7 +95,10 @@ const DEFAULT_SHELL = {
  * For the shell (DashboardShell):
  *
  *   shell.logo        { src, alt, to } at the top of the sidebar
- *   shell.nav         sidebar groups: [{ title?, items: [{ path, icon, label, id }] }]
+ *   shell.nav         sidebar groups: [{ title?, items: [{ path, icon, label, id, badge? }] }].
+ *                     `badge` is a count of the project's own (unread messages), shown
+ *                     without the collaboration API, and in place of its count
+ *   shell.currentDot  the dot on the sidebar's current item (true)
  *   shell.quickLinks  header shortcuts: [{ path, icon, label, id }]
  *   shell.accountLinks  the account menu's pages: [{ path, icon, label, id, keywords? }],
  *                     only those this person may open. The menu gets them as

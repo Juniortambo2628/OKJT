@@ -99,3 +99,34 @@ describe('DashboardShell shell.tabBar', () => {
     expect(wrapperOf().className).toContain('bottom-[calc(var(--okjt-tabbar-h,0px)+0.75rem)] lg:bottom-6')
   })
 })
+
+// From TFE: it counts unread messages itself and has no collaboration API.
+describe('a nav item\'s own badge, and the current dot', () => {
+  const shell = (extra, path = '/app') => render(
+    <MemoryRouter initialEntries={[path]}>
+      <QueryClientProvider client={new QueryClient()}>
+        <DashboardProvider dashboard={{ home: { label: 'Home', path: '/app' }, shell: { logo: { src: '/l.png', alt: 'Logo', to: '/app' }, nav: [...NAV, { items: [{ label: 'Inbox', icon: Inbox, path: '/app/inbox', badge: 4 }] }], tabBar: { tabs: ['/app', '/app/inbox'] }, ...extra } }}>
+          <DashboardShell><p>Page</p></DashboardShell>
+        </DashboardProvider>
+      </QueryClientProvider>
+    </MemoryRouter>,
+  )
+
+  it('shows in the sidebar and as a dot on the tab, and not on its own page', () => {
+    const { unmount } = shell()
+    expect(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Inbox, 4 new' })).toHaveTextContent('4')
+    expect(within(screen.getByRole('navigation', { name: 'Tabs' })).getByRole('link', { name: 'Inbox, 4 new' })).toBeInTheDocument()
+    unmount()
+    shell({}, '/app/inbox')
+    expect(screen.queryByRole('link', { name: 'Inbox, 4 new' })).toBeNull()
+  })
+
+  it('the dot on the current item is there, and goes with currentDot: false', () => {
+    const dot = () => within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Home' }).querySelector('div')
+    const { unmount } = shell()
+    expect(dot()).not.toBeNull()
+    unmount()
+    shell({ currentDot: false })
+    expect(dot()).toBeNull()
+  })
+})

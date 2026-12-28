@@ -1,10 +1,49 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Maximize2 } from 'lucide-react';
 import { Button, Modal, labelCase } from '@okjt/ui';
+import useBeforePaint from './useBeforePaint.js';
 
 const cx = (...parts) => parts.filter(Boolean).join(' ');
 const valueOf = (column, row) => (column.render ? column.render(row) : row[column.id]);
 const isBlank = (value) => value === null || value === undefined || value === '' || value === false;
+
+// `dropColumns`: the least the row's name is left with, and what a column with no width takes (rem).
+const NAME_REM = 14;
+const OTHER_REM = 8;
+
+/**
+ * The columns that fit a card of this width (rem; null: not measured, so all
+ * of them). Each takes its `width` and the name what is left; when that is too
+ * little the last columns go. The `phone` ones, which matter at a glance, stay.
+ */
+export function columnsThatFit(columns, width) {
+  if (!width) return columns;
+  const name = columns.find((c) => c.primary) || columns[0];
+  const rest = columns.filter((c) => c !== name && !c.detailOnly);
+  const kept = new Set([name]);
+  let room = width - NAME_REM;
+  for (const c of [...rest.filter((r) => r.phone), ...rest.filter((r) => !r.phone)]) {
+    const size = parseFloat(c.width) || OTHER_REM;
+    if (!c.phone && size > room) break;
+    kept.add(c);
+    room -= size;
+  }
+  return columns.filter((c) => kept.has(c));
+}
+
+/** The width of an element, in rem, while `on`. */
+function useWidth(ref, on) {
+  const [width, setWidth] = useState(null);
+  useBeforePaint(() => {
+    if (!on || !ref.current || typeof ResizeObserver === 'undefined') return undefined;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    setWidth(ref.current.clientWidth / rem);
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width / rem));
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [ref, on]);
+  return width;
+}
 
 /**
  * AdminRecordTable: a compact table that always fits its card. It never scrolls
@@ -35,17 +74,21 @@ const isBlank = (value) => value === null || value === undefined || value === ''
  * @param {Function|string} [detailTitle]  The dialog's title (default: the primary column)
  * @param {Function} [detail]       (row) => more to show in the dialog, under the values
  * @param {boolean}  [details=true] Whether rows have "More"
+ * @param {boolean}  [dropColumns=false]  Leave the last columns to "More" when the card is too narrow for
+ *   them, so the row's name keeps at least 14rem. Give the columns a `width` in rem.
  * @param {ReactNode} [empty]       Shown instead of the table without rows
  */
 export default function AdminRecordTable({
   columns, rows, label, rowId = (row) => row.id, selectedId = null, onSelect = null,
-  detailTitle = null, detail = null, details = true, empty = null,
+  detailTitle = null, detail = null, details = true, dropColumns = false, empty = null,
 }) {
   const [openId, setOpenId] = useState(null);
+  const card = useRef(null);
+  const width = useWidth(card, dropColumns && rows.length > 0);
   if (!rows.length) return empty;
 
   const primary = columns.find((c) => c.primary) || columns[0];
-  const shown = columns.filter((c) => !c.detailOnly);
+  const shown = columnsThatFit(columns, width).filter((c) => !c.detailOnly);
   const open = rows.find((row) => rowId(row) === openId);
   const titleOf = (row) => (typeof detailTitle === 'function' ? detailTitle(row) : detailTitle || valueOf(primary, row));
   const nameOf = (row) => { const t = titleOf(row); return typeof t === 'string' ? t : 'this row'; };
@@ -53,7 +96,7 @@ export default function AdminRecordTable({
   const narrow = (c) => c !== primary && !c.phone && 'hidden @xl:table-cell';
 
   return (
-    <div className="@container">
+    <div ref={card} className="@container">
       <table className="w-full table-fixed border-separate border-spacing-0 text-left text-sm" aria-label={label}>
         <thead>
           <tr>

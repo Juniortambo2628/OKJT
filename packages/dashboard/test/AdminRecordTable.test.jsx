@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { render, screen, fireEvent, within } from '@testing-library/react'
-import { AdminRecordTable, AdminFloatingToolbar, AdminSummaryCards, useRowSelection } from '../dist/index.js'
+import { act, render, screen, fireEvent, within } from '@testing-library/react'
+import { AdminRecordTable, columnsThatFit, AdminFloatingToolbar, AdminSummaryCards, useRowSelection } from '../dist/index.js'
 
 const ROWS = [{ id: 1, name: 'Example House', status: 'Chosen', note: 'Good light' }, { id: 2, name: 'Example Beach', status: 'Option', note: '' }]
 const COLUMNS = [
@@ -80,5 +80,42 @@ describe('AdminSummaryCards variant="stats"', () => {
   it('no summary card has a shadow', () => {
     const { container } = render(<AdminSummaryCards cards={[{ label: 'Places', value: 3 }]} />)
     expect(container.innerHTML).not.toMatch(/box-shadow|shadow-sm/)
+  })
+})
+
+// From TFE: at 1280px the fixed columns left the name three letters.
+describe('AdminRecordTable dropColumns', () => {
+  const wide = [
+    { id: 'name', label: 'Name' },
+    { id: 'when', label: 'When', width: '10rem' },
+    { id: 'status', label: 'Status', width: '9rem', phone: true },
+    { id: 'who', label: 'Who' },
+    { id: 'note', label: 'Note', detailOnly: true },
+  ]
+  const ids = (width) => columnsThatFit(wide, width).map((c) => c.id)
+
+  it('keeps every column until it is measured and when there is room', () => {
+    expect(ids(null)).toEqual(['name', 'when', 'status', 'who', 'note'])
+    expect(ids(41)).toEqual(['name', 'when', 'status', 'who'])
+  })
+  it('drops the last ones first, the phone ones never', () => {
+    expect(ids(40)).toEqual(['name', 'when', 'status'])
+    expect(ids(30)).toEqual(['name', 'status'])
+    expect(ids(10)).toEqual(['name', 'status'])
+  })
+  it('measures its card only when asked, and "More" still has every value', () => {
+    let tell
+    const observe = vi.fn()
+    vi.stubGlobal('ResizeObserver', class { constructor(cb) { tell = cb } observe = observe; disconnect() {} })
+    const rows = [{ id: 1, name: 'A', when: 'Today', status: 'New', who: 'Amina' }]
+    const { unmount } = render(<AdminRecordTable label="T" rows={rows} columns={wide} />)
+    expect(observe).not.toHaveBeenCalled()
+    unmount()
+    render(<AdminRecordTable label="T" rows={rows} columns={wide} dropColumns />)
+    act(() => tell([{ contentRect: { width: 480 } }]))
+    expect(screen.queryByRole('columnheader', { name: 'Who' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'More about A' }))
+    expect(screen.getByRole('dialog')).toHaveTextContent('WhoAmina')
+    vi.unstubAllGlobals()
   })
 })

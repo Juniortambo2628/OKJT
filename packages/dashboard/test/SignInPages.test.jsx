@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Settings } from 'lucide-react'
 import { Routes, Route } from 'react-router-dom'
-import { AuthProvider, SignInPage, GoogleCallbackPage, AcceptInvitePage, AccountMenu, AuthLayout, VerifyEmailPage, ForgotPasswordPage, ResetPasswordPage, ConfirmPasswordPage } from '../dist/index.js'
+import { AuthProvider, SignInPage, GoogleCallbackPage, AcceptInvitePage, AccountMenu, AuthLayout, AuthSelect, AuthCheck, VerifyEmailPage, ForgotPasswordPage, ResetPasswordPage, ConfirmPasswordPage } from '../dist/index.js'
 
 const renderWith = (api, ui, path = '/', mode) => render(
   <QueryClientProvider client={new QueryClient()}>
@@ -14,7 +14,30 @@ const fill = (label, value) => fireEvent.change(screen.getByLabelText(label), { 
 
 beforeEach(() => localStorage.clear())
 
+describe('AuthSelect and AuthCheck (from TFE: a school signing up)', () => {
+  it('are labelled, take a ref, and name their mistake', () => {
+    const ref = { current: null }
+    render(<><AuthSelect id="kind" label="Kind" error="Choose one." ref={ref}><option value="a">School</option></AuthSelect><AuthCheck id="ok" error="Please tick this.">I agree</AuthCheck></>)
+    expect(ref.current).toBe(screen.getByLabelText('Kind'))
+    expect(screen.getByLabelText('Kind')).toHaveAccessibleDescription('Choose one.')
+    fireEvent.click(screen.getByLabelText('I agree'))
+    expect(screen.getByLabelText('I agree')).toBeChecked()
+    expect(screen.getByLabelText('I agree')).toHaveAccessibleDescription('Please tick this.')
+  })
+})
+
 describe('SignInPage', () => {
+  it("a project's own passkey button gets what was typed", () => {
+    const go = vi.fn()
+    renderWith({ get: vi.fn(), post: vi.fn() }, <SignInPage remember passkey={(values) => <button type="button" onClick={() => go(values())}>Use a passkey</button>} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Use a passkey' }))
+    expect(go).toHaveBeenLastCalledWith({ email: '', remember: false })
+    fill('Email', ' ann@x.co ')
+    fireEvent.click(screen.getByLabelText('Remember me'))
+    fireEvent.click(screen.getByRole('button', { name: 'Use a passkey' }))
+    expect(go).toHaveBeenLastCalledWith({ email: 'ann@x.co', remember: true })
+  })
+
   it('signs in and hands the answer on; a message it returns is shown', async () => {
     const api = { get: vi.fn(), post: vi.fn(async () => ({ data: { token: 'T', user: { id: 1, name: 'Ann' }, projects: [] } })) }
     const onSignedIn = vi.fn(() => 'You have no access here.')
