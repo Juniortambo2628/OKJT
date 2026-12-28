@@ -66,6 +66,12 @@ export const site = {
   themeToggle: ThemeToggle,
   useColorMode,
 
+  // Optional: your own pieces in the top bar, each drawn once at every width:
+  // after the logo (a Back link) and at its end (a person's bell and menu).
+  // They get `className` too. toggleSiteMenu() works the phone menu from elsewhere.
+  // HeaderStart: BackLink,
+  // HeaderEnd: AccountTools,
+
   useAccount: () => ({ signedIn: useAuth().isAuthenticated }),
   accountLinks: {
     signIn: { to: '/sign-in', label: 'Sign in' },
