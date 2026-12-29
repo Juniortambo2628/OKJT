@@ -49,14 +49,15 @@ class PositioningTest extends TestCase
         $this->assertSame('Set by hand', Project::where('slug', 'nyalife-hms')->value('significant_figure'));
     }
 
-    public function test_how_we_work_is_a_page_in_the_sitemap(): void
+    public function test_how_we_work_and_the_kit_are_pages_in_the_sitemap(): void
     {
         $index = public_path('index.html');
         $original = is_file($index) ? file_get_contents($index) : null;
         file_put_contents($index, '<!doctype html><html><head><!--okjt:seo--><title>x</title><!--/okjt:seo--></head><body><div id="root"></div></body></html>');
         try {
             $this->get('/how-we-work')->assertOk()->assertSee('<h1>How we work</h1>', false)->assertSee('index, follow', false);
-            $this->get('/sitemap.xml')->assertSee('/how-we-work</loc>', false);
+            $this->get('/kit')->assertOk()->assertSee('<h1>The OKJT Kit</h1>', false)->assertSee('index, follow', false);
+            $this->get('/sitemap.xml')->assertSee('/how-we-work</loc>', false)->assertSee('/kit</loc>', false);
         } finally {
             $original === null ? @unlink($index) : file_put_contents($index, $original);
         }

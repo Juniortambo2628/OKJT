@@ -11,7 +11,7 @@ const SIZES = { phone: { width: 390, height: 844 }, laptop: { width: 1280, heigh
 
 const PUBLIC = {
   'the main pages': ['/', '/about', '/services', '/projects', '/projects/flagship', '/our-approach', '/insights', '/client-impact', '/contact', '/book'],
-  'the other pages': ['/how-we-work', '/integrations', '/tools/site-check', '/tools/estimate', '/tools/launch-checklist', '/privacy', '/terms', '/cookies', '/no-such-page', '/admin/login', '/admin/password-reset'],
+  'the other pages': ['/how-we-work', '/integrations', '/kit', '/tools/site-check', '/tools/estimate', '/tools/launch-checklist', '/privacy', '/terms', '/cookies', '/no-such-page', '/admin/login', '/admin/password-reset'],
 };
 // One of each kind of page that opens from a list.
 const LISTS = { '/services': '/api/services', '/projects': '/api/projects', '/insights': '/api/insights', '/our-approach': '/api/pillars' };
