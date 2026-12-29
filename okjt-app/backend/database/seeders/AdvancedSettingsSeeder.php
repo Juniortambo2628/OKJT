@@ -130,7 +130,7 @@ HTML;
 
 <h2>5. Intellectual Property</h2>
 <h3>5.1 Our Content</h3>
-<p>All content on our Site, including but not limited to text, graphics, logos, images, data compilations, reports, case studies, software, and the overall design and layout (collectively, "Our Content"), is the property of OKJTechnologies or its licensors and is protected by United Kingdom and international copyright, trademark, and intellectual property laws.</p>
+<p>All content on our Site, including but not limited to text, graphics, logos, images, data compilations, reports, projects, software, and the overall design and layout (collectively, "Our Content"), is the property of OKJTechnologies or its licensors and is protected by United Kingdom and international copyright, trademark, and intellectual property laws.</p>
 
 <h3>5.2 Limited Licence</h3>
 <p>We grant you a limited, non-exclusive, non-transferable, revocable licence to access and use our Site and Our Content for your personal, non-commercial use, subject to these Terms. You may not:</p>

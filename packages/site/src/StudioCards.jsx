@@ -13,13 +13,22 @@ function useProgress(ref, offset = ['start start', 'end end']) {
   return useScroll({ target: ref, offset }).scrollYProgress;
 }
 
-const MORE = 'okjt-pill okjt-pill-glass inline-flex items-center justify-center gap-2 rounded-full border border-white/40 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/20 mt-5';
+const MORE = 'okjt-pill okjt-pill-glass inline-flex items-center justify-center gap-2 rounded-full border border-white/40 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/20';
 
 /** The card's button: a link (`to`), or a dialog (`onClick`). `about` names what it is about, for screen readers. */
-function More({ label, about, to, onClick }) {
+function MoreButton({ label, about, to, onClick, className = '' }) {
   const name = about ? `${labelCase(label)}: ${about}` : undefined;
-  if (to) return <Link to={to} aria-label={name} className={MORE}>{labelCase(label)}</Link>;
-  return <button type="button" aria-haspopup="dialog" aria-label={name} onClick={onClick} className={MORE}>{labelCase(label)}</button>;
+  const look = `${MORE}${className}`;
+  if (to) return <Link to={to} aria-label={name} className={look}>{labelCase(label)}</Link>;
+  return <button type="button" aria-haspopup="dialog" aria-label={name} onClick={onClick} className={look}>{labelCase(label)}</button>;
+}
+
+/** One button, or a list of them side by side (a quick look, and the page itself). */
+function More({ more }) {
+  if (!Array.isArray(more)) return <MoreButton {...more} className=" mt-5" />;
+  const buttons = more.filter(Boolean);
+  if (!buttons.length) return null;
+  return <div className="mt-5 flex flex-wrap gap-3">{buttons.map((button) => <MoreButton key={button.label} {...button} />)}</div>;
 }
 
 /**
@@ -31,7 +40,7 @@ function More({ label, about, to, onClick }) {
  *   in a frame, over a soft blur of itself (beside the words on a wide card, above them on a narrow one)
  * @param {number} [n]     - The card's number, "01"
  * @param {string[]} [meta] - Small words at the top
- * @param {object} [more]  - { label, about, to | onClick }
+ * @param {object|object[]} [more] - { label, about, to | onClick }, or several, side by side
  */
 export function HugeCard({ image, frame, n, meta = [], title, titleClass = CARD_TITLE, text, children, photoStyle, className = '', as: Title = 'p', top, style, more }) {
   const words = (
@@ -39,7 +48,7 @@ export function HugeCard({ image, frame, n, meta = [], title, titleClass = CARD_
       <Title className={titleClass}>{title}</Title>
       {text && <p className={CARD_TEXT}>{text}</p>}
       {children}
-      {more && <More {...more} />}
+      {more && <More more={more} />}
     </>
   );
   return (

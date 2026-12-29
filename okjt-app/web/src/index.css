@@ -197,6 +197,9 @@ footer a:hover > img { filter: none; }
 .okjt-site-nav img { height: 3rem; }
 .okjt-site-nav nav :is(a, button) { font-size: 0.875rem; }
 .okjt-site-nav > div > div :is(a) { font-size: 0.875rem; }
+/* The large menus (MegaMenu): a link reads larger than the line under it. */
+.okjt-site-nav .okjt-mega :is(a) { font-size: 1.125rem; line-height: 1.35; }
+.okjt-site-nav .okjt-mega .okjt-mega-note { font-size: 13px; }
 @media (min-width: 64rem) { .okjt-site-nav img { height: 3.5rem; } }
 
 /* Filled controls get a gold hairline so they read on the dark page. */

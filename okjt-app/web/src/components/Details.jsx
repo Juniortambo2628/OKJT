@@ -8,6 +8,12 @@ import { principleFor } from '../lib/principles';
 import { figuresOf, picturesOf } from '../lib/studio';
 import { clip, listItems, strip } from '../lib/text';
 
+/** A project card's two buttons: the quick look, and the project's own page beside it. */
+export const projectButtons = (project, onLook) => [
+  { label: 'A quick look', about: project.title, onClick: onLook },
+  { label: 'View project', about: project.title, to: `/projects/${project.slug}` },
+];
+
 /** The words of a rich text without its lists, short. */
 const words = (html, length) => clip(String(html ?? '').replace(/<ul[\s\S]*?<\/ul>/gi, ' '), length);
 
@@ -33,7 +39,7 @@ const topicOf = {
     label: p.title,
     hint: p.client_name && p.client_name !== p.title ? p.client_name : undefined,
     title: p.title,
-    action: <PillLink to={`/projects/${p.slug}`} arrow>Read the Case Study</PillLink>,
+    action: <PillLink to={`/projects/${p.slug}`} arrow>View Project</PillLink>,
     render: () => {
       const built = listItems(p.methodology).slice(0, 4);
       const figures = figuresOf(p.significant_figure);

@@ -5,11 +5,19 @@ import { bySector, sectorScreen } from './lib/sectors';
 import { mediaUrl } from './lib/media';
 import { getToken } from './lib/api';
 import { SUGGESTIONS, useSearchItems } from './lib/siteSearch';
-import ServicesMega from './components/ServicesMega';
+import { megaMenu } from './components/MegaMenu';
+import { useServicesMenu, useStudioMenu, useWorkMenu } from './lib/menus';
 
 const LOGO = '/logos/OKJT-Logos/OKJTechLogo-White_Transparent-480.webp';
 const PLACEHOLDER = '/brand/placeholder.svg';
 const FAVICON = '/logos/OKJT-Logos/OKJTech-icon-180.png';
+
+/** The bar's three menus: every page belongs to one (Kevin, 29 December 2026: "too many" links). */
+const MENUS = {
+  services: megaMenu({ id: 'services-menu', label: 'Services', buttonLabel: 'show all services', useMenu: useServicesMenu }),
+  work: megaMenu({ id: 'work-menu', label: 'Work', buttonLabel: 'show the work', useMenu: useWorkMenu }),
+  studio: megaMenu({ id: 'studio-menu', label: 'Studio', buttonLabel: 'show the studio’s pages', useMenu: useStudioMenu }),
+};
 
 /** Settings that hold each named place's picture or clip on the pages. */
 const PLACES = {
@@ -75,15 +83,9 @@ export function useSiteConfig() {
       linkHover: 'dot',
 
       nav: [
-        { to: '/services', label: 'Services', mega: { Menu: ServicesMega, MobileList: ServicesMega.MobileList, id: 'services-menu', buttonLabel: 'show all services' } },
-        { to: '/projects', label: 'Work' },
-        { to: '/integrations', label: 'Integrations' },
-        { to: '/kit', label: 'The Kit' },
-        { to: '/our-approach', label: 'Approach' },
-        { to: '/client-impact', label: 'Impact' },
-        { to: '/about', label: 'About' },
-        // Booking a call, on every page, once a booking link is set (Settings > Contact details).
-        ...(setting('booking_url') ? [{ to: '/book', label: 'Book a Call' }] : []),
+        { to: '/services', label: 'Services', mega: MENUS.services, within: ['/tools'] },
+        { to: '/projects', label: 'Work', mega: MENUS.work, within: ['/client-impact'] },
+        { to: '/about', label: 'Studio', mega: MENUS.studio, within: ['/how-we-work', '/integrations', '/kit', '/our-approach', '/book'] },
       ],
 
       // The bar's search: the pages under `seo`, and everything in the CMS.

@@ -31,7 +31,7 @@ function ContactForm() {
   const [failure, setFailure] = useState('');
   const [params] = useSearchParams();
   const similar = params.get('project');
-  // From a case study's "Request Similar Work" the brief starts from that project;
+  // From a project page's "Request Similar Work" the brief starts from that project;
   // from the cost estimator it arrives filled in (budget, timeline and the answers).
   const pick = (list, value) => (list.includes(value) ? value : '');
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({

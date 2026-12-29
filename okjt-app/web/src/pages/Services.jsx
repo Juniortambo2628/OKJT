@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { CARD_TITLE_SMALL, TITLE_XL, TallPairs } from '@okjt/site/studio';
 import { Container, Eyebrow, PillLink } from '@okjt/site';
 import { Compass, MonitorSmartphone, PenTool } from 'lucide-react';
-import useQuickLook from '../components/Details';
+import useQuickLook, { projectButtons } from '../components/Details';
 import { Lines, TabSection } from '../components/Panels';
 import StudioPage, { IndexSection } from '../components/Studio';
 import { CardGridSkeleton } from '../components/States';
@@ -90,7 +90,7 @@ export default function Services() {
             tag: p.client_name,
             text: p.tagline,
             frame: { src: mediaUrl(picturesOf(p)[0]), alt: `${p.title} on screen` },
-            more: { label: 'A quick look', about: p.title, onClick: () => look('project', work, p, { eyebrow: 'At work', title: 'What It Looks Like, Delivered' }) },
+            more: projectButtons(p, () => look('project', work, p, { eyebrow: 'At work', title: 'What It Looks Like, Delivered' })),
           }))}
         />
       )}

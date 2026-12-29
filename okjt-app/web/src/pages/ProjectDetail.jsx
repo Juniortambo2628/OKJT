@@ -29,7 +29,7 @@ const aroundList = (html) => {
   return [text.slice(0, at), text.slice(at).replace(/<ul[\s\S]*?<\/ul>/gi, '')];
 };
 
-/** A case study: the work in its own colours, a screen of it, then the story and the pictures. */
+/** A project: the work in its own colours, a screen of it, then the story and the pictures. */
 export default function ProjectDetail() {
   const { slug } = useParams();
   const { data: project, isLoading, error } = useItem(`/projects/${slug}`);
@@ -130,7 +130,7 @@ export default function ProjectDetail() {
             tag: p.type === 'flagship' ? 'Flagship' : p.client_name,
             text: p.tagline || clip(p.description, 140),
             frame: { src: mediaUrl(picturesOf(p)[0]), alt: `${p.title} on screen` },
-            more: { label: 'Read the case study', about: p.title, to: `/projects/${p.slug}` },
+            more: { label: 'View project', about: p.title, to: `/projects/${p.slug}` },
           }))}
         />
       )}

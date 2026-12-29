@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import { Container, Eyebrow, FaqSection, PillLink, SECTION_OFFSET, SiteLayout } from '@okjt/site';
 import { CARD_TITLE_SMALL, CardDeck, CursorLight, ExpandCard, GUTTER, LEAD, RADIUS, Reveal, StudioHero, TITLE_APP, TITLE_XL } from '@okjt/site/studio';
-import useQuickLook from './Details';
+import useQuickLook, { projectButtons } from './Details';
 import MediaFill from './MediaFill';
 import { CardGridSkeleton, PageLoading } from './States';
 import { live, useProjects, useSettings } from '../lib/content';
@@ -185,7 +185,7 @@ export function Products() {
           tag: p.category?.split(/[,/]/)[0]?.trim(),
           text: p.tagline,
           frame: { src: mediaUrl(picturesOf(p)[0]), alt: `${p.title} on screen` },
-          more: { label: 'A quick look', about: p.title, onClick: () => look('project', products, p, { eyebrow: 'Our own products', title: 'Products We Build and Run' }) },
+          more: projectButtons(p, () => look('project', products, p, { eyebrow: 'Our own products', title: 'Products We Build and Run' })),
         }))}
       />
       {dialog}

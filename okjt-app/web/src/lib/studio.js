@@ -1,6 +1,6 @@
 const WORK = '/assets/images/work';
 
-/** The proof under the headline: figures already on the case studies, for work the studio did. */
+/** The proof under the headline: figures already on the project pages, for work the studio did. */
 export const PROOF = [
   { value: 200, suffix: '+', label: 'patients on the hospital system built for Nyalife' },
   { value: 75, label: 'children at the Toto Tech Fest hackathon, run on Hatua' },
