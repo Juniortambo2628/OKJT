@@ -113,7 +113,7 @@ body {
 .okjt-section-nav [aria-current] { box-shadow: inset 0 0 0 1.5px #1d160d; }
 
 /* Buttons: cream with dark brown words, or clear glass. On the cream top
-   bar they turn dark brown so they still stand out. */
+   bar and in a white dialog they turn dark brown so they still stand out. */
 .okjt-pill-dark, .okjt-pill-light {
   background: #f3ead5;
   color: #1d160d;
@@ -128,12 +128,12 @@ body {
   color: #faf5e8;
 }
 .okjt-pill-outline:hover, .okjt-pill-glass:hover { background: rgb(255 255 255 / 0.14); }
-.okjt-site-nav-solid .okjt-pill {
+.okjt-site-nav-solid .okjt-pill, .okjt-dialog .okjt-pill {
   background: #241c11;
   color: #f3d9a0;
   border-color: transparent;
 }
-.okjt-site-nav-solid .okjt-pill:hover { background: #3a2e1d; }
+.okjt-site-nav-solid .okjt-pill:hover, .okjt-dialog .okjt-pill:hover { background: #3a2e1d; }
 
 /* On a studio page (@okjt/site/studio) the scrolled bar is dark frosted glass,
    as on Mkreativity, so it doesn't cut a cream strip across the photos. */
