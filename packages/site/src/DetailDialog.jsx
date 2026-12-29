@@ -75,13 +75,14 @@ export default function DetailDialog({ open, onClose, eyebrow, title, items = []
       className={`okjt-detail m-0 max-h-none max-w-none p-0 sm:m-auto ${DIALOG.screen} ${DIALOG.nativeBackdrop}`}
     >
       <div className="flex h-full flex-col">
-        <header className={DIALOG.header}>
+        {/* Not <header> or <footer>: a dialog isn't a section, so those would be the page's own. */}
+        <div className={DIALOG.header}>
           <div className="min-w-0">
             {eyebrow && <Eyebrow className="mb-1">{eyebrow}</Eyebrow>}
             <h2 id={`${id}-title`} className={DIALOG.title}>{title}</h2>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className={DIALOG.round}><X className="h-4 w-4" aria-hidden="true" /></button>
-        </header>
+        </div>
 
         <div className={DIALOG.sides}>
           {many && (
@@ -134,7 +135,7 @@ export default function DetailDialog({ open, onClose, eyebrow, title, items = []
         </div>
 
         {(many || beside) && (
-          <footer className={`${DIALOG.footer} !justify-between`}>
+          <div className={`${DIALOG.footer} !justify-between`}>
             {many ? (
               <div className="flex items-center gap-3 text-sm text-muted">
                 <button type="button" className={DIALOG.round} disabled={index === 0} onClick={() => go(index - 1)} aria-label="Previous"><ChevronLeft className="h-4 w-4" aria-hidden="true" /></button>
@@ -143,7 +144,7 @@ export default function DetailDialog({ open, onClose, eyebrow, title, items = []
               </div>
             ) : <span />}
             {beside}
-          </footer>
+          </div>
         )}
       </div>
     </dialog>

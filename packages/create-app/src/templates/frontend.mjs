@@ -55,9 +55,9 @@ function packageJson(p) {
       preview: 'vite preview',
     },
     dependencies: {
-      '@okjt/dashboard': '^0.36.0',
-      '@okjt/site': '^0.18.0',
-      '@okjt/ui': '^0.17.0',
+      '@okjt/dashboard': '^0.36.1',
+      '@okjt/site': '^0.18.1',
+      '@okjt/ui': '^0.17.1',
       '@tanstack/react-query': '^5.90.12',
       axios: '^1.13.2',
       'date-fns': '^4.1.0',

@@ -96,7 +96,8 @@ export default function TwoPaneForm({
       subtitle={restored ? 'We kept what you’d typed last time.' : subtitle}
       sections={all.map((s) => ({
         id: s.id, label: s.label,
-        hint: s.id === CHECK ? s.hint : sectionErrors(s).length && sectionErrors(s).some((f) => touched[f]) ? 'Something to fix' : s.hint,
+        hint: s.hint,
+        wrong: s.id !== CHECK && sectionErrors(s).some((f) => touched[f]),
         done: s.id !== CHECK && visited.has(s.id) && !sectionErrors(s).length,
       }))}
       active={active}
