@@ -168,7 +168,7 @@ export default function Integrations() {
       toolkit={cases.length ? {
         eyebrow: 'In use',
         title: 'Where they run.',
-        more: 'Read the case study',
+        more: 'View project',
         cards: cases.map((c) => ({ to: `/projects/${c.slug}`, image: picturesOf(c.project)[0], tag: 'Payments', title: c.title, text: c.text })),
       } : undefined}
       faqs={[

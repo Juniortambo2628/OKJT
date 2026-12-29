@@ -48,6 +48,26 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       });
     }
 
+    test('the bar’s menus, opened from the keyboard', async ({ page }) => {
+      await page.goto('/projects');
+      const phone = viewport.width < 1024;
+      if (phone) await page.getByRole('button', { name: 'Open menu' }).click();
+      const bar = page.locator('header');
+      for (const name of phone ? ['Services', 'Work', 'Studio'] : [/^Services:/, /^Work:/, /^Studio:/]) {
+        const button = bar.getByRole('button', { name });
+        await button.focus();
+        await page.keyboard.press('Enter');
+        await expect(button).toHaveAttribute('aria-expanded', 'true');
+        // Past the bar's own fade.
+        await page.waitForTimeout(500);
+        const { violations } = await new AxeBuilder({ page }).include('header').withTags(WCAG).analyze();
+        expect.soft(violations.flatMap((v) => v.nodes.map((n) => `${v.id}, ${n.target.join(' ')}`)), String(name)).toEqual([]);
+      }
+      // Pages that left the bar are one press away.
+      await bar.getByRole('link', { name: 'Integrations' }).click();
+      await expect(page).toHaveURL(/\/integrations$/);
+    });
+
     test('a page from each list', async ({ page, request }) => {
       test.setTimeout(90_000);
       for (const [path, api] of Object.entries(LISTS)) {

@@ -13,7 +13,7 @@ const strip = (html) => String(html ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+
 
 export const RESOURCES = {
   projects: {
-    endpoint: '/projects', noun: 'project', title: 'Projects', description: 'Case studies of client platforms and flagship products.',
+    endpoint: '/projects', noun: 'project', title: 'Projects', description: 'Client platforms and flagship products.',
     status: { field: 'is_active', on: 'Live', off: 'Hidden' },
     row: (p) => ({ title: p.title, subtitle: [p.type === 'flagship' ? 'Flagship' : p.client_name, p.category].filter(Boolean).join(' · '), image: p.image, badge: p.is_featured ? 'Featured' : null, link: `/projects/${p.slug}` }),
     groups: { field: 'type', label: 'Type', options: [{ id: 'client', label: 'Client projects' }, { id: 'flagship', label: 'Flagship' }] },

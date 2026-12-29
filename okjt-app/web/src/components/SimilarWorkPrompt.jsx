@@ -6,7 +6,7 @@ import { Sparkles, X } from 'lucide-react';
 const KEY = 'okjt_similar_prompt_dismissed';
 
 /**
- * A prompt at the bottom of a case study, once the reader is a third of the
+ * A prompt at the bottom of a project page, once the reader is a third of the
  * way down: request something similar. Dismissed, it stays away for the visit.
  */
 export default function SimilarWorkPrompt({ project }) {

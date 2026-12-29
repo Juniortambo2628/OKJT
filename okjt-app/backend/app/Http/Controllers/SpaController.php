@@ -133,7 +133,7 @@ class SpaController extends Controller
     }
 
     /**
-     * schema.org data for an article or a case study, so search engines can
+     * schema.org data for an article or a project, so search engines can
      * show them as such (the studio itself is described in index.html).
      */
     private function structuredData(string $path): ?array

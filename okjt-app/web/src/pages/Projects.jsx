@@ -1,6 +1,6 @@
 import { Container, Eyebrow } from '@okjt/site';
 import { CARD_TITLE_SMALL, TITLE_XL, TallPairs } from '@okjt/site/studio';
-import useQuickLook from '../components/Details';
+import useQuickLook, { projectButtons } from '../components/Details';
 import { Lines, TabSection } from '../components/Panels';
 import StudioPage, { Products } from '../components/Studio';
 import { CardGridSkeleton } from '../components/States';
@@ -16,7 +16,7 @@ const card = (p, open) => ({
   title: p.title,
   text: p.tagline || clip(p.description, 140),
   frame: picturesOf(p).length ? { src: mediaUrl(picturesOf(p)[0]), alt: `${p.title} on screen` } : undefined,
-  more: { label: 'A quick look', about: p.title, onClick: open },
+  more: projectButtons(p, open),
 });
 const SECTOR_ICONS = { health: HeartPulse, legal: Scale, construction: HardHat, events: CalendarHeart, commerce: ShoppingBag, finance: Landmark, nonprofit: HandHeart, automotive: Car, services: Briefcase, other: Shapes };
 const count = (n) => `${n} ${n === 1 ? 'project' : 'projects'}`;
@@ -99,7 +99,7 @@ export default function Projects({ flagship = false }) {
         media: setting('hero_projects_media'),
         eyebrow: 'The Work',
         title: 'Real platforms,\nbuilt end to end.',
-        text: 'Platforms for health, law, construction, events, commerce and nonprofits. Each case study shows the opportunity it responds to and what was built.',
+        text: 'Platforms for health, law, construction, events, commerce and nonprofits. Each project page shows the opportunity it responds to and what was built.',
         breadcrumbs: [{ to: '/', label: 'Home' }, { label: 'Work' }],
         cta: { to: '/contact', label: 'Start a Project' },
         secondary: { to: '/projects/flagship', label: 'Flagship Products' },
