@@ -117,13 +117,14 @@ function Mark({ project, logo, delay, onOpen }) {
  * The flagship products' logos in three centred rows, white, with nothing
  * behind them: they float on the page, drifting slightly (still for people who
  * ask for less motion). Only products with a logo appear, in the studio's
- * order, and each opens its quick look. The rows are held open while the logos
+ * order, and each opens its quick look. `only`: these slugs, and `about` the
+ * quick look's words. The rows are held open while the logos
  * are fetched and trimmed, then the logos fade in at their final size.
  */
-export default function FlagshipLogos() {
+export default function FlagshipLogos({ only, label = 'Flagship products', about = { eyebrow: 'Flagship Products', title: 'What the Studio Has Built' } }) {
   const { data, isPending } = useProjects();
   const { look, dialog } = useQuickLook();
-  const marks = inStudioOrder(live(data).filter((p) => p.type === 'flagship'))
+  const marks = inStudioOrder(live(data).filter((p) => only ? only.includes(p.slug) : p.type === 'flagship'))
     .map((project) => ({ project, logo: logoFor(project) }))
     // One mark per product name (a product may be listed twice).
     .filter((m, i, all) => m.logo && all.findIndex((o) => o.logo === m.logo) === i)
@@ -134,14 +135,14 @@ export default function FlagshipLogos() {
   return (
     <>
       {dialog}
-      <ul aria-label="Flagship products" aria-busy={!logos || undefined} className="grid grid-cols-6 gap-y-4 sm:gap-y-6">
+      <ul aria-label={label} aria-busy={!logos || undefined} className="grid grid-cols-6 gap-y-4 sm:gap-y-6">
         {rowsOf(logos ? marks : Array(marks.length || 7).fill(null)).flatMap((row, y) => row.map((mark, x) => {
           const place = `col-span-2 ${x === 0 ? START[row.length] : ''}`;
           if (!mark) return <li key={`${y}-${x}`} aria-hidden="true" className={`h-24 sm:h-32 ${place}`} />;
           const { project, url } = mark;
           return (
             <motion.li key={project.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} className={place}>
-              <Mark project={project} logo={logos[url]} delay={-(y * 1.7 + x * 2.6)} onOpen={() => look('project', projects, project, { eyebrow: 'Flagship Products', title: 'What the Studio Has Built' })} />
+              <Mark project={project} logo={logos[url]} delay={-(y * 1.7 + x * 2.6)} onOpen={() => look('project', projects, project, about)} />
             </motion.li>
           );
         }))}
