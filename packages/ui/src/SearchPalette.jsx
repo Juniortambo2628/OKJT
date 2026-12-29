@@ -182,7 +182,7 @@ export default function SearchPalette({ onClose, Link, items = NONE, loading = f
       <>
         {item.image
           ? <img src={item.image} alt="" loading="lazy" className="h-9 w-9 shrink-0 rounded-xl object-cover" />
-          : Icon && <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-tint text-ink ring-1 ring-inset ring-line"><Icon className="h-4 w-4" aria-hidden="true" /></span>}
+          : Icon && <span className={DIALOG.icon}><Icon className="h-4 w-4" aria-hidden="true" /></span>}
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium text-ink">{item.title}</span>
           {item.text && <span className="block truncate text-sm text-soft">{item.text}</span>}
@@ -203,10 +203,10 @@ export default function SearchPalette({ onClose, Link, items = NONE, loading = f
       aria-label={placeholder}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      className={`okjt-search m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-surface p-0 font-sans text-body ${DIALOG.nativeBackdrop} sm:mx-auto sm:mt-[12dvh] sm:h-fit sm:w-[min(42rem,calc(100vw-3rem))] sm:rounded-[2rem] sm:border sm:border-line`}
+      className={`okjt-dialog okjt-search m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-surface p-0 font-sans text-body ${DIALOG.nativeBackdrop} sm:mx-auto sm:mt-[12dvh] sm:h-fit sm:w-[min(42rem,calc(100vw-3rem))] sm:rounded-[2rem] sm:border sm:border-line`}
     >
       <div className="flex h-full flex-col sm:max-h-[min(40rem,76dvh)]">
-        <div className="flex shrink-0 items-center gap-3 border-b border-line py-3 pl-5 pr-3">
+        <div className="flex shrink-0 items-center gap-3 pb-1 pl-5 pr-4 pt-4">
           <Search className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
           {/* The window is this box while it's open, so a project's focus outline would draw a second frame inside it. */}
           <input
@@ -228,11 +228,11 @@ export default function SearchPalette({ onClose, Link, items = NONE, loading = f
             onKeyDown={onKeyDown}
             className="min-w-0 flex-1 !border-0 bg-transparent p-0 py-2 text-base text-ink !shadow-none !outline-none placeholder:text-faint"
           />
-          <button type="button" onClick={onClose} aria-label="Close search" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-body transition-colors hover:bg-tint hover:text-ink"><X className="h-4 w-4" aria-hidden="true" /></button>
+          <button type="button" onClick={onClose} aria-label="Close search" className={DIALOG.round}><X className="h-4 w-4" aria-hidden="true" /></button>
         </div>
 
         <p role="status" className="sr-only">{asked && !server.waiting && !server.failed && !(loading && !total) ? `${total} ${total === 1 ? 'result' : 'results'}` : ''}</p>
-        <div ref={list} className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${rows.length ? 'p-2 sm:p-3' : ''}`}>
+        <div ref={list} className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${rows.length ? 'px-2 pb-2 sm:px-3' : ''}`}>
           <div id={`${id}-list`} role="listbox" aria-label="Results">
             {groups.map((group) => (
               <div key={group.key} role="group" aria-label={labelCase(group.title)} className="pb-2">
@@ -241,7 +241,7 @@ export default function SearchPalette({ onClose, Link, items = NONE, loading = f
               </div>
             ))}
             {every && (
-              <div className="border-t border-line pt-2">
+              <div className="pt-2">
                 <Link to={every.item.to} {...option(every.n)} onClick={leave} className={`${rowClass(every.n)} text-sm font-semibold text-accent`}>{labelCase(every.item.label)}</Link>
               </div>
             )}
@@ -260,7 +260,7 @@ export default function SearchPalette({ onClose, Link, items = NONE, loading = f
         </div>
 
         {rows.length > 0 && (
-          <p aria-hidden="true" className="hidden shrink-0 gap-5 border-t border-line px-6 py-3 text-sm text-muted lg:flex">
+          <p aria-hidden="true" className="hidden shrink-0 gap-5 px-6 pb-5 pt-2 text-sm text-muted lg:flex">
             <span>↑ ↓ to move</span><span>Enter to open</span><span>Esc to close</span>
           </p>
         )}

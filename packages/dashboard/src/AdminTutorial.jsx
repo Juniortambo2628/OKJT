@@ -3,7 +3,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, ChevronLeft, X, Trophy, Sparkles } from 'lucide-react';
-import { Button } from '@okjt/ui';
+import { Button, DIALOG } from '@okjt/ui';
 
 /** A step's element: `selector` (any CSS selector), else the element whose id is `target`. */
 function findTarget(step) {
@@ -249,7 +249,7 @@ export default function AdminTutorial({ steps: allSteps, onComplete, isRestarted
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         style={boxStyle}
-        className="absolute w-[calc(100%-48px)] max-w-sm max-h-[calc(100vh-32px)] flex flex-col bg-surface rounded-3xl shadow-2xl overflow-hidden pointer-events-auto border-2 border-accent/30"
+        className="okjt-dialog absolute w-[calc(100%-48px)] max-w-sm max-h-[calc(100vh-32px)] flex flex-col bg-surface font-sans text-body rounded-3xl overflow-hidden pointer-events-auto border border-line"
       >
         <div className="h-1.5 w-full bg-tone-100">
           <motion.div 
@@ -262,11 +262,11 @@ export default function AdminTutorial({ steps: allSteps, onComplete, isRestarted
         <div className="p-6 pb-0">
           <div className="flex justify-between items-start mb-4">
             <div className="flex items-center gap-2">
-                <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
+                <div className={DIALOG.icon}>
                 {currentStep === steps.length - 1 ? (
-                    <Trophy className="w-5 h-5 text-accent" />
+                    <Trophy className="w-4 h-4" />
                 ) : (
-                    <span className="text-accent font-bold text-base">{currentStep + 1}</span>
+                    <span className="text-sm font-semibold">{currentStep + 1}</span>
                 )}
                 </div>
                 {currentStep === 0 && (
@@ -275,9 +275,9 @@ export default function AdminTutorial({ steps: allSteps, onComplete, isRestarted
             </div>
             <button aria-label="Close tour" 
               onClick={handleComplete}
-              className="p-1.5 hover:bg-tone-50 rounded-lg text-tone-300 hover:text-tone-500 transition-colors"
+              className={DIALOG.round}
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -291,7 +291,7 @@ export default function AdminTutorial({ steps: allSteps, onComplete, isRestarted
               exit={{ opacity: 0, y: -10 }}
               className="min-h-[100px]"
             >
-              <h3 id="okjt-tutorial-title" className="text-xl font-semibold text-body mb-2 flex items-center gap-2">
+              <h3 id="okjt-tutorial-title" className="text-xl font-medium text-ink mb-2 flex items-center gap-2">
                 {step.title}
                 {currentStep === 0 && <Sparkles className="w-4 h-4 text-accent" />}
               </h3>
@@ -302,7 +302,7 @@ export default function AdminTutorial({ steps: allSteps, onComplete, isRestarted
           </AnimatePresence>
         </div>
 
-        <div className="flex items-center justify-between px-6 py-4 border-t border-tone-100 bg-surface rounded-b-3xl">
+        <div className="flex items-center justify-between px-6 pb-5 pt-2">
             <div className="flex gap-1.5">
               <Button
                 size="icon"
@@ -319,7 +319,7 @@ export default function AdminTutorial({ steps: allSteps, onComplete, isRestarted
             
             <button 
               onClick={handleComplete}
-              className="text-xs text-tone-400 hover:text-accent transition-colors font-medium px-2"
+              className="text-xs text-soft hover:text-accent transition-colors font-medium px-2"
             >
               Skip Tour
             </button>

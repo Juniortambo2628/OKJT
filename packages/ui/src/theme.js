@@ -1,3 +1,4 @@
+import { darkenToRead, isForLight, parseHex, toHex } from './colors.js';
 import { RAMPS } from './ramps.js';
 
 /**
@@ -47,6 +48,23 @@ export const TONE_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
 export const FONT_TOKENS = {
   sans: 'Everything that sets no other font',
   display: 'Large headlines on the public pages',
+};
+
+/**
+ * Dialogs are white with dark words on every page (Kevin, 29 December 2026:
+ * Mkreativity's search window). A theme with light colours of its own uses
+ * those; one that is only dark gets these, with its own accent darkened until
+ * it reads. `theme.dialog.colors` changes any of them.
+ */
+const DIALOG_LIGHT = {
+  ink: '#1d160d', inkDeep: '#0f0b06', body: '#3b2f1f', soft: '#57472f', muted: '#6b5b41', faint: '#75654a',
+  line: '#e3d6b9', lineStrong: '#cdbb96', tint: '#f6eedb', paper: '#ffffff', paperWarm: '#fbf6ea',
+  positive: '#4d6b2e', positiveDark: '#3b5323', surface: '#ffffff', contrast: '#000000',
+  fill: '#241c11', fillHover: '#3a2e1d', onInk: '#ffffff', onAccent: '#ffffff', panel: '#241c11',
+};
+const DIALOG_TONE = {
+  50: '#fbf6ea', 100: '#f1e8d3', 200: '#e3d6b9', 300: '#cdbb96', 400: '#75654a', 500: '#6b5b41',
+  600: '#57472f', 700: '#3b2f1f', 800: '#2a2116', 900: '#1d160d', 950: '#0f0b06',
 };
 
 const kebab = (name) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
@@ -116,6 +134,12 @@ export function defineConfig(config) {
     mode = { base, other, followSystem: theme.followSystem !== false, colors: { ...set.colors, ...(set.colors.tone ? { tone: resolveTone(set.colors.tone) } : {}) } };
   } else if (theme.followSystem != null) {
     throw new Error('okjt config: theme.followSystem needs theme.dark or theme.light');
+  }
+
+  // theme.dialog.colors: a dialog's own light colours, over the theme's.
+  if (theme.dialog) {
+    if (!theme.dialog.colors) throw new Error('okjt config: theme.dialog needs colors');
+    checkUnknown(theme.dialog.colors, 'theme.dialog.colors');
   }
 
   return { ...config, theme: { ...theme, colors, ...(dashboard ? { dashboard } : {}) }, ...(mode ? { colorMode: mode } : {}) };
@@ -211,6 +235,84 @@ function resolveTone(tone = 'stone') {
 }
 
 /**
+ * The dialogs' light colours, for each place the page around them is dark (or
+ * everywhere, with `theme.dialog`): the selectors of the page, the page's own
+ * colours there, and the dialog's.
+ */
+export function dialogColors(config) {
+  const { theme, colorMode } = defineConfig(config);
+  const own = theme.dialog?.colors ?? {};
+  const plain = (colors) => ({ ...colors, tone: resolveTone(colors.tone) });
+  const defaults = Object.fromEntries(Object.entries(OPTIONAL_COLOR_TOKENS).map(([name, [, value]]) => [name, value]));
+  const other = colorMode ? { ...theme.colors, ...colorMode.colors } : null;
+
+  // The light colours a dialog starts from: the page's, its other mode's, or the kit's.
+  let light;
+  if (isForLight(theme.colors.ink)) light = theme.colors;
+  else if (other && isForLight(other.ink)) light = { ...theme.colors, ...defaults, ...colorMode.colors };
+  else {
+    const accent = darkenToRead(theme.colors.accent, DIALOG_LIGHT.tint, 4.6);
+    light = {
+      ...defaults, ...DIALOG_LIGHT, tone: DIALOG_TONE, accent, action: accent,
+      accentStrong: darkenToRead(accent, DIALOG_LIGHT.tint, 6), accentDark: darkenToRead(accent, DIALOG_LIGHT.tint, 7),
+      accentSoft: theme.colors.accentSoft, accentOnFill: theme.colors.accentSoft,
+    };
+  }
+  const site = plain({ ...light, ...own });
+
+  const places = [];
+  const add = (where, selectors, page, colors) => {
+    if (theme.dialog || !isForLight(page.ink)) places.push({ where, selectors, page: plain(page), colors });
+  };
+  const at = (mode) => `:root[${COLOR_MODE_ATTRIBUTE}="${mode}"]`;
+  const system = (mode) => `@media (prefers-color-scheme: ${mode})`;
+  add('dialog', [':root'], theme.colors, site);
+  if (colorMode) {
+    const { base, other: mode, followSystem } = colorMode;
+    add(`dialog ${mode}`, [at(mode), ...(followSystem ? [[system(mode), `:root:not([${COLOR_MODE_ATTRIBUTE}="${base}"])`]] : [])], other, site);
+  }
+  if (theme.dashboard) {
+    const { otherMode, colors } = theme.dashboard;
+    const first = { ...theme.colors, ...colors };
+    const second = otherMode && { ...theme.colors, ...colorMode.colors, ...otherMode.colors };
+    // The dashboard's own accents, where its light colours have them.
+    const lightOnes = isForLight(first.ink) ? colors : second && isForLight(second.ink) ? otherMode.colors : {};
+    const dash = plain({ ...light, ...lightOnes, ...own });
+    add('dialog dashboard', [':root.admin-theme'], first, dash);
+    if (otherMode) {
+      const mode = otherMode.mode;
+      add(`dialog dashboard ${mode}`, [`:root.admin-theme[${COLOR_MODE_ATTRIBUTE}="${mode}"]`, ...(colorMode?.followSystem ? [[system(mode), `:root.admin-theme:not([${COLOR_MODE_ATTRIBUTE}="${colorMode.base}"])`]] : [])], second, dash);
+    } else if (colorMode) {
+      // One set of colours in both modes: the page's other mode must not decide the dialog's.
+      add('dialog dashboard', [`:root.admin-theme[${COLOR_MODE_ATTRIBUTE}]`, ...(colorMode.followSystem ? [[system(colorMode.other), `:root.admin-theme:not([${COLOR_MODE_ATTRIBUTE}="${colorMode.base}"])`]] : [])], first, dash);
+    }
+  }
+  return places;
+}
+
+/** `dialogColors` as CSS. `.okjt-page-colors` inside a dialog (a phone showing the page) keeps the page's own. */
+function dialogLines(config) {
+  const lines = [];
+  const surface = (colors) => { const rgb = parseHex(colors.surface); return rgb ? toHex(rgb) : colors.surface; };
+  for (const { selectors, page, colors } of dialogColors(config)) {
+    for (const entry of selectors) {
+      const [media, selector] = Array.isArray(entry) ? entry : [null, entry];
+      // :where(): a project changes one of these with a plain `.okjt-dialog { … }` after its theme.
+      const block = [
+        `:where(${selector}) .okjt-dialog {`, ...colorLines(colors),
+        // What a dark dashboard sets for its glass and its buttons is not for a white card.
+        `  --okjt-glass: ${surface(colors)};`, `  --okjt-glass-solid: ${surface(colors)};`, `  --okjt-glass-line: ${colors.line};`,
+        ...['control-fill', 'control-on-fill', 'badge-ok', 'badge-wait', 'badge-risk', 'badge-info', 'shadow'].map((name) => `  --okjt-${name}: initial;`),
+        '  color-scheme: light;', '}',
+        `:where(${selector}) .okjt-dialog .okjt-page-colors {`, ...colorLines(page), `  color-scheme: ${isForLight(page.ink) ? 'light' : 'dark'};`, '}',
+      ];
+      lines.push(...(media ? [`${media} {`, ...block.map((l) => `  ${l}`), '}'] : block), '');
+    }
+  }
+  return lines;
+}
+
+/**
  * The theme as a Tailwind 4 `@theme` block. The app imports the file it is
  * written to straight after `tailwindcss`; every token becomes a CSS variable
  * and the matching utilities (`bg-accent`, `text-tone-500`, `font-display`).
@@ -277,5 +379,6 @@ export function compileTheme(config) {
       }
     }
   }
+  lines.push(...dialogLines(config));
   return lines.join('\n');
 }

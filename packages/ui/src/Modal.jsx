@@ -74,9 +74,9 @@ function TabIcon({ icon }) {
   if (!icon) return null;
   if (typeof icon === 'function' || (typeof icon === 'object' && icon.$$typeof && !icon.props)) {
     const Icon = icon;
-    return <Icon className="h-4 w-4" aria-hidden="true" />;
+    icon = <Icon className="h-4 w-4" aria-hidden="true" />;
   }
-  return icon;
+  return <span className={DIALOG.icon}>{icon}</span>;
 }
 
 /** The tabs: a row under the title, down the left of a wide dialog (`sided`). Arrow keys, Home and End move between them. */
@@ -98,7 +98,7 @@ function TabList({ tabs, activeId, onSelect, idFor, label, sided }) {
     refs.current[next]?.focus();
   };
   return (
-    <div ref={row} role="tablist" aria-label={label} onKeyDown={onKeyDown} className={sided ? DIALOG.parts : 'flex shrink-0 gap-1 overflow-x-auto border-b border-line p-3 [scrollbar-width:none]'}>
+    <div ref={row} role="tablist" aria-label={label} onKeyDown={onKeyDown} className={sided ? DIALOG.parts : DIALOG.parts.replace(/ lg:\S+/g, '')}>
       {tabs.map((tab) => {
         const active = tab.id === activeId;
         return (

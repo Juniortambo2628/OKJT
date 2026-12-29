@@ -5,15 +5,18 @@
  *   @import "@okjt/dashboard/glass.css";
  *
  * Cards, lists and the toolbar let the page's background through, blurred;
- * dialogs, and menus and lists that open over the page, are solid, so nothing
+ * menus and lists that open over the page are solid, so nothing
  * runs behind their words (inside the header or the toolbar, glass themselves,
  * the browser can't blur what is behind them).
  * Set the background on the shell (`shell.background`): glass needs something
  * to blur. No shadows. Solid for people who ask for less transparency.
  *
+ * Dialogs are solid too, and white in a dark dashboard: okjt-theme gives
+ * .okjt-dialog its light colours, --okjt-glass-solid included.
+ *
  * Colours (defaults are Mkreativity's deep brown), on .admin-theme or :root:
  *   --okjt-glass          the glass                 rgb(28 23 15 / 0.55)
- *   --okjt-glass-solid    dialogs, open menus, and the fallback #1c170f
+ *   --okjt-glass-solid    open menus, and the fallback   #1c170f
  *   --okjt-glass-line     the edge of a card        rgb(255 250 235 / 0.12)
  *   --okjt-toolbar-bg, --okjt-toolbar-border, --okjt-control-fill,
  *   --okjt-control-on-fill, --okjt-badge-risk, --okjt-badge-info,

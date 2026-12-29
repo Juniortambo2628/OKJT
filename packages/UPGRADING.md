@@ -1,5 +1,28 @@
 # Upgrading
 
+## 0.55 → 0.56 (ui 0.17.0, site 0.17.0, dashboard 0.36.0)
+
+`npm i @okjt/ui@^0.17.0 @okjt/site@^0.17.0 @okjt/dashboard@^0.36.0`, together. laravel-kit is
+unchanged. **Every dialog changes on screen**, in every project (Kevin, 29 December 2026): they all
+look like Mkreativity's search window.
+
+- White with dark words **on dark pages too**, icons and numbers on small tiles, the chosen part on a
+  pale fill. Long ones keep their two sides.
+- No lines inside: none between the header, the body, the footer and the columns, nor in the search
+  window. `DIALOG.header`, `.body`, `.footer` and `.parts` have no borders; `DIALOG.icon` is new.
+- **Run `okjt-theme` again** and commit the file if the project keeps it. It writes `.okjt-dialog` its
+  light colours wherever the page is dark: the theme's own light ones, or, for a theme that is only
+  dark, a warm set with the project's accent darkened until it reads. Change any of them with
+  `theme.dialog.colors` (a dark theme with a gold accent sets the gold it wants on white).
+  `okjt-theme --check-contrast` checks them.
+- **What a project writes inside a dialog must read on white.** Look for `text-white`, `bg-white/5`,
+  `border-white/10`, `bg-black/30` and the project's own dark-mode variables (`--color-red-50`,
+  `--color-white`, `--color-stone-…`): use the tokens (`text-ink`, `bg-contrast/5`, `border-line`,
+  `bg-paper`), or set the variables back on `.okjt-dialog`, after the theme.
+- A dialog you draw yourself needs the class `okjt-dialog` (`DIALOG.card` and `DIALOG.screen` have it).
+- `.okjt-page-colors` inside a dialog keeps the page's own colours: `PhoneFrame` has it, so a phone in
+  a dialog still shows the app as it is.
+
 ## 0.54 → 0.55 (ui 0.16.1)
 
 `npm i @okjt/ui@^0.16.1`. dashboard, site and laravel-kit are unchanged, and nothing changes on

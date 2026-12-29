@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { compileTheme, defineConfig, themeHead, COLOR_TOKENS } from '../src/theme.js';
+import { checkContrast } from '../src/contrast.js';
 import { RAMPS } from '../src/ramps.js';
 
 const colors = Object.fromEntries(Object.keys(COLOR_TOKENS).map((name, i) => [name, `#00000${i % 10}`]));
@@ -178,4 +179,49 @@ test('accentOnFill is accentSoft until a project sets it, in either mode', () =>
   assert.match(compileTheme({ theme: { colors } }), /--color-accent-on-fill: var\(--color-accent-soft\);/);
   assert.doesNotMatch(block(compileTheme({ theme: { colors, dark: { colors } } })), /accent-on-fill/);
   assert.match(block(compileTheme({ theme: { colors, dark: { colors: { ...colors, accentOnFill: '#6E0A1E' } } } })), /--color-accent-on-fill: #6E0A1E;/);
+});
+
+/* Dialogs are white with dark words on every page (Kevin, 29 December 2026). */
+const dark = { ...colors, ink: '#ffffff', body: '#eeeeee', surface: '#111111', accent: '#66aaff', accentSoft: '#335577' };
+const block = (css, selector) => css.split(`${selector} {`)[1]?.split('}')[0] ?? '';
+
+test('a light theme writes nothing for dialogs: they are light already', () => {
+  assert.doesNotMatch(compileTheme({ theme: { colors } }), /okjt-dialog/);
+});
+
+test('a dark theme gives its dialogs light colours, its own accent darkened until it reads', () => {
+  const css = compileTheme({ theme: { colors: dark } });
+  const dialog = block(css, ':where(:root) .okjt-dialog');
+  assert.match(dialog, /--color-surface: #ffffff;/);
+  assert.match(dialog, /color-scheme: light;/);
+  assert.match(dialog, /--okjt-control-fill: initial;/);
+  assert.doesNotMatch(dialog, /--color-accent: #66aaff;/);
+  assert.match(block(css, ':where(:root) .okjt-dialog .okjt-page-colors'), /--color-surface: #111111;[\s\S]*color-scheme: dark;/);
+  assert.ok(checkContrast({ theme: { colors: dark } }).filter((r) => r.where === 'dialog').every((r) => r.ok));
+});
+
+test('with a dark mode, dialogs keep the light colours in it', () => {
+  const css = compileTheme({ theme: { colors: { ...colors, accent: '#8c6142' }, dark: { colors: dark } } });
+  assert.match(block(css, ':where(:root[data-theme="dark"]) .okjt-dialog'), /--color-accent: #8c6142;/);
+  assert.match(block(css, ':where(:root:not([data-theme="light"])) .okjt-dialog'), /--color-accent: #8c6142;/);
+  assert.equal(block(css, ':where(:root) .okjt-dialog'), '');
+});
+
+test('a dark dashboard beside a light site takes the site\'s light colours, in both of its modes', () => {
+  const theme = { colors, dashboard: { colors: { ink: '#ffffff', surface: '#141516' } } };
+  assert.match(block(compileTheme({ theme }), ':where(:root.admin-theme) .okjt-dialog'), /--color-surface: #ffffff;/);
+  const both = compileTheme({ theme: { ...theme, dark: { colors: dark } } });
+  assert.match(block(both, ':where(:root.admin-theme[data-theme]) .okjt-dialog'), /--color-ink: #000000;/);
+});
+
+test('a dashboard\'s own light accent stays in its dark dialogs', () => {
+  const css = compileTheme({ theme: { colors, dark: { colors: dark }, dashboard: { colors: { accent: '#2b221c' }, dark: { colors: { accent: '#d6a684' } } } } });
+  assert.match(block(css, ':where(:root.admin-theme[data-theme="dark"]) .okjt-dialog'), /--color-accent: #2b221c;/);
+});
+
+test('theme.dialog.colors changes them, on light pages too', () => {
+  const css = compileTheme({ theme: { colors, dialog: { colors: { accent: '#123456' } } } });
+  assert.match(block(css, ':where(:root) .okjt-dialog'), /--color-accent: #123456;/);
+  assert.throws(() => defineConfig({ theme: { colors, dialog: {} } }), /theme.dialog needs colors/);
+  assert.throws(() => defineConfig({ theme: { colors, dialog: { colors: { brand: '#fff' } } } }), /theme.dialog.colors has unknown brand/);
 });

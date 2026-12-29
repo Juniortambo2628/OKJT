@@ -25,6 +25,15 @@ describe('searchItems', () => {
   })
 })
 
+describe('SearchPalette', () => {
+  it('has the dialogs\' look, with no lines inside', () => {
+    render(<SearchPalette Link={(p) => <a {...p} />} onClose={() => {}} items={items} />)
+    const dialog = screen.getByRole('dialog')
+    expect(dialog.closest('.okjt-dialog') ?? dialog.querySelector('.okjt-dialog')).toBeTruthy()
+    for (const el of dialog.querySelectorAll('*')) expect(String(el.getAttribute('class'))).not.toMatch(/(^|\s)(border-[tblrxy]|divide-[xy])(\s|$)/)
+  })
+})
+
 describe('SearchPalette with a server to ask', () => {
   const Link = ({ to, onClick, ...rest }) => <a href={to} onClick={(e) => { e.preventDefault(); onClick(e) }} {...rest} />
   const onClose = vi.fn()
