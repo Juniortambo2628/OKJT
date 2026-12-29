@@ -87,9 +87,11 @@ export default function TwoPaneDialog({ open, title, subtitle, sections, active,
                   return (
                     <li key={s.id} className="shrink-0">
                       <button type="button" onClick={() => onSelect(s.id)} aria-current={on ? 'step' : undefined} className={DIALOG.part(on)}>
-                        {Icon
-                          ? <Icon className={`h-4 w-4 shrink-0 ${s.done && !on ? 'text-positive' : ''}`} aria-hidden="true" />
-                          : <span className="w-4 shrink-0 text-center tabular-nums">{i + 1}</span>}
+                        <span className={DIALOG.icon}>
+                          {Icon
+                            ? <Icon className={`h-4 w-4 ${s.done && !on ? 'text-positive' : ''}`} aria-hidden="true" />
+                            : <span className="tabular-nums">{i + 1}</span>}
+                        </span>
                         <span className="min-w-0">
                           <span className={DIALOG.partName}>{s.label}{s.done && <span className="sr-only"> (done)</span>}</span>
                           {s.hint && <span className={DIALOG.partHint}>{s.hint}</span>}

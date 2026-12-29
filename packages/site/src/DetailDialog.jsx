@@ -72,13 +72,13 @@ export default function DetailDialog({ open, onClose, eyebrow, title, items = []
       aria-labelledby={`${id}-title`}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      className={`okjt-detail m-0 max-h-none max-w-none p-0 font-sans sm:m-auto ${DIALOG.screen} ${DIALOG.nativeBackdrop}`}
+      className={`okjt-detail m-0 max-h-none max-w-none p-0 sm:m-auto ${DIALOG.screen} ${DIALOG.nativeBackdrop}`}
     >
       <div className="flex h-full flex-col">
         <header className={DIALOG.header}>
           <div className="min-w-0">
-            {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-            <h2 id={`${id}-title`} className="mt-1 font-display text-xl text-ink sm:text-2xl">{title}</h2>
+            {eyebrow && <Eyebrow className="mb-1">{eyebrow}</Eyebrow>}
+            <h2 id={`${id}-title`} className={DIALOG.title}>{title}</h2>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className={DIALOG.round}><X className="h-4 w-4" aria-hidden="true" /></button>
         </header>
@@ -102,7 +102,7 @@ export default function DetailDialog({ open, onClose, eyebrow, title, items = []
                     onKeyDown={(e) => onTabKeys(e, n, items.length, go)}
                     className={DIALOG.part(on)}
                   >
-                    {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                    {Icon && <span className={DIALOG.icon}><Icon className="h-4 w-4" aria-hidden="true" /></span>}
                     <span className="min-w-0">
                       <span className={DIALOG.partName}>{labelCase(item.label)}</span>
                       {item.hint && <span className={DIALOG.partHint}>{item.hint}</span>}
@@ -119,11 +119,11 @@ export default function DetailDialog({ open, onClose, eyebrow, title, items = []
             role={many ? 'tabpanel' : undefined}
             aria-labelledby={many ? `${id}-tab-${active.id}` : undefined}
             tabIndex={0}
-            className={`${DIALOG.body} sm:py-8`}
+            className={DIALOG.body}
           >
             <div className={active.phone ? 'grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,1fr)_16rem]' : ''}>
               <div className="min-w-0">
-                {active.title && <h3 className="mb-4 font-display text-2xl leading-tight text-ink sm:text-3xl">{active.title}</h3>}
+                {active.title && <h3 className="mb-4 font-sans text-2xl font-medium leading-tight text-ink">{active.title}</h3>}
                 {active.render ? active.render() : active.content}
               </div>
               {active.phone && (active.phone.media

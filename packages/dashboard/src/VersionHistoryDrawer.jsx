@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { format, formatDistanceToNow, isToday, isYesterday } from 'date-fns';
 import { History, X, RotateCcw, Globe2 } from 'lucide-react';
-import { Overlay, Button, Spinner, SegmentedControl, confirmAction, notifyError, notifySuccess, usePermissions, labelCase } from '@okjt/ui';
+import { DIALOG, Overlay, Button, Spinner, SegmentedControl, confirmAction, notifyError, notifySuccess, usePermissions, labelCase } from '@okjt/ui';
 import { CollaboratorAvatar } from './CollaboratorAvatars.js';
 import { useDashboard } from './DashboardProvider.js';
 import { useModules } from './modules.js';
@@ -126,14 +126,14 @@ export default function VersionHistoryDrawer({ module, onClose, onRestored }) {
         exit={{ x: '100%' }}
         transition={{ type: 'spring', damping: 32, stiffness: 300 }}
         onClick={(e) => e.stopPropagation()}
-        className="h-full w-full max-w-md bg-surface shadow-2xl flex flex-col"
+        className="okjt-dialog h-full w-full max-w-md bg-surface font-sans text-body flex flex-col"
       >
-        <div className="shrink-0 px-4 py-3 border-b border-tone-100 space-y-3">
-          <div className="flex items-center gap-2">
-            <History className="w-5 h-5 text-accent" />
-            <h2 className="text-lg font-medium text-tone-800 flex-1">Version history</h2>
-            <button type="button" onClick={onClose} aria-label="Close version history" className="p-1.5 rounded-lg text-tone-500 hover:bg-tone-100">
-              <X className="w-5 h-5" />
+        <div className="shrink-0 px-5 pb-3 pt-5 space-y-3">
+          <div className="flex items-center gap-3">
+            <span className={DIALOG.icon}><History className="w-4 h-4" aria-hidden="true" /></span>
+            <h2 className={`${DIALOG.title} flex-1`}>Version history</h2>
+            <button type="button" onClick={onClose} aria-label="Close version history" className={DIALOG.round}>
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
           {module && (
@@ -151,7 +151,7 @@ export default function VersionHistoryDrawer({ module, onClose, onRestored }) {
           )}
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto px-4">
+        <div className="flex-1 min-h-0 overflow-y-auto px-5">
           {query.isLoading ? (
             <div className="py-10 flex justify-center"><Spinner /></div>
           ) : query.isError ? (

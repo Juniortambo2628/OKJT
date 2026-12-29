@@ -27,7 +27,7 @@ test('@okjt/ui/color-mode exports the toggle and its hook', async () => {
 })
 
 test('@okjt/ui/color-mode loads nothing that needs toasts or motion', () => {
-  const allowed = { 'dist/colorModeEntry.js': ['ThemeToggle.js', 'colorMode.js'], 'dist/ThemeToggle.js': ['colorMode.js'], 'dist/colorMode.js': ['theme.js'], 'dist/theme.js': ['ramps.js'], 'dist/ramps.js': [] }
+  const allowed = { 'dist/colorModeEntry.js': ['ThemeToggle.js', 'colorMode.js'], 'dist/ThemeToggle.js': ['colorMode.js'], 'dist/colorMode.js': ['theme.js'], 'dist/theme.js': ['colors.js', 'ramps.js'], 'dist/colors.js': [], 'dist/ramps.js': [] }
   for (const [file, deps] of Object.entries(allowed)) {
     const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
     assert.doesNotMatch(src, /from ["'](react-hot-toast|framer-motion)/, file)

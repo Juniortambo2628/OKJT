@@ -276,3 +276,15 @@ describe('Modal', () => {
     expect(screen.getByRole('heading', { name: 'Locked' }).closest('.touch-none')).toBeNull()
   })
 })
+
+// Kevin, 29 December 2026: no lines between a dialog's header, body, footer and columns.
+describe('the one dialog look', () => {
+  it('has no lines inside', () => {
+    for (const key of ['header', 'body', 'footer', 'sides', 'parts']) expect(DIALOG[key]).not.toMatch(/\bborder/)
+    expect(DIALOG.part(true) + DIALOG.part(false)).not.toMatch(/\bborder/)
+  })
+  it('puts a tab\'s icon on a tile', () => {
+    render(<Modal open onClose={vi.fn()} title="T" maxWidth="4xl" tabs={[{ id: 'a', label: 'A', icon: () => <svg data-testid="i" />, content: 'x' }, { id: 'b', label: 'B', content: 'y' }]} />)
+    expect(screen.getByTestId('i').parentElement.className).toBe(DIALOG.icon)
+  })
+})
