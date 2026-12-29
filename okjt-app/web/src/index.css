@@ -200,7 +200,14 @@ footer a:hover > img { filter: none; }
 /* The large menus (MegaMenu): a link reads larger than the line under it. */
 .okjt-site-nav .okjt-mega :is(a) { font-size: 1.125rem; line-height: 1.35; }
 .okjt-site-nav .okjt-mega .okjt-mega-note { font-size: 13px; }
-@media (min-width: 64rem) { .okjt-site-nav img { height: 3.5rem; } }
+@media (min-width: 64rem) {
+  .okjt-site-nav img { height: 3.5rem; }
+  /* The links stay in the middle whatever the logo's width: the light and dark
+     logos differ, and swapping them as a menu opened slid the next menu under the pointer. */
+  .okjt-site-nav > div:first-child { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .okjt-site-nav > div:first-child > :first-child { justify-self: start; }
+  .okjt-site-nav > div:first-child > nav ~ * { justify-self: end; }
+}
 
 /* Filled controls get a gold hairline so they read on the dark page. */
 .bg-fill {
