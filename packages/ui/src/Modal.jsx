@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Overlay from './Overlay.js';
 import { DIALOG } from './dialogLook.js';
+import { keepTabInside, tabStops } from './keepTabInside.js';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { normalizeTabs, resolveActiveTab, resolvePanelContent, tabForKey } from './modalTabs.js';
@@ -20,8 +21,6 @@ const MAX_WIDTHS = {
   full: 'max-w-[calc(100vw-2rem)]',
 };
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
 /**
  * Keyboard focus for an open dialog: moves into it (its autofocus field, else
  * its first control), stays inside it on Tab and Shift+Tab, and goes back to
@@ -32,30 +31,12 @@ function useDialogFocus(ref) {
     const panel = ref.current;
     if (!panel) return undefined;
     const opener = document.activeElement;
-    const focusables = () => [...panel.querySelectorAll(FOCUSABLE)].filter((el) => !el.closest('[inert]'));
     if (!panel.contains(document.activeElement)) {
-      (panel.querySelector('[autofocus]') || focusables()[0] || panel).focus({ preventScroll: true });
+      (panel.querySelector('[autofocus]') || tabStops(panel)[0] || panel).focus({ preventScroll: true });
     }
-    const onKeyDown = (e) => {
-      if (e.key !== 'Tab') return;
-      // A dialog opened on top (a confirmation, say) keeps its own focus.
-      const other = document.activeElement?.closest?.('[aria-modal="true"]');
-      if (other && !other.contains(panel)) return;
-      const list = focusables();
-      if (!list.length) { e.preventDefault(); return; }
-      const first = list[0];
-      const last = list[list.length - 1];
-      if (e.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
+    const letGo = keepTabInside(panel);
     return () => {
-      document.removeEventListener('keydown', onKeyDown);
+      letGo();
       if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
     };
   }, [ref]);

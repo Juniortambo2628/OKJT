@@ -1,5 +1,20 @@
 # Upgrading
 
+## 0.57 → 0.57.1 (ui 0.17.1, site 0.18.1, dashboard 0.36.1)
+
+`npm i @okjt/ui@^0.17.1 @okjt/site@^0.18.1 @okjt/dashboard@^0.36.1`, together. laravel-kit is
+unchanged. Fixes to the two-sided dialogs; nothing moves on screen.
+
+- **`TwoPaneDialog` and `DetailDialog` no longer look like a second page to a screen reader.** Their top
+  and bottom were `<header>` and `<footer>`, which on the body are the page's own banner and footer (axe:
+  `landmark-no-duplicate-banner`). They're now plain elements. A project that corrected this itself takes
+  its correction out; one that styles or tests `header` or `footer` inside these dialogs uses the classes.
+- **Tab stays inside `TwoPaneDialog`**, as it does in `Modal`. `keepTabInside(panel)` in `@okjt/ui` does the
+  same for a dialog you draw yourself.
+- **`wrong` on a section** (`true`, or the words) marks one with something to fix: a warning icon and
+  "Something to fix", **on phones too**, where a section's `hint` never shows. `TwoPaneForm` uses it. Move a
+  project's own `hint: wrong ? 'Something to fix' : hint` to it.
+
 ## 0.56 → 0.57 (site 0.18.0)
 
 `npm i @okjt/site@^0.18.0`. ui, dashboard and laravel-kit are unchanged, and nothing changes on

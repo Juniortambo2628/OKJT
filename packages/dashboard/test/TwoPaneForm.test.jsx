@@ -65,6 +65,39 @@ describe('TwoPaneDialog', () => {
     expect(screen.queryByRole('navigation')).toBeNull()
   })
 
+  it('marks a part with something to fix in words that phones show too', () => {
+    const parts = [{ id: 'a', label: 'Who', hint: 'Name and phone' }, { id: 'b', label: 'Fees', done: true, wrong: true, hint: 'Pay' }, { id: 'c', label: 'Release', wrong: 'Needs a look' }]
+    render(<TwoPaneDialog open title="Add" sections={parts} active="a" onSelect={() => {}} onClose={() => {}}>Form</TwoPaneDialog>)
+    expect(screen.getByRole('button', { name: /^Fees ?Something to fix$/ })).toBeInTheDocument() // not "done", not its hint
+    expect(screen.getByText('Something to fix').className).not.toMatch(/hidden/)
+    expect(screen.getByText('Needs a look')).toBeInTheDocument()
+    expect(screen.getByText('Name and phone')).toBeInTheDocument()
+  })
+
+  it('has no page landmarks of its own: it is drawn on the body', () => {
+    render(<TwoPaneDialog open title="Add" sections={[{ id: 'a', label: 'Who' }]} active="a" onSelect={() => {}} onClose={() => {}} footer={<button type="button">Save</button>}>Form</TwoPaneDialog>)
+    expect(screen.queryByRole('banner')).toBeNull()
+    expect(screen.queryByRole('contentinfo')).toBeNull()
+  })
+
+  it('keeps Tab inside, and leaves a box opened over it its own', () => {
+    render(<>
+      <button type="button">Behind</button>
+      <TwoPaneDialog open title="Add" sections={[{ id: 'a', label: 'Who' }]} active="a" onSelect={() => {}} onClose={() => {}} footer={<button type="button">Save</button>}><input aria-label="Name" /></TwoPaneDialog>
+      <div role="alertdialog" aria-modal="true"><button type="button">Delete</button></div>
+    </>)
+    const tab = (shiftKey = false) => fireEvent.keyDown(document.activeElement, { key: 'Tab', shiftKey })
+    tab(true) // from the dialog itself, as it opens
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus()
+    tab()
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
+    tab(true)
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus()
+    screen.getByRole('button', { name: 'Delete' }).focus()
+    expect(tab()).toBe(true) // left to the browser
+    expect(screen.getByRole('button', { name: 'Delete' })).toHaveFocus()
+  })
+
   const dialog = (onClose) => (
     <TwoPaneDialog open title="Add" sections={[{ id: 'a', label: 'Who' }]} active="a" onSelect={() => {}} onClose={onClose}><input aria-label="Name" /></TwoPaneDialog>
   )

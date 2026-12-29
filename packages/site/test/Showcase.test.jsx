@@ -113,6 +113,11 @@ describe('ShowcaseTabs (lifted from TenaFi\'s "Trusted by")', () => {
 })
 
 describe('DetailDialog, opened from a FolderCard', () => {
+  it('has no page banner or footer of its own', () => {
+    render(<DetailDialog open onClose={() => {}} title="A look" items={[{ id: 'a', label: 'a', content: 'A' }, { id: 'b', label: 'b', content: 'B' }]} />)
+    expect(document.querySelector('dialog header, dialog footer')).toBeNull()
+  })
+
   function Page() {
     const [open, setOpen] = useState(false)
     return (

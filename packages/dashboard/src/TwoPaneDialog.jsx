@@ -1,17 +1,18 @@
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { DIALOG } from '@okjt/ui';
+import { Check, ChevronLeft, ChevronRight, CircleAlert, X } from 'lucide-react';
+import { DIALOG, keepTabInside } from '@okjt/ui';
 
 /**
  * A dialog for long forms and information that would otherwise scroll:
  * named sections on the left, one section at a time on the right. On phones
  * it fills the screen and the sections become a row of steps at the top.
  * Sections are parallel views (not a forced sequence); `done` marks the ones
- * already checked. The back and next buttons at the bottom left go through
+ * already checked, and `wrong` the ones with something to fix (true, or what
+ * to say): a warning icon and the words, on phones too. The back and next buttons at the bottom left go through
  * them too, so a page doesn't add its own.
  *
- *   <TwoPaneDialog open title sections={[{ id, label, hint, icon, done }]} active onSelect onClose footer>
+ *   <TwoPaneDialog open title sections={[{ id, label, hint, icon, done, wrong }]} active onSelect onClose footer>
  *
  * It looks as every dialog in the kit does (DIALOG in @okjt/ui).
  *
@@ -41,7 +42,9 @@ export default function TwoPaneDialog({ open, title, subtitle, sections, active,
     // pull the focus out of the field someone is typing in.
     const previous = document.activeElement;
     panelRef.current?.focus();
+    const letGo = keepTabInside(panelRef.current);
     return () => {
+      letGo();
       document.removeEventListener('keydown', onKey);
       previous?.focus?.();
     };
@@ -67,7 +70,8 @@ export default function TwoPaneDialog({ open, title, subtitle, sections, active,
   return createPortal(
     <div className={`fixed inset-0 z-[150] flex items-stretch justify-center sm:items-center ${DIALOG.backdrop}`}>
       <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} className={`${DIALOG.screen} outline-none`}>
-        <header className={DIALOG.header}>
+        {/* Not <header> or <footer>: this is drawn on the body, where those are the page's own. */}
+        <div className={DIALOG.header}>
           <div className="min-w-0">
             <h2 id={titleId} className={DIALOG.title}>{title}</h2>
             {subtitle && <p className={DIALOG.description}>{subtitle}</p>}
@@ -75,7 +79,7 @@ export default function TwoPaneDialog({ open, title, subtitle, sections, active,
           <button type="button" onClick={onClose} className={DIALOG.round} aria-label="Close">
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
-        </header>
+        </div>
 
         <div className={DIALOG.sides}>
           {many && (
@@ -83,18 +87,21 @@ export default function TwoPaneDialog({ open, title, subtitle, sections, active,
               <ol ref={rowRef} className={DIALOG.parts}>
                 {sections.map((s, i) => {
                   const on = i === index;
-                  const Icon = s.done && !on ? Check : s.icon;
+                  const done = s.done && !s.wrong && !on;
+                  const Icon = s.wrong ? CircleAlert : done ? Check : s.icon;
                   return (
                     <li key={s.id} className="shrink-0">
                       <button type="button" onClick={() => onSelect(s.id)} aria-current={on ? 'step' : undefined} className={DIALOG.part(on)}>
                         <span className={DIALOG.icon}>
                           {Icon
-                            ? <Icon className={`h-4 w-4 ${s.done && !on ? 'text-positive' : ''}`} aria-hidden="true" />
+                            ? <Icon className={`h-4 w-4 ${s.wrong ? 'text-red-600' : done ? 'text-positive' : ''}`} aria-hidden="true" />
                             : <span className="tabular-nums">{i + 1}</span>}
                         </span>
                         <span className="min-w-0">
-                          <span className={DIALOG.partName}>{s.label}{s.done && <span className="sr-only"> (done)</span>}</span>
-                          {s.hint && <span className={DIALOG.partHint}>{s.hint}</span>}
+                          <span className={DIALOG.partName}>{s.label}{s.done && !s.wrong && <span className="sr-only"> (done)</span>}</span>
+                          {s.wrong
+                            ? <span className="block whitespace-nowrap text-xs font-normal text-red-600">{s.wrong === true ? 'Something to fix' : s.wrong}</span>
+                            : s.hint && <span className={DIALOG.partHint}>{s.hint}</span>}
                         </span>
                       </button>
                     </li>
@@ -107,7 +114,7 @@ export default function TwoPaneDialog({ open, title, subtitle, sections, active,
         </div>
 
         {(many || footer) && (
-          <footer className={DIALOG.footer}>
+          <div className={DIALOG.footer}>
             {many && (
               <div className="mr-auto flex items-center gap-3 text-sm text-soft">
                 {step('Previous', index - 1, ChevronLeft)}
@@ -116,7 +123,7 @@ export default function TwoPaneDialog({ open, title, subtitle, sections, active,
               </div>
             )}
             {footer}
-          </footer>
+          </div>
         )}
       </div>
     </div>,
