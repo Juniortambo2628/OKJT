@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { useSignedIn, useSite } from './SiteProvider.js';
 import { Container, Logo, PillLink } from './ui.js';
@@ -20,9 +20,13 @@ export const toggleSiteMenu = () => tellMenu((open) => !open);
  * The marketing pages' top bar: logo, a pill of page links, and the account
  * links. `overlay` = transparent over a hero photo until the page scrolls.
  *
- * Items come from `site.nav`. One item may open a large menu: give it
+ * Items come from `site.nav`. An item may open a large menu: give it
  * `mega: { Menu, MobileList, id, buttonLabel }` (Menu renders under the bar,
- * MobileList in the phone menu; both get `onNavigate` to close).
+ * MobileList in the phone menu; both get `onNavigate` to close). Several items
+ * may have one, each with its own `id`; one is open at a time.
+ *
+ * `within: ['/how-we-work', '/kit']` on an item: the other pages its menu holds,
+ * so the item shows as the current one on them too.
  *
  * `site.themeToggle`: a component (e.g. ThemeToggle from @okjt/ui) shown
  * beside the account links and, on phones, beside the menu button. It gets
@@ -41,10 +45,12 @@ export default function SiteNav({ overlay = false }) {
   const { nav, accountLinks: links, themeToggle: Toggle, HeaderStart, HeaderEnd, search } = useSite();
   const isAuthenticated = useSignedIn();
   const mark = useLinkHover();
-  const megaItem = nav.find((item) => item.mega);
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [mega, setMega] = useState(false);
+  // The open large menu's item (its address), or null.
+  const [mega, setMega] = useState(null);
+  const megaItem = nav.find((item) => item.mega && item.to === mega);
   const header = useRef(null);
   const [searching, setSearching] = useSearchKeys(Boolean(search));
 
@@ -76,13 +82,13 @@ export default function SiteNav({ overlay = false }) {
 
   useEffect(() => {
     if (!mega) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') setMega(false); };
+    const onKey = (e) => { if (e.key === 'Escape') setMega(null); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [mega]);
 
   const light = overlay && !scrolled && !open && !mega;
-  const closeAll = () => { setMega(false); setOpen(false); };
+  const closeAll = () => { setMega(null); setOpen(false); };
   // Between 1024 and 1280 px the search button takes the room the links give up.
   const pillLink = ({ isActive }) => `rounded-full ${search ? 'whitespace-nowrap px-4 max-xl:px-2.5' : 'px-4'} py-2 text-[length:max(13px,var(--okjt-min-text,0px))] leading-[0.6875lh] font-semibold transition-colors ${
     isActive
@@ -130,7 +136,7 @@ export default function SiteNav({ overlay = false }) {
   ) : menuButton;
 
   return (
-    <header ref={header} onMouseLeave={() => setMega(false)} className={`okjt-site-nav ${light ? 'okjt-site-nav-over' : 'okjt-site-nav-solid'} fixed inset-x-0 top-0 z-40 transition-all duration-300 ${light ? 'py-5' : 'border-b border-line/70 bg-tint/85 py-3 backdrop-blur-xl'}`}>
+    <header ref={header} onMouseLeave={() => setMega(null)} className={`okjt-site-nav ${light ? 'okjt-site-nav-over' : 'okjt-site-nav-solid'} fixed inset-x-0 top-0 z-40 transition-all duration-300 ${light ? 'py-5' : 'border-b border-line/70 bg-tint/85 py-3 backdrop-blur-xl'}`}>
       <Container className="flex items-center justify-between gap-4">
         {HeaderStart
           ? <div className="flex min-w-0 items-center gap-3"><Logo light={light} /><HeaderStart className={toggleClass} /></div>
@@ -139,26 +145,29 @@ export default function SiteNav({ overlay = false }) {
         <nav aria-label="Main" className={`hidden items-center gap-1 rounded-full p-1 lg:flex ${light ? 'border border-white/30 bg-white/10 backdrop-blur-md' : 'border border-line bg-tint/70'}`}>
           {nav.map((item) => {
             if (item.mega) {
+              const isOpen = mega === item.to;
+              const holds = (item.within ?? []).some((path) => pathname === path || pathname.startsWith(`${path}/`));
+              const lit = (isActive) => isActive || holds || isOpen;
               return (
-                <span key={item.to} className="flex items-center" onMouseEnter={() => setMega(true)}>
-                  <NavLink to={item.to} onClick={closeAll} className={(state) => `${pillLink({ isActive: state.isActive || mega })} pr-1`}>{(state) => label(item, state.isActive || mega)}</NavLink>
+                <span key={item.to} className="flex items-center" onMouseEnter={() => setMega(item.to)}>
+                  <NavLink to={item.to} onClick={closeAll} className={(state) => `${pillLink({ isActive: lit(state.isActive) })} pr-1`}>{(state) => label(item, lit(state.isActive))}</NavLink>
                   <button
                     type="button"
                     aria-label={`${item.label}: ${item.mega.buttonLabel}`}
-                    aria-expanded={mega}
+                    aria-expanded={isOpen}
                     aria-controls={item.mega.id}
                     // Hovering already opens it, so a mouse click keeps it open; keyboards toggle.
-                    onClick={(e) => setMega((v) => (e.detail === 0 ? !v : true))}
+                    onClick={(e) => setMega((v) => (e.detail === 0 && v === item.to ? null : item.to))}
                     className={`grid min-h-[24px] min-w-[24px] place-items-center rounded-full p-1.5 ${light ? 'text-white/85 hover:text-white' : 'text-soft hover:text-ink'}`}
                   >
-                    <ChevronDown className={`h-3.5 w-3.5 transition-transform ${mega ? 'rotate-180' : ''}`} aria-hidden="true" />
+                    <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
                   </button>
                 </span>
               );
             }
             return isPage(item.to)
-              ? <NavLink key={item.to} to={item.to} end className={pillLink} onMouseEnter={() => setMega(false)}>{({ isActive }) => label(item, isActive)}</NavLink>
-              : <Link key={item.to} to={item.to} className={pillLink({ isActive: false })} onMouseEnter={() => setMega(false)}>{label(item)}</Link>;
+              ? <NavLink key={item.to} to={item.to} end className={pillLink} onMouseEnter={() => setMega(null)}>{({ isActive }) => label(item, isActive)}</NavLink>
+              : <Link key={item.to} to={item.to} className={pillLink({ isActive: false })} onMouseEnter={() => setMega(null)}>{label(item)}</Link>;
           })}
         </nav>
 
@@ -171,7 +180,7 @@ export default function SiteNav({ overlay = false }) {
         ) : <>{account}{phoneTools}</>}
       </Container>
 
-      {mega && megaItem && <megaItem.mega.Menu id={megaItem.mega.id} onNavigate={closeAll} />}
+      {megaItem && <megaItem.mega.Menu id={megaItem.mega.id} onNavigate={closeAll} />}
 
       {open && (
         <Container className="lg:hidden">

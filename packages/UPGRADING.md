@@ -1,5 +1,17 @@
 # Upgrading
 
+## 0.56 → 0.57 (site 0.18.0)
+
+`npm i @okjt/site@^0.18.0`. ui, dashboard and laravel-kit are unchanged, and nothing changes on
+screen until a project uses one of these.
+
+- **Several large menus in the top bar.** Any item of `site.nav` may have a `mega`, each with its own
+  `id`; one is open at a time. Before, a second one was ignored. `within: ['/how-we-work', '/kit']` on
+  an item lists the other pages its menu holds, so the item shows as the current one on them too.
+- **Two buttons on a studio card.** `more` on `HugeCard` (and the `cards` and `items` of `StackCards`,
+  `CardDeck`, `CardRail` and `TallPairs`) also takes a list, side by side: a quick look and the page itself.
+  `more: [{ label: 'A quick look', about, onClick }, { label: 'View project', about, to }]`.
+
 ## 0.55 → 0.56 (ui 0.17.0, site 0.17.0, dashboard 0.36.0)
 
 `npm i @okjt/ui@^0.17.0 @okjt/site@^0.17.0 @okjt/dashboard@^0.36.0`, together. laravel-kit is
