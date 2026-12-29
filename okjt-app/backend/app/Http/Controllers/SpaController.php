@@ -46,6 +46,7 @@ class SpaController extends Controller
         '/tools/launch-checklist' => ['Launch checklist for African markets', 'Kenya’s Data Protection Act, M-Pesa and card payments, slow phones and networks, WhatsApp and going live: a practical checklist before you launch.'],
         '/tools/site-check' => ['Website health check', 'Free check of any web page: whether Google can crawl and index it, its tags, link previews and speed, with a plain fix for each problem.'],
         '/how-we-work' => ['How we work', 'Clear stages, one fixed price in US dollars, four payment milestones by Wise or PayPal, and support after launch.'],
+        '/integrations' => ['Integrations', 'M-Pesa payments, quotes and invoices, card payments, SMS and sign-in, built once and shared by every platform OKJTech builds.'],
         '/kit' => ['The OKJT Kit', 'The site, dashboard and server pieces every OKJTech platform starts with, what they are made with, and the projects that run on them.'],
         '/book' => ['Book a call', 'Pick a time for a short video call about your project, in your own time zone.'],
         '/privacy' => ['Privacy policy', self::DEFAULT_DESCRIPTION],
