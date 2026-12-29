@@ -68,6 +68,26 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await expect(page).toHaveURL(/\/integrations$/);
     });
 
+    test('the bar’s menus stay under the pointer', async ({ page }) => {
+      test.skip(viewport.width < 1024, 'a phone has one menu');
+      await page.goto('/projects');
+      // Logos as far apart in width as somebody might upload.
+      await page.addStyleTag({ content: '.okjt-site-nav-over > div:first-child img { width: 160px } .okjt-site-nav-solid > div:first-child img { width: 45px }' });
+      for (const name of [/^Services:/, /^Work:/, /^Studio:/]) {
+        await page.mouse.move(viewport.width / 2, viewport.height - 40);
+        await page.waitForTimeout(500);
+        const button = page.locator('header').getByRole('button', { name });
+        const box = await button.boundingBox();
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await page.waitForTimeout(800); // past the bar's own change
+        await expect(button).toHaveAttribute('aria-expanded', 'true');
+      }
+      // The button at the end reaches the bar's edge, as the menu under it does.
+      const edge = async (locator) => { const box = await locator.boundingBox(); return Math.round(box.x + box.width); };
+      const bar = page.locator('.okjt-site-nav');
+      expect(Math.abs(await edge(bar.getByRole('link', { name: 'Start a Project' }).first()) - await edge(bar.locator('.okjt-mega')))).toBeLessThan(3);
+    });
+
     test('a page from each list', async ({ page, request }) => {
       test.setTimeout(90_000);
       for (const [path, api] of Object.entries(LISTS)) {
