@@ -517,10 +517,10 @@ return [
             'email' => env('BACKUP_OFFSITE_EMAIL') ?: null,
             'email_max_mb' => (float) env('BACKUP_OFFSITE_EMAIL_MAX_MB', 15),
         ],
-        // Runtime state rather than anyone's data.
+        // Runtime state rather than anyone's data. The queue's own tables are
+        // left out too, by the names config/queue.php gives them.
         'skipped_tables' => [
-            'migrations', 'personal_access_tokens', 'sessions', 'cache', 'cache_locks',
-            'jobs', 'job_batches', 'failed_jobs', 'password_reset_tokens',
+            'migrations', 'personal_access_tokens', 'sessions', 'cache', 'cache_locks', 'password_reset_tokens',
         ],
     ],
 

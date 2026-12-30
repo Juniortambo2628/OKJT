@@ -61,10 +61,13 @@ final class DefaultChecks
         if ($connection === 'sync') {
             return Check::ok('Jobs run straight away (sync)');
         }
-        $failed = Schema::hasTable('failed_jobs') ? DB::table('failed_jobs')->count() : 0;
-        if ($connection === 'database' && Schema::hasTable('jobs')) {
-            $oldest = DB::table('jobs')->min('created_at');
-            $waiting = DB::table('jobs')->count();
+        // By the names the project gave them: `jobs` may be its own data.
+        $failedTable = (string) config('queue.failed.table', 'failed_jobs');
+        $table = (string) config("queue.connections.{$connection}.table", 'jobs');
+        $failed = Schema::hasTable($failedTable) ? DB::table($failedTable)->count() : 0;
+        if ($connection === 'database' && Schema::hasTable($table)) {
+            $oldest = DB::table($table)->min('created_at');
+            $waiting = DB::table($table)->count();
             if ($oldest && Carbon::createFromTimestamp((int) $oldest)->lt(now()->subMinutes(15))) {
                 return Check::warning("{$waiting} jobs waiting, the oldest for over 15 minutes: is the queue worker running?");
             }

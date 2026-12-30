@@ -437,7 +437,7 @@ class BackupService
     private function dataTables(?string $connection = null): array
     {
         return collect(Schema::connection($connection)->getTableListing(schemaQualified: false))
-            ->reject(fn ($table) => in_array($table, config('okjt.backups.skipped_tables'), true) || str_starts_with($table, 'sqlite_'))
+            ->reject(fn ($table) => in_array($table, $this->skippedTables(), true) || str_starts_with($table, 'sqlite_'))
             ->values()
             ->all();
     }
@@ -461,6 +461,24 @@ class BackupService
 
     private function describe(string $path): array
     {
+    /**
+     * The tables left out: the config's, and the queue's own by the names the
+     * project gave them. A project may keep its queue in another table because
+     * `jobs` is its own data (Mkreativity's workspaces), so the kit doesn't
+     * assume that name.
+     *
+     * @return string[]
+     */
+    private function skippedTables(): array
+    {
+        return array_filter([
+            ...(array) config('okjt.backups.skipped_tables'),
+            config('queue.connections.database.table', 'jobs'),
+            config('queue.batching.table', 'job_batches'),
+            config('queue.failed.table', 'failed_jobs'),
+        ]);
+    }
+
         $manifest = $this->manifest($path);
 
         return [
