@@ -1,5 +1,25 @@
 # Upgrading
 
+## 0.69 → 0.70 (ui 0.26.0, site 0.20.5, dashboard 0.42.0)
+
+`npm i @okjt/ui@^0.26.0 @okjt/site@^0.20.5 @okjt/dashboard@^0.42.0`, together, so there is one copy of ui,
+then `npx okjt-theme`, which writes the drawings. site only takes the new ui; laravel-kit is unchanged.
+**This changes how a dashboard looks**, asked for by Kevin on 30 December 2026.
+
+| On by default now | To keep the old look |
+|---|---|
+| The side panel is in the opposite colours, folded away too: dark on a light dashboard, light on a dark one | `contrast: false` on a `panel`, or once for all in `componentDefaults.SidePanel` |
+| A drawing in the accent on side panels (at the foot) and dialogs (beside the title) | `theme.drawings: false` |
+
+- **Delete** a project's own version: `panel-look.css` and `useContrastPanel` in Najenga, Naoa and TenaFi. Keep
+  their rules that give `.okjt-contrast` the colours the project changes in its own CSS (greys, status tints).
+- **Check what a panel holds** in both modes: write it with the theme's names (`text-ink`, `bg-contrast/5`), not
+  `text-white`. A project with one mode has its quiet words made from its colours: if `text-tone-400` is hard to
+  read, set it after the theme, `.okjt-contrast { --color-tone-400: …; }`.
+- The drawing is quieter behind a panel that is one long list (`content` without `items`). Its colour is
+  `--okjt-drawing`, and it isn't printed. On phones the panel's row and sheet are as they were.
+- Visual tests that hold a picture of a side panel or a dialog need new pictures.
+
 ## 0.68 → 0.69 (ui 0.25.0, site 0.20.4, dashboard 0.41.0)
 
 `npm i @okjt/ui@^0.25.0 @okjt/site@^0.20.4 @okjt/dashboard@^0.41.0`, together, so there is one copy of ui,

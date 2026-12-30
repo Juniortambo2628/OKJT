@@ -187,7 +187,7 @@ const dark = { ...colors, ink: '#ffffff', body: '#eeeeee', surface: '#111111', a
 const block = (css, selector) => css.split(`${selector} {`)[1]?.split('}')[0] ?? '';
 
 test('a light theme writes nothing for dialogs: they are light already', () => {
-  assert.doesNotMatch(compileTheme({ theme: { colors, cards: 'flat' } }), /okjt-dialog/);
+  assert.doesNotMatch(compileTheme({ theme: { colors, cards: 'flat', drawings: false } }), /okjt-dialog/);
 });
 
 test('a dark theme gives its dialogs light colours, its own accent darkened until it reads', () => {

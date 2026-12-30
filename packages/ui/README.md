@@ -148,6 +148,11 @@ and between its rows. Each mode and
 a card keeps the glass and gets the shadow. Run `okjt-theme` after setting it. Give a card of your own the class `okjt-panel` to match; change
 the look with `--okjt-card-shadow`, `--okjt-card-surface` and `--okjt-card-line`.
 
+## Drawings
+
+Side panels and dialogs have a faint contour drawing in the accent: at the panel's foot, and beside a dialog's title.
+It is decoration, under the words and not printed. `theme.drawings: false` leaves it out; `--okjt-drawing` is its colour.
+
 ## Proving a styling change changed nothing
 
 `tools/style-snapshot.mjs` records the computed colours and fonts of every

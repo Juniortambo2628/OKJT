@@ -40,6 +40,9 @@ import { Button, Overlay, buttonClass, usePermissions, useVisibleActions, labelC
  *     id?: string           — remembers collapsed/expanded per panel,
  *     defaultCollapsed?: bool, mobile?: bool (false: no mobile bar),
  *     rail?: ReactNode      — extra content for the collapsed rail,
+ *     contrast?: bool       — the opposite colours (default true): dark on a light
+ *                             dashboard, light on a dark one. false: a card like the
+ *                             others; for every page componentDefaults.SidePanel.contrast,
  *   }
  *
  * Desktop (lg+): a card in a right-hand column that always fits the viewport:
@@ -60,6 +63,12 @@ import { Button, Overlay, buttonClass, usePermissions, useVisibleActions, labelC
  * Set per project: componentDefaults: { SidePanel: { variant: 'bold' } }.
  */
 const useLook = () => useComponentDefaults('SidePanel', {}).variant || 'plain';
+
+/** `.okjt-contrast` (okjt-theme's opposite colours) on the panel and its rail, unless turned off. */
+const useContrast = (panel) => {
+  const { contrast = true } = useComponentDefaults('SidePanel', {});
+  return (panel.contrast ?? contrast) ? ' okjt-contrast' : '';
+};
 
 /** A named icon the project may draw itself (iconFor), else the kit's. */
 const Named = ({ name, fallback: Fallback, className }) => <DashboardIcon icon={name} fallback={Fallback} className={className} />;
@@ -407,13 +416,14 @@ function SidePanelRail({ panel, onExpand }) {
   const { iconFor } = useDashboard();
   const Icon = toIcon(panel.icon, iconFor);
   const bold = useLook() === 'bold';
+  const contrast = useContrast(panel);
   return (
     <aside
       aria-label={panel.title}
       data-side-panel="collapsed"
-      className={bold
+      className={(bold
         ? 'hidden lg:flex w-12 shrink-0 flex-col items-center gap-1.5 self-start overflow-y-auto okjt-panel rounded-2xl border border-tone-100 bg-surface py-2 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6.5rem)]'
-        : 'hidden lg:flex flex-col items-center gap-1.5 w-12 shrink-0 py-2 lg:sticky lg:top-20 self-start lg:max-h-[calc(100dvh-6.5rem)] overflow-y-auto scrollbar-hide okjt-panel bg-surface rounded-2xl border border-tone-100'}
+        : 'hidden lg:flex flex-col items-center gap-1.5 w-12 shrink-0 py-2 lg:sticky lg:top-20 self-start lg:max-h-[calc(100dvh-6.5rem)] overflow-y-auto scrollbar-hide okjt-panel bg-surface rounded-2xl border border-tone-100') + contrast}
     >
       <button type="button" onClick={onExpand} aria-label={`Show ${panel.title}`} title={`Show ${panel.title}`}
         className={bold ? 'rounded-lg p-2 text-tone-500 hover:bg-contrast/5 hover:text-ink' : 'p-2 rounded-lg text-tone-500 hover:bg-tone-100 hover:text-accent'}>
@@ -443,6 +453,7 @@ function SidePanelRail({ panel, onExpand }) {
 export function SidePanelAside({ panel }) {
   const look = useLook();
   const [collapsed, setCollapsed] = useState(() => readCollapsed(panel));
+  const contrast = useContrast(panel);
   const manage = usePanelManage(panel);
   const selection = useSelection(panel);
   const toggle = (next) => {
@@ -458,9 +469,10 @@ export function SidePanelAside({ panel }) {
     <aside
       aria-label={panel.title}
       data-side-panel={bold ? 'expanded' : true}
-      className={bold
+      data-panel-list={panel.content && !panel.items?.length ? true : undefined}
+      className={(bold
         ? `hidden lg:flex ${panel.narrow ? 'w-60 xl:w-64' : 'w-72 2xl:w-80'} shrink-0 flex-col self-start overflow-hidden okjt-panel rounded-2xl border border-tone-100 bg-surface lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6.5rem)] fit:max-h-full fit:self-stretch`
-        : `hidden lg:flex flex-col ${panel.narrow ? 'w-56 xl:w-64' : 'w-80 xl:w-[22rem]'} shrink-0 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6.5rem)] fit:max-h-full self-start fit:self-stretch okjt-panel bg-surface rounded-2xl border border-tone-100 overflow-hidden`}
+        : `hidden lg:flex flex-col ${panel.narrow ? 'w-56 xl:w-64' : 'w-80 xl:w-[22rem]'} shrink-0 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6.5rem)] fit:max-h-full self-start fit:self-stretch okjt-panel bg-surface rounded-2xl border border-tone-100 overflow-hidden`) + contrast}
     >
       {/* Pinned: title (and a compact tab grid, which is a toolbar, not a list) */}
       <div className={bold ? 'shrink-0 border-b border-tone-100 p-4 pb-3' : 'shrink-0 p-4 pb-3 space-y-3 border-b border-tone-100'}>
