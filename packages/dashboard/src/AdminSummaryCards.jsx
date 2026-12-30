@@ -55,7 +55,7 @@ export default function AdminSummaryCards(ownProps) {
   return (
     <div className="space-y-3">
       <div className="flex sm:justify-end">
-        <SegmentedControl sliding size="sm" options={period.options} value={period.value} onChange={period.onChange} aria-label={period.label || 'Period'} />
+        <SegmentedControl size="sm" options={period.options} value={period.value} onChange={period.onChange} aria-label={period.label || 'Period'} />
       </div>
       {cards}
     </div>
