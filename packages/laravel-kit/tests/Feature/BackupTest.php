@@ -3,10 +3,12 @@
 namespace Okjt\Kit\Tests\Feature;
 
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Okjt\Kit\Backups\BackupCreated;
 use Okjt\Kit\Backups\BackupService;
 use Okjt\Kit\Http\Controllers\BackupController;
@@ -143,5 +145,60 @@ class BackupTest extends TestCase
             ->assertJsonPath('data.safety_backup', fn ($name) => str_ends_with($name, '-pre-restore.zip'));
         $this->deleteJson("/api/backups/{$created['name']}")->assertOk();
         $this->getJson('/api/backups/backup-20200101-000000.zip/download')->assertNotFound();
+    }
+
+    public function test_a_projects_own_jobs_table_is_backed_up_and_its_queue_is_not(): void
+    {
+        // Mkreativity: `jobs` are its workspaces, the queue is `queue_jobs`.
+        foreach (['jobs', 'queue_jobs'] as $table) {
+            Schema::dropIfExists($table);
+            Schema::create($table, function (Blueprint $t) {
+                $t->id();
+                $t->string('name');
+            });
+            DB::table($table)->insert(['name' => 'Spring shoot']);
+        }
+        config(['queue.connections.database.table' => 'queue_jobs']);
+
+        $backup = $this->backups()->create('manual');
+        $tables = $this->backups()->manifest($this->backups()->path($backup['name']))['tables'];
+        $this->assertSame(1, $tables['jobs']);
+        $this->assertArrayNotHasKey('queue_jobs', $tables);
+
+        DB::table('jobs')->delete();
+        $this->backups()->restore($backup['name'], safetyBackup: false);
+        $this->assertSame('Spring shoot', DB::table('jobs')->value('name'));
+    }
+
+    public function test_the_usual_queue_tables_are_still_left_out(): void
+    {
+        foreach (['jobs', 'job_batches', 'failed_jobs'] as $table) {
+            Schema::dropIfExists($table);
+            Schema::create($table, fn (Blueprint $t) => $t->id());
+        }
+
+        $backup = $this->backups()->create('manual');
+        $tables = $this->backups()->manifest($this->backups()->path($backup['name']))['tables'];
+        $this->assertSame([], array_intersect(['jobs', 'job_batches', 'failed_jobs'], array_keys($tables)));
+    }
+
+    public function test_a_project_can_keep_its_backups_to_its_own_account(): void
+    {
+        config(['okjt.backups.file_mode' => 0600]);
+
+        $path = $this->backups()->path($this->backups()->create('scheduled')['name']);
+
+        $this->assertSame('0600', substr(sprintf('%o', fileperms($path)), -4));
+    }
+
+    public function test_when_the_newest_scheduled_backup_was_made(): void
+    {
+        $this->assertNull($this->backups()->lastMadeAt());
+
+        $old = $this->backups()->create('scheduled')['name'];
+        touch($this->backups()->path($old), now()->subDays(2)->getTimestamp());
+        $this->backups()->create('manual');
+
+        $this->assertSame(now()->subDays(2)->toDateString(), $this->backups()->lastMadeAt()->toDateString(), 'Another kind of backup does not hide that the nightly one stopped');
     }
 }

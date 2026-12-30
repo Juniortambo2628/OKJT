@@ -104,7 +104,26 @@ class BackupService
         }
         $zip->close();
 
+        // A backup is everyone's data in one file: okjt.backups.file_mode keeps
+        // it from other accounts on the same server.
+        if (($mode = config('okjt.backups.file_mode')) !== null) {
+            File::chmod($path, (int) $mode);
+        }
+
         return $this->describe($path);
+    }
+
+    /**
+     * When the newest backup carrying `$label` was made, from the files alone:
+     * no zip is opened, so the health page can ask every time.
+     */
+    public function lastMadeAt(string $label = 'scheduled'): ?Carbon
+    {
+        $newest = collect(File::files($this->directory()))
+            ->filter(fn ($file) => preg_match('/^backup-\d{8}-\d{6}-'.preg_quote(Str::slug($label), '/').'\.zip$/', $file->getFilename()))
+            ->max(fn ($file) => $file->getMTime());
+
+        return $newest ? Carbon::createFromTimestamp($newest) : null;
     }
 
     /**
@@ -442,6 +461,24 @@ class BackupService
             ->all();
     }
 
+    /**
+     * The tables left out: the config's, and the queue's own by the names the
+     * project gave them. A project may keep its queue in another table because
+     * `jobs` is its own data (Mkreativity's workspaces), so the kit doesn't
+     * assume that name.
+     *
+     * @return string[]
+     */
+    private function skippedTables(): array
+    {
+        return array_filter([
+            ...(array) config('okjt.backups.skipped_tables'),
+            config('queue.connections.database.table', 'jobs'),
+            config('queue.batching.table', 'job_batches'),
+            config('queue.failed.table', 'failed_jobs'),
+        ]);
+    }
+
     private function readDatabase(string $path): array
     {
         $zip = new ZipArchive;
@@ -461,24 +498,6 @@ class BackupService
 
     private function describe(string $path): array
     {
-    /**
-     * The tables left out: the config's, and the queue's own by the names the
-     * project gave them. A project may keep its queue in another table because
-     * `jobs` is its own data (Mkreativity's workspaces), so the kit doesn't
-     * assume that name.
-     *
-     * @return string[]
-     */
-    private function skippedTables(): array
-    {
-        return array_filter([
-            ...(array) config('okjt.backups.skipped_tables'),
-            config('queue.connections.database.table', 'jobs'),
-            config('queue.batching.table', 'job_batches'),
-            config('queue.failed.table', 'failed_jobs'),
-        ]);
-    }
-
         $manifest = $this->manifest($path);
 
         return [

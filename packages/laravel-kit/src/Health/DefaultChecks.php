@@ -8,15 +8,17 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Okjt\Kit\Backups\BackupService;
 
 /** The checks every project gets. Each answers in words a non-developer can act on. */
 final class DefaultChecks
 {
-    public const NAMES = ['database', 'cache', 'mail', 'queue', 'storage', 'app', 'scheduler'];
+    public const NAMES = ['database', 'cache', 'mail', 'queue', 'storage', 'app', 'scheduler', 'backups'];
 
     public const LABELS = [
         'database' => 'Database', 'cache' => 'Cache', 'mail' => 'Email', 'queue' => 'Background jobs',
         'storage' => 'File storage', 'app' => 'App settings', 'scheduler' => 'Scheduled tasks',
+        'backups' => 'Backups',
     ];
 
     public static function database(): Check
@@ -118,5 +120,18 @@ final class DefaultChecks
         return $at->lt(now()->subMinutes(5))
             ? Check::error('The scheduler last ran '.$at->diffForHumans().': check the cron entry for schedule:run')
             : Check::ok('Ran '.$at->diffForHumans());
+    }
+
+    /** Whether the scheduled backup is still being made (okjt.health.backup_hours). */
+    public static function backups(): Check
+    {
+        $last = app(BackupService::class)->lastMadeAt();
+        if (! $last) {
+            return Check::warning('No scheduled backup yet');
+        }
+
+        return $last->lt(now()->subHours((int) config('okjt.health.backup_hours')))
+            ? Check::error('The last scheduled backup was made '.$last->diffForHumans())
+            : Check::ok('Last made '.$last->diffForHumans());
     }
 }
