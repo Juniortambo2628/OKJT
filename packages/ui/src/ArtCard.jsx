@@ -17,14 +17,14 @@ const DRIFT = 'motion-safe:transition-transform motion-safe:duration-[1800ms] mo
  *
  * @param {string}    [art]       - The drawing: 'ribbon' (default), 'contours' or 'record'
  * @param {string|number} [seed]  - For 'record': the record's id. The same id always draws the same pattern
- * @param {boolean}   [drift]     - The drawing moves slowly under a pointer; still on phones and with reduced motion
+ * @param {boolean}   [drift=true] - The drawing moves slowly under a pointer; still on phones and with reduced motion
  * @param {ReactNode} [eyebrow]   - A few words at the top
  * @param {ReactNode} title
  * @param {ReactNode} [text]      - Under the title
  * @param {string}    [titleAs]   - The title's element (default h3; a span in a button)
  * @param {ReactNode} [children]  - Below the words, across their column
  */
-export default function ArtCard({ as, art = 'ribbon', seed, drift = false, eyebrow, title, text, titleAs, className = '', children, ...rest }) {
+export default function ArtCard({ as, art = 'ribbon', seed, drift = true, eyebrow, title, text, titleAs, className = '', children, ...rest }) {
   const Card = as ?? (rest.href ? 'a' : rest.onClick ? 'button' : 'div');
   const Title = titleAs ?? (Card === 'button' ? 'span' : 'h3');
   const acts = Card !== 'div';
