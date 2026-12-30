@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, CircleSlash, ExternalLink, Layers, Pencil, Plus, Trash2 } from 'lucide-react';
 import { AdminPagination, AdminRecordTable, EmptyState, QueryError, useAdminAction, useFilteredItems, useRowSelection, useSearch } from '@okjt/dashboard';
-import { Badge, labelCase } from '@okjt/ui';
+import { Badge, formatDay, labelCase } from '@okjt/ui';
 import api, { errorMessage, unwrap } from '../lib/api';
 import { mediaUrl } from '../lib/media';
 import { clip, strip } from '../lib/text';
@@ -11,7 +11,7 @@ import { Field } from './fields';
 import { Page, SaveButton, Sided } from './parts';
 
 const PAGE_SIZE = 25;
-const day = (value) => (value ? new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+const day = (value) => formatDay(value, { month: 'long' });
 const isEmpty = (v) => v === undefined || v === null || String(v).trim() === '';
 
 /** The form's parts: the resource's own (`parts`), or everything in one. */

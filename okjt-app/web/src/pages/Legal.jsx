@@ -1,3 +1,4 @@
+import { formatDay } from '@okjt/ui/helpers';
 import { useEffect } from 'react';
 import JourneyPage from '../components/Journey';
 import { useContact, useSettings } from '../lib/content';
@@ -52,7 +53,7 @@ export default function Legal({ title, settingKey }) {
         media: setting('hero_legal_media') || DEFAULT_HERO,
         eyebrow: 'Legal',
         title,
-        text: `${ownTitle?.text ?? ''} Last updated ${new Date(`${updated}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`.trim(),
+        text: `${ownTitle?.text ?? ''} Last updated ${formatDay(`${updated}T00:00:00`, { month: 'long' })}.`.trim(),
         breadcrumbs: [{ to: '/', label: 'Home' }, { label: title }],
       }}
       glance={[

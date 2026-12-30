@@ -2,15 +2,13 @@
 @import "./okjt-theme.css";
 @import "@okjt/site/studio.css";
 @import "@okjt/dashboard/glass.css";
+/* "fit": windows tall enough for the dashboard's fixed-height pages, where only the card scrolls. */
+@import "@okjt/dashboard/fit.css";
 
 /* Let Tailwind see the kit's class names. */
 @source "../../../packages/ui/dist";
 @source "../../../packages/site/dist";
 @source "../../../packages/dashboard/dist";
-
-/* "fit": desktop viewports tall enough for the dashboard's fixed-height
-   lists (AdminPageLayout `fill`), where only the rows scroll. */
-@custom-variant fit (@media (min-width: 64rem) and (min-height: 40rem));
 
 :root {
   color-scheme: dark;
@@ -23,8 +21,6 @@
   --okjt-auth-button: var(--color-accent);
   --okjt-auth-on-button: var(--color-on-accent);
   --okjt-auth-card: var(--color-paper);
-  /* Shadows on the public pages: black, not the (light) ink. */
-  --okjt-shadow: #000000;
 }
 
 html {
