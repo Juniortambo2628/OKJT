@@ -377,6 +377,20 @@ function contrastLines(config) {
 }
 
 /**
+ * The kit's shadows are the ink's colour, which on dark colours is a pale glow.
+ * There they are black instead. :where(), so a project's own --okjt-shadow on :root wins.
+ */
+function shadowLines(config) {
+  const places = colorPlaces(config).map((place) => ({ ...place, dark: !isForLight(place.page.ink) }));
+  if (!places.some((place) => place.dark)) return [];
+  return places.flatMap(({ selectors, dark }) => selectors.flatMap((entry) => {
+    const [media, selector] = Array.isArray(entry) ? entry : [null, entry];
+    const rule = `:where(${selector}) { --okjt-shadow: ${dark ? '#000000' : 'initial'}; }`;
+    return [media ? `${media} { ${rule} }` : rule];
+  })).concat('');
+}
+
+/**
  * The theme as a Tailwind 4 `@theme` block. The app imports the file it is
  * written to straight after `tailwindcss`; every token becomes a CSS variable
  * and the matching utilities (`bg-accent`, `text-tone-500`, `font-display`).
@@ -443,6 +457,6 @@ export function compileTheme(config) {
       }
     }
   }
-  lines.push(...dialogLines(config), ...contrastLines(config));
+  lines.push(...shadowLines(config), ...dialogLines(config), ...contrastLines(config));
   return lines.join('\n');
 }
