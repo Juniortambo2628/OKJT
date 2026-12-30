@@ -105,7 +105,7 @@ function PlainSummaryCards({ cards = [], columns = 4, countUp = false }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05, duration: 0.2 }}
             aria-pressed={stat.onClick ? !!stat.active : undefined}
-            className={`px-3.5 py-3 rounded-2xl bg-surface ring-inset text-left min-w-0 transition-shadow ${
+            className={`okjt-panel px-3.5 py-3 rounded-2xl bg-surface ring-inset text-left min-w-0 transition-shadow ${
               stat.onClick ? 'cursor-pointer hover:ring-2 hover:ring-accent/20' : ''
             } ${stat.active ? 'ring-2 ring-accent/50' : 'ring-1 ring-tone-100'}${stat.contrast ? ' okjt-contrast' : ''}`}
           >
@@ -156,7 +156,7 @@ export function BoldStatCard({ onClick, active = false, compact = false, roomy =
       type={onClick ? 'button' : undefined}
       onClick={onClick}
       aria-pressed={onClick ? active : undefined}
-      className={`block rounded-2xl border border-tone-100 bg-surface backdrop-blur-xl ${compact ? 'p-4 2xl:p-5' : 'p-5 sm:p-6'} ${interactive} ${pressed}${contrast ? ' okjt-contrast' : ''}`}
+      className={`block okjt-panel rounded-2xl border border-tone-100 bg-surface backdrop-blur-xl ${compact ? 'p-4 2xl:p-5' : 'p-5 sm:p-6'} ${interactive} ${pressed}${contrast ? ' okjt-contrast' : ''}`}
     >
       <SummaryCardBody {...card} figure={compact ? 'text-xl 2xl:text-2xl' : `${roomy ? 'text-2xl' : 'text-xl'} sm:text-3xl`} />
     </Tag>

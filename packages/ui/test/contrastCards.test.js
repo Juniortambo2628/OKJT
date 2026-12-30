@@ -55,3 +55,9 @@ test('the theme writes them for .okjt-contrast, words, glass and scheme included
   assert.match(dark, /color-scheme: light;/);
   assert.match(css, /prefers-color-scheme: dark\) \{\n {2}:where\(:root:not\(\[data-theme="light"\]\)\) \.okjt-contrast/);
 });
+
+test('with soft cards, a contrast card keeps its own surface', () => {
+  const block = (theme) => compileTheme({ theme }).split(':where(:root) .okjt-contrast {')[1].split('}')[0];
+  assert.match(block({ colors, dark: { colors: night }, cards: 'soft' }), /--okjt-card-surface: #111111;/);
+  assert.doesNotMatch(block({ colors, dark: { colors: night } }), /okjt-card/);
+});

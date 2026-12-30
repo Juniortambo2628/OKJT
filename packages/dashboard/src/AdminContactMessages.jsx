@@ -68,7 +68,7 @@ export default function AdminContactMessages({ path = '/admin/contact-messages' 
 
   if (open) {
     return (
-      <article className="rounded-2xl border border-tone-100 bg-surface p-5 sm:p-6">
+      <article className="okjt-panel rounded-2xl border border-tone-100 bg-surface p-5 sm:p-6">
         <button type="button" onClick={() => setOpen(null)} className="text-sm text-soft hover:text-ink">← All messages</button>
         <h2 className="mt-3 text-lg font-medium text-ink">{open.subject || 'No subject'}</h2>
         <p className="mt-1 text-sm text-soft">
@@ -115,7 +115,7 @@ export default function AdminContactMessages({ path = '/admin/contact-messages' 
       {list === null && <EmptyState loading rows={4} />}
       {list && list.data.length === 0 && <EmptyState message={search ? 'No messages match.' : status === 'new' ? 'No new messages.' : 'No messages here.'} />}
       {list && list.data.length > 0 && (
-        <ul className="divide-y divide-tone-100 rounded-2xl border border-tone-100 bg-surface">
+        <ul className="divide-y divide-tone-100 okjt-panel rounded-2xl border border-tone-100 bg-surface">
           {list.data.map((m) => (
             <li key={m.id}>
               <button type="button" onClick={() => view(m)} className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-tone-50">
