@@ -2,8 +2,12 @@
 
 namespace Okjt\Kit\Tests\Feature;
 
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
+use Okjt\Kit\Backups\BackupService;
 use Okjt\Kit\Health\Check;
 use Okjt\Kit\Health\Health;
 use Okjt\Kit\Http\Controllers\HealthController;
@@ -130,6 +134,47 @@ class HealthTest extends TestCase
         Health::check('broken', fn () => false);
         $this->artisan('okjt:health')->assertExitCode(1);
         $this->artisan('okjt:health --json')->expectsOutputToContain('"status": "degraded"')->assertExitCode(1);
+    }
+
+    public function test_the_backups_check_says_when_the_nightly_backup_stops(): void
+    {
+        $storage = sys_get_temp_dir().'/okjt-health-'.uniqid();
+        $this->app->useStoragePath($storage);
+        config(['okjt.health.defaults' => ['backups']]);
+        try {
+            $this->assertSame([], Health::run()['checks'], 'Off until asked for');
+
+            config(['okjt.health.backup_hours' => 26]);
+            $this->assertSame('warning', Health::run()['checks']['backups']['status'], 'None yet');
+
+            $name = app(BackupService::class)->create('scheduled')['name'];
+            $this->assertSame('ok', Health::run()['checks']['backups']['status']);
+
+            touch($storage.'/app/backups/'.$name, now()->subHours(30)->getTimestamp());
+            $check = Health::run()['checks']['backups'];
+            $this->assertSame(['error', 'Backups'], [$check['status'], $check['label']]);
+        } finally {
+            File::deleteDirectory($storage);
+        }
+    }
+
+    public function test_the_queue_check_reads_the_projects_own_queue_table(): void
+    {
+        // Mkreativity's `jobs` are its workspaces, with dates of another kind.
+        Schema::dropIfExists('jobs');
+        Schema::create('jobs', function (Blueprint $t) {
+            $t->id();
+            $t->timestamps();
+        });
+        DB::table('jobs')->insert(['created_at' => '2026-01-01 08:00:00']);
+        Schema::create('queue_jobs', function (Blueprint $t) {
+            $t->id();
+            $t->unsignedInteger('created_at');
+        });
+        config(['queue.default' => 'database', 'queue.connections.database.table' => 'queue_jobs', 'okjt.health.defaults' => ['queue']]);
+
+        $check = Health::run()['checks']['queue'];
+        $this->assertSame(['ok', '0 jobs waiting (database)'], [$check['status'], $check['message']]);
     }
 
     public function test_config_checks_are_invokable_classes(): void

@@ -18,6 +18,8 @@ use Illuminate\Support\Str;
  * Everything is capped and stripped on the way in:
  *  - page and source are reduced to a PATH: a query string can carry a
  *    token, an email or a payment reference;
+ *  - web addresses inside the message and the stack lose their query string
+ *    too, and email addresses become "[email]";
  *  - nothing from okjt.client_errors.skip_paths is kept at all;
  *  - the user is an id, never a name or email;
  *  - it goes to its own log file (okjt.client_errors.channel; the kit adds a
@@ -48,18 +50,32 @@ class ClientErrorController extends Controller
             return response()->noContent();
         }
 
-        Log::channel(config('okjt.client_errors.channel', 'okjt_client'))->warning(Str::limit($data['message'], 500), [
+        Log::channel(config('okjt.client_errors.channel', 'okjt_client'))->warning(Str::limit(self::clean($data['message']), 500), [
             'kind' => $data['kind'] ?? 'error',
             'page' => $page,
             'source' => self::pathOnly($data['source'] ?? null),
             'line' => $data['line'] ?? null,
             'column' => $data['column'] ?? null,
-            'stack' => isset($data['stack']) ? Str::limit($data['stack'], 2000) : null,
+            'stack' => isset($data['stack']) ? Str::limit(self::clean($data['stack']), 2000) : null,
             'user_id' => $request->user()?->getKey(),
             'agent' => Str::limit((string) $request->userAgent(), 200),
         ]);
 
         return response()->noContent();
+    }
+
+    /**
+     * An error's own words without what a link or a form put in them: "Failed
+     * to load img: https://x/photo?signature=abc" keeps the address, not the
+     * signature. A stack's line and column (":12:5") stay.
+     */
+    public static function clean(string $text): string
+    {
+        $end = '(?=(?::\d+){0,2}(?:[\s"\'<>(),]|$))';
+        $text = preg_replace('~(https?://[^\s?#"\'<>()]+)[?#][^\s"\'<>()]*?'.$end.'~i', '$1', $text) ?? '';
+        $text = preg_replace('~\?[\w.%\[\]-]+=[^\s"\'<>()]*?'.$end.'~', '', $text) ?? '';
+
+        return preg_replace('/[\w.+%-]+(?:@|%40)[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/i', '[email]', $text) ?? '';
     }
 
     /** "https://x/fan/bookings/9?token=abc#y" → "/fan/bookings/9". */

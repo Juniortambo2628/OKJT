@@ -1,5 +1,20 @@
 # Upgrading
 
+## 0.67 → 0.68 (laravel-kit only)
+
+`composer require okjt/laravel-kit:^0.68`. The npm packages are unchanged, and so is every page.
+
+- **Browser error reports lose more on the way in.** `ClientErrorController` already kept a page's path only.
+  Now web addresses *inside* an error's words and stack lose their query string as well ("Failed to load img:
+  …?signature=…"), and email addresses become `[email]`. Nothing to do.
+- **A project's own `jobs` table is backed up.** The kit left `jobs` out of every backup, as the queue's. It
+  now leaves out the queue's tables by the names in `config/queue.php`, so Mkreativity, whose `jobs` are its
+  workspaces and whose queue is `queue_jobs`, keeps them. The health page's "Background jobs" check reads the
+  same name. A project that lists `skipped_tables` itself still has its list used.
+- **`okjt.backups.file_mode`** (`0600`): only the account the app runs as may read a backup file. `null`, as before.
+- **`okjt.health.backup_hours`** (26 for a nightly backup): a "Backups" check on the health page. It fails when
+  the newest `backups:create --label=scheduled` is older than that. `null`, no such check.
+
 ## 0.66 → 0.67 (ui 0.24.0, site 0.20.3, dashboard 0.40.0)
 
 `npm i @okjt/ui@^0.24.0 @okjt/site@^0.20.3 @okjt/dashboard@^0.40.0`, together, so there is one copy of ui,
