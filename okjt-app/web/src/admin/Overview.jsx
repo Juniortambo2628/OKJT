@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { BookOpen, Briefcase, Globe, Inbox, ListOrdered, TrendingUp } from 'lucide-react';
 import { AdminRecordTable, EmptyState, QueryError, useRowSelection } from '@okjt/dashboard';
-import { Badge } from '@okjt/ui';
+import { Badge, formatDay } from '@okjt/ui';
 import api, { unwrap } from '../lib/api';
 import { useAdminUser } from './auth';
 import { Page, Rows } from './parts';
@@ -34,6 +34,7 @@ export default function Overview() {
   const requests = useQuery({ queryKey: ['admin', '/consultation-requests'], queryFn: list('/consultation-requests') });
   const projects = useQuery({ queryKey: ['admin', '/projects'], queryFn: list('/projects') });
   const a = analytics.data;
+  const views = a?.views_over_time ?? [];
   const latest = (requests.data ?? []).slice(0, 8);
   const fresh = (requests.data ?? []).filter((r) => r.status === 'pending');
   const pick = useRowSelection(latest, (r) => ({
@@ -48,11 +49,11 @@ export default function Overview() {
       sectionsTitle="Overview"
       breadcrumb="Overview"
       description="What visitors see and what they send, at a glance."
-      stats={[
-        { label: 'Views this week', value: a?.week_views ?? '—' },
-        { label: 'Visitors, 30 days', value: a?.unique_visitors ?? '—' },
-        { label: 'New enquiries', value: requests.data ? fresh.length : '—' },
-        { label: 'Live projects', value: projects.data ? projects.data.filter((p) => p.is_active).length : '—' },
+      figures={[
+        { label: 'Views this week', value: a?.week_views ?? '—', chart: views.length > 1 ? { kind: 'bars', values: views.map((p) => p.views), labels: views.map((p) => formatDay(p.date, { year: false })) } : undefined, contrast: true },
+        { label: 'New enquiries', value: requests.data ? fresh.length : '—', hint: requests.data ? `of ${requests.data.length} so far` : undefined },
+        { label: 'Visitors, 30 days', value: a?.unique_visitors ?? '—', hint: a ? `${a.month_views} views` : undefined },
+        { label: 'Live projects', value: projects.data ? projects.data.filter((p) => p.is_active).length : '—', hint: projects.data ? `of ${projects.data.length} in all` : undefined },
       ]}
       onSectionChange={pick.clear}
       selection={pick.selection}
