@@ -240,6 +240,12 @@ function resolveTone(tone = 'stone') {
  * colours there, and the dialog's.
  */
 export function dialogColors(config) {
+  const always = Boolean(config.theme.dialog);
+  return colorPlaces(config).filter(({ page }) => always || !isForLight(page.ink));
+}
+
+/** Every place the theme sets colours (page, other mode, dashboard), with the page's there and a dialog's. */
+function colorPlaces(config) {
   const { theme, colorMode } = defineConfig(config);
   const own = theme.dialog?.colors ?? {};
   const plain = (colors) => ({ ...colors, tone: resolveTone(colors.tone) });
@@ -262,7 +268,7 @@ export function dialogColors(config) {
 
   const places = [];
   const add = (where, selectors, page, colors) => {
-    if (theme.dialog || !isForLight(page.ink)) places.push({ where, selectors, page: plain(page), colors });
+    places.push({ where, selectors, page: plain(page), colors });
   };
   const at = (mode) => `:root[${COLOR_MODE_ATTRIBUTE}="${mode}"]`;
   const system = (mode) => `@media (prefers-color-scheme: ${mode})`;
@@ -310,6 +316,20 @@ function dialogLines(config) {
     }
   }
   return lines;
+}
+
+/**
+ * The kit's shadows are the ink's colour, which on dark colours is a pale glow.
+ * There they are black instead. :where(), so a project's own --okjt-shadow on :root wins.
+ */
+function shadowLines(config) {
+  const places = colorPlaces(config).map((place) => ({ ...place, dark: !isForLight(place.page.ink) }));
+  if (!places.some((place) => place.dark)) return [];
+  return places.flatMap(({ selectors, dark }) => selectors.flatMap((entry) => {
+    const [media, selector] = Array.isArray(entry) ? entry : [null, entry];
+    const rule = `:where(${selector}) { --okjt-shadow: ${dark ? '#000000' : 'initial'}; }`;
+    return [media ? `${media} { ${rule} }` : rule];
+  })).concat('');
 }
 
 /**
@@ -379,6 +399,6 @@ export function compileTheme(config) {
       }
     }
   }
-  lines.push(...dialogLines(config));
+  lines.push(...shadowLines(config), ...dialogLines(config));
   return lines.join('\n');
 }

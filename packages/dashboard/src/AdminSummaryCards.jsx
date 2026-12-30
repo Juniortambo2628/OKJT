@@ -142,6 +142,9 @@ function BoldSummaryCards({ cards = [], columns, stackOnPhones = false }) {
   );
 }
 
+// The theme's green, darkened or lightened by its ink, so it reads on a light card and on a dark one.
+const GOOD = 'text-[color:color-mix(in_srgb,var(--color-positive)_75%,var(--color-ink))]';
+
 /**
  * One large figure. With `onClick` the card is a button (e.g. it applies a
  * filter) and `active` marks it pressed. `compact` suits rows of five or six:
@@ -150,7 +153,7 @@ function BoldSummaryCards({ cards = [], columns, stackOnPhones = false }) {
 export function BoldStatCard({ icon, label, value, trend, hint, onClick, active = false, compact = false }) {
   const up = trend > 0;
   const down = trend < 0;
-  const trendColor = up ? 'text-emerald-300' : down ? 'text-accent-dark' : 'text-tone-500';
+  const trendColor = up ? GOOD : down ? 'text-accent-dark' : 'text-tone-500';
 
   const Tag = onClick ? 'button' : 'div';
   const interactive = onClick ? 'w-full text-left transition hover:border-accent-dark/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong/60' : '';

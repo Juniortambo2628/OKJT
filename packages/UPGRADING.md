@@ -1,5 +1,16 @@
 # Upgrading
 
+## 0.65 → 0.65.1 (ui 0.23.1, site 0.20.2, dashboard 0.38.4)
+
+`npm i @okjt/ui@^0.23.1 @okjt/site@^0.20.2 @okjt/dashboard@^0.38.4`, together, so there is one copy of ui,
+then `npx okjt-theme`. site only takes the new ui; laravel-kit is unchanged. Three fixes, no options:
+
+- **Shadows in dark mode** are black, in place of a pale glow in the ink's colour. This is every kit shadow
+  that uses `--okjt-shadow`: photo cards, frames, the pricing card, the toolbar. A project's own
+  `--okjt-shadow` on `:root` still wins, and can now go if it only set black for dark colours.
+- **`StatCard`** is the theme's `surface`, not always white.
+- **A good trend** on a bold summary card is the theme's `positive` mixed with its ink, not a fixed pale green.
+
 ## 0.57 → 0.57.1 (ui 0.17.1, site 0.18.1, dashboard 0.36.1)
 
 `npm i @okjt/ui@^0.17.1 @okjt/site@^0.18.1 @okjt/dashboard@^0.36.1`, together. laravel-kit is
