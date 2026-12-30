@@ -1,29 +1,10 @@
-import React from 'react';
-import { TrendingUp } from 'lucide-react';
+import SummaryCardBody from './SummaryCardBody.js';
 
-export default function StatCard({ icon, label, value, color }) {
-    return (
-        <div 
-            className="p-6 rounded-2xl ring-1 ring-inset ring-tone-100 transition-all hover:scale-[1.02]"
-            style={{ 
-              background: 'white',
-            }}
-        >
-            <div className="flex items-center justify-between mb-4">
-              <div 
-                className="w-12 h-12 rounded-xl flex items-center justify-center"
-                style={{ background: `${color}15` }}
-              >
-                {React.cloneElement(icon, { style: { color } })}
-              </div>
-              <TrendingUp className="w-5 h-5 text-positive" />
-            </div>
-            <p className="text-3xl font-semibold mb-1 text-body">
-              {value}
-            </p>
-            <p className="text-sm text-muted">
-              {label}
-            </p>
-        </div>
-    );
+/** One figure on a card of its own, laid out as on AdminSummaryCards. It has no icon: `icon` and `color` from before are left out. */
+export default function StatCard({ label, value, hint, trend, trendLabel, goodWhen, format, chart, countUp }) {
+  return (
+    <div className="rounded-2xl bg-surface p-6 ring-1 ring-inset ring-tone-100 transition-all hover:scale-[1.02]">
+      <SummaryCardBody {...{ label, value, hint, trend, trendLabel, goodWhen, format, chart, countUp }} figure="text-3xl" />
+    </div>
+  );
 }

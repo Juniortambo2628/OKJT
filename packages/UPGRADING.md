@@ -1,5 +1,17 @@
 # Upgrading
 
+## 0.65 → 0.66 (dashboard 0.39.0)
+
+`npm i @okjt/dashboard@^0.39.0`. ui, site and laravel-kit are unchanged. **This changes how every summary
+card looks**, asked for by Kevin on 30 December 2026: the icon took up room the figure needed.
+
+- **`AdminSummaryCards` (plain and bold) and `StatCard` have no icon.** The label and trend share the top
+  line, then the figure, the hint and the chart. A long amount wraps on a phone in place of being cut off.
+- **Nothing to do.** `icon` and `color` on a card are ignored, so they can be deleted from the page.
+- `trend`, `trendLabel` and `goodWhen` now also work on plain cards and `StatCard`. A plain card that was
+  already given a `trend` starts to show it.
+- Visual tests that hold a picture of these cards need new pictures.
+
 ## 0.58 → 0.59 (dashboard 0.37.0)
 
 `npm i @okjt/dashboard@^0.37.0`, with ui 0.18.0 from 0.58. site and laravel-kit are unchanged. Nothing

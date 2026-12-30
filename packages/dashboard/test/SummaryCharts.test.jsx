@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { act, render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { AdminSummaryCards, DashboardProvider, MiniChart } from '../dist/index.js'
+import { AdminSummaryCards, DashboardProvider, MiniChart, StatCard } from '../dist/index.js'
 
 const show = (ui) => render(<MemoryRouter><DashboardProvider dashboard={{}}>{ui}</DashboardProvider></MemoryRouter>)
 const money = (n) => `KES ${n.toLocaleString('en-US')}`
@@ -45,18 +45,25 @@ describe('AdminSummaryCards: charts, periods and trends', () => {
     expect(screen.getByRole('img', { name: /^Expenses: 3 points, KES 1 to KES 3/ })).toBeInTheDocument()
   })
 
-  it.each(['plain', 'bold'])('has no icon beside a chart, and puts the trend on the label’s line (%s)', (variant) => {
+  it.each(['plain', 'bold'])('has no icon, with a chart or without, and puts the trend on the label’s line (%s)', (variant) => {
     const Icon = () => <svg data-testid="icon" />
-    const cards = [{ ...card, icon: Icon, trend: -8, goodWhen: 'down', trendLabel: 'vs. last week', chart: { values: [1, 2, 3] } }]
-    const { unmount } = show(<AdminSummaryCards variant={variant} cards={cards} />)
+    for (const chart of [undefined, { values: [1, 2, 3] }]) {
+      const cards = [{ ...card, icon: Icon, color: '#A67B5B', trend: -8, goodWhen: 'down', trendLabel: 'vs. last week', chart }]
+      const { unmount } = show(<AdminSummaryCards variant={variant} cards={cards} />)
+      expect(screen.queryByTestId('icon')).toBeNull()
+      const trend = screen.getByText('8%')
+      expect(trend.closest('div')).toContainElement(screen.getByText('Expenses'))
+      expect(trend.className).toMatch(/--color-positive/)
+      unmount()
+    }
+  })
+
+  it('StatCard has the same layout: no icon, on the theme’s surface', () => {
+    const { container } = show(<StatCard icon={<svg data-testid="icon" />} label="Guests" value={248} trend={4} color="#8B5E3C" />)
+    expect(container.firstChild).toHaveClass('bg-surface')
+    expect(container.firstChild.style.background).toBe('')
     expect(screen.queryByTestId('icon')).toBeNull()
-    const trend = screen.getByText('8%')
-    expect(trend.closest('div')).toContainElement(screen.getByText('Expenses'))
-    expect(trend.className).toMatch(/--color-positive/)
-    expect(screen.getByText('vs. last week')).toBeInTheDocument()
-    unmount()
-    show(<AdminSummaryCards variant={variant} cards={[{ ...card, icon: Icon }]} />)
-    expect(screen.getByTestId('icon')).toBeInTheDocument()
+    expect(screen.getByText('4%').closest('div')).toContainElement(screen.getByText('Guests'))
   })
 
   it.each(['plain', 'bold'])('has no chart, switch or extra wrapper unless asked (%s)', (variant) => {
@@ -84,7 +91,7 @@ describe('AdminSummaryCards: charts, periods and trends', () => {
     unmount()
     show(<AdminSummaryCards variant="bold" cards={[{ ...card, trend: -12, trendLabel: 'vs. last week', goodWhen: 'down' }]} />)
     expect(screen.getByText('vs. last week')).toBeInTheDocument()
-    expect(colour()).toMatch(/text-emerald-300/)
+    expect(colour()).toMatch(/--color-positive/)
   })
 })
 
