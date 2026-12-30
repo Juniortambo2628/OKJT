@@ -117,7 +117,7 @@ describe('SegmentedControl, sliding', () => {
 
   it('moves the same fill to the next choice, so it can glide there', () => {
     place(80)
-    const { container } = render(<Controlled sliding />)
+    const { container } = render(<Controlled />)
     const first = fill(container)
     expect(first).toHaveStyle({ left: '0px', width: '80px' })
     expect(first).toHaveAttribute('aria-hidden', 'true')
@@ -129,13 +129,13 @@ describe('SegmentedControl, sliding', () => {
 
   it('moves at once for people who ask for less motion', () => {
     place(80)
-    const { container } = render(<Controlled sliding />)
+    const { container } = render(<Controlled />)
     expect(fill(container)).toHaveClass('motion-reduce:transition-none')
   })
 
   it('keeps the arrow keys', () => {
     place(80)
-    const { container } = render(<Controlled sliding />)
+    const { container } = render(<Controlled />)
     fireEvent.keyDown(screen.getByRole('radio', { name: 'Keep' }), { key: 'ArrowRight' })
     expect(screen.getByRole('radio', { name: 'Use New' })).toHaveFocus()
     expect(fill(container)).toHaveStyle({ left: '80px' })
@@ -143,18 +143,24 @@ describe('SegmentedControl, sliding', () => {
 
   it('leaves the chosen option its own fill while there is nothing to measure, and when none is chosen draws no fill', () => {
     place(0)
-    const { container, rerender } = render(<Controlled sliding />)
+    const { container, rerender } = render(<Controlled />)
     expect(fill(container)).toBeNull()
     expect(screen.getByRole('radio', { name: 'Keep' })).not.toHaveStyle({ boxShadow: 'none' })
     place(80)
-    rerender(<SegmentedControl sliding options={options} value={null} onChange={() => {}} />)
+    rerender(<SegmentedControl options={options} value={null} onChange={() => {}} />)
     expect(fill(container)).toBeNull()
   })
 
-  it('draws no fill of its own without `sliding`', () => {
+  it('is separate buttons with `sliding={false}`', () => {
     place(80)
-    const { container } = render(<Controlled />)
+    const { container } = render(<Controlled sliding={false} />)
     expect(fill(container)).toBeNull()
     expect(screen.getByRole('radiogroup').className).toBe('inline-flex gap-1.5')
+  })
+
+  it('is separate buttons where the group may wrap, since one track cannot hold two rows', () => {
+    place(80)
+    const { container } = render(<SegmentedControl className="flex-wrap gap-2" options={options} value="keep" onChange={() => {}} />)
+    expect(fill(container)).toBeNull()
   })
 })

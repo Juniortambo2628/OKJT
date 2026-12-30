@@ -97,7 +97,7 @@ export default function Expenses() {
 | `MiniChart` | The small line or bars under a figure, on its own |
 | `AdminRecordTable`, `useRowSelection` | A compact table that always fits (`dropColumns`: with room for the names); a picked row's actions go on the toolbar |
 | `AdminFloatingToolbar`, `AdminToolbarSearch`, `AdminToolbarFilters`, `countActiveFilters` | The toolbar and its parts |
-| `SidePanelAside`, `SidePanelMobileBar`, `SidePanelNav` | The side panel: sections, tools, lists; chips and a sheet on phones |
+| `SidePanelAside`, `SidePanelMobileBar`, `SidePanelNav` | The side panel: sections, tools, lists; chips and a sheet on phones. In the opposite colours, dark on a light dashboard and light on a dark one; `contrast: false` on a panel (or in `componentDefaults.SidePanel`) makes it a card like the others |
 | `AdminListPanel`, `AdminPagination`, `pageWindow`, `AdminBulkActions` | Lists, paging, actions on a selection |
 | `AdminSectionCard`, `useSection` | The one-card workspace: a card whose body alone scrolls, and the section in the address (`?section=`). `AdminPageLayout`'s `sections` builds both and the switcher |
 | `AdminToolbarPicker` | A page's main choice (a team, a day) on the floating toolbar: AdminPageLayout's `picker` |

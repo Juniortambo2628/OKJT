@@ -21,6 +21,10 @@ describe('glass.css (lifted from Mkreativity)', () => {
     expect(document.querySelector('[data-section-card]').matches(selectors[2])).toBe(true)
     document.documentElement.classList.remove('admin-theme')
   })
+  it('leaves cards the soft shadow, and a chosen figure card its ring', () => {
+    const card = /\.okjt-panel\[class~="bg-surface"\] \{([^}]*)\}/.exec(css)[1]
+    expect(card).toMatch(/box-shadow: var\(--tw-ring-shadow[^;]*var\(--okjt-card-shadow/)
+  })
   it('menus and lists that open over the page are solid, cards stay glass', () => {
     const solid = [...css.matchAll(/^(\.admin-theme [^{]+)\{/gm)].map((m) => m[1].trim())[1]
     document.documentElement.classList.add('admin-theme')

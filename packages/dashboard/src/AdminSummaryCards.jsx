@@ -34,7 +34,7 @@ const gridColumns = {
  * @param {number} [columns=4] - Number of columns on large screens (1-6)
  * @param {object} [period] - { value, options: [{ value, label }], onChange, label? }: a switch over the
  *   cards for the time they cover (plain and bold). The page gives the cards their new figures.
- * @param {boolean} [countUp] - A figure given as a number counts to its new value (0.6 s; at once for
+ * @param {boolean} [countUp=true] - A figure given as a number counts to its new value (0.6 s; at once for
  *   people who ask for less motion)
  *
  * variant="bold" (or componentDefaults.SummaryCards): larger cards and figures.
@@ -55,7 +55,7 @@ export default function AdminSummaryCards(ownProps) {
   return (
     <div className="space-y-3">
       <div className="flex sm:justify-end">
-        <SegmentedControl sliding size="sm" options={period.options} value={period.value} onChange={period.onChange} aria-label={period.label || 'Period'} />
+        <SegmentedControl size="sm" options={period.options} value={period.value} onChange={period.onChange} aria-label={period.label || 'Period'} />
       </div>
       {cards}
     </div>
@@ -87,7 +87,7 @@ function Stats({ cards = [] }) {
   );
 }
 
-function PlainSummaryCards({ cards = [], columns = 4, countUp = false }) {
+function PlainSummaryCards({ cards = [], columns = 4, countUp = true }) {
   if (!cards.length) return null;
 
   const gridCols = gridColumns[columns] || gridColumns[4];
@@ -128,7 +128,7 @@ const boldColumns = {
   6: 'grid-cols-2 md:grid-cols-3 xl:grid-cols-6',
 };
 
-function BoldSummaryCards({ cards = [], columns, stackOnPhones = false, countUp = false }) {
+function BoldSummaryCards({ cards = [], columns, stackOnPhones = false, countUp = true }) {
   if (!cards.length) return null;
   let cols = boldColumns[columns ?? Math.min(cards.length, 4)] || boldColumns[4];
   const compact = (columns ?? cards.length) >= 5;

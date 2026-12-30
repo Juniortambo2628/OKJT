@@ -91,7 +91,7 @@ test('colorScheme alone is written on :root, and as the head meta tag', () => {
 });
 
 test('theme.dark follows the device, and a visitor choice (data-theme) wins either way', () => {
-  const css = compileTheme({ theme: { colors, dark: { colors: { paper: '#0b0b0b', tone: 'zinc' } } } });
+  const css = compileTheme({ theme: { colors, cards: 'flat', dark: { colors: { paper: '#0b0b0b', tone: 'zinc' } } } });
   const [, root] = css.split('}\n\n:root {');
   assert.match(root, /^\n  color-scheme: only light;\n  --okjt-color-mode: light;\n\}/, 'the light colours say only light, so the browser keeps them');
   const system = /@media \(prefers-color-scheme: dark\) \{\n {2}:root:not\(\[data-theme="light"\]\) \{([^}]*)\}/.exec(css);
@@ -187,7 +187,7 @@ const dark = { ...colors, ink: '#ffffff', body: '#eeeeee', surface: '#111111', a
 const block = (css, selector) => css.split(`${selector} {`)[1]?.split('}')[0] ?? '';
 
 test('a light theme writes nothing for dialogs: they are light already', () => {
-  assert.doesNotMatch(compileTheme({ theme: { colors } }), /okjt-dialog/);
+  assert.doesNotMatch(compileTheme({ theme: { colors, cards: 'flat', drawings: false } }), /okjt-dialog/);
 });
 
 test('a dark theme gives its dialogs light colours, its own accent darkened until it reads', () => {

@@ -1,5 +1,49 @@
 # Upgrading
 
+## 0.69 → 0.70 (ui 0.26.0, site 0.20.5, dashboard 0.42.0)
+
+`npm i @okjt/ui@^0.26.0 @okjt/site@^0.20.5 @okjt/dashboard@^0.42.0`, together, so there is one copy of ui,
+then `npx okjt-theme`, which writes the drawings. site only takes the new ui; laravel-kit is unchanged.
+**This changes how a dashboard looks**, asked for by Kevin on 30 December 2026.
+
+| On by default now | To keep the old look |
+|---|---|
+| The side panel is in the opposite colours, folded away too: dark on a light dashboard, light on a dark one | `contrast: false` on a `panel`, or once for all in `componentDefaults.SidePanel` |
+| A drawing in the accent on side panels (at the foot) and dialogs (beside the title) | `theme.drawings: false` |
+
+- **Delete** a project's own version: `panel-look.css` and `useContrastPanel` in Najenga, Naoa and TenaFi. Keep
+  their rules that give `.okjt-contrast` the colours the project changes in its own CSS (greys, status tints).
+- **Check what a panel holds** in both modes: write it with the theme's names (`text-ink`, `bg-contrast/5`), not
+  `text-white`. A project with one mode has its quiet words made from its colours: if `text-tone-400` is hard to
+  read, set it after the theme, `.okjt-contrast { --color-tone-400: …; }`.
+- The drawing is quieter behind a panel that is one long list (`content` without `items`). Its colour is
+  `--okjt-drawing`, and it isn't printed. On phones the panel's row and sheet are as they were.
+- Visual tests that hold a picture of a side panel or a dialog need new pictures.
+
+## 0.68 → 0.69 (ui 0.25.0, site 0.20.4, dashboard 0.41.0)
+
+`npm i @okjt/ui@^0.25.0 @okjt/site@^0.20.4 @okjt/dashboard@^0.41.0`, together, so there is one copy of ui,
+then `npx okjt-theme`, which writes the cards' look. site only takes the new ui; laravel-kit is unchanged.
+**This changes how a project looks**, asked for by Kevin on 30 December 2026: the looks from 0.58 to 0.65 are
+on unless a project turns them off.
+
+| On by default now | To keep the old look |
+|---|---|
+| Soft cards: a faint shadow in the theme's colours; in dark mode a slightly lighter card with a thin edge | `theme.cards: 'flat'` |
+| `SegmentedControl` slides: one shared track, its fill glides to the next choice | `sliding={false}` |
+| Summary cards count to a new figure (when `value` is a number) | `countUp={false}`, or once for all in `componentDefaults.SummaryCards` |
+| `ArtCard`'s drawing drifts under a pointer | `drift={false}` |
+
+- **Delete** `cards: 'soft'`, `sliding`, `countUp` and `drift` where a project set them, and any rule of its own
+  that gave `.okjt-panel` its shadow back on the glass: `glass.css` keeps the soft shadow now, and the ring of a
+  chosen summary card, which it used to take away.
+- A `SegmentedControl` whose `className` has `flex-wrap` stays separate buttons, since one track can't hold two
+  rows. A `gap-*` meant for separate buttons can go.
+- **Charts need a page's own numbers**, so they can't come by themselves: give a card
+  `chart={{ values, labels, kind }}`, and one card on the page `contrast`. The same goes for `Meter` (a budget),
+  and `seed` on a photo card that may have no photo.
+- Visual tests that hold a picture of cards or choices need new pictures.
+
 ## 0.67 → 0.68 (laravel-kit only)
 
 `composer require okjt/laravel-kit:^0.68`. The npm packages are unchanged, and so is every page.

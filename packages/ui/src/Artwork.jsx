@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { contourPaths } from './contours.js';
 
 // Drawn on a 440 × 240 sheet, the drawing to the right so words have the left.
 const WIDTH = 440;
@@ -43,19 +44,7 @@ function Ribbon() {
   );
 }
 
-const POINTS = 40;
-const RINGS = Array.from({ length: 12 }, (_, n) => {
-  const i = n + 1;
-  const at = (a) => {
-    const turn = (a / POINTS) * 2 * Math.PI;
-    const r = i * 17 * (1 + 0.16 * Math.sin(3 * turn + i * 0.22) + 0.1 * Math.cos(2 * turn - i * 0.3));
-    return [365 + r * Math.cos(turn), 120 + r * 0.85 * Math.sin(turn)];
-  };
-  // Smooth through the midpoints between neighbours.
-  const mid = (a) => at(a).map((v, k) => round((v + at(a + 1)[k]) / 2));
-  const curves = Array.from({ length: POINTS }, (__, a) => `Q${at(a + 1).map(round).join(' ')} ${mid(a + 1).join(' ')}`);
-  return { d: `M${mid(0).join(' ')}${curves.join('')}Z`, major: i % 4 === 0, opacity: round((0.85 - i * 0.055) * 100) / 100 };
-});
+const RINGS = contourPaths();
 
 /** Lines of equal height, as on a map. */
 function Contours() {

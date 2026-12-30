@@ -37,7 +37,8 @@ function useCounted(value, on) {
 export default function Figure({ value, format, countUp = false }) {
   const counted = useCounted(value, countUp);
   const write = (v) => (isNumber(v) && format ? format(v) : v);
-  if (!countUp || !isNumber(value)) return write(value);
+  // Two texts only on the way there; then it is the figure and nothing else.
+  if (!countUp || !isNumber(value) || counted === value) return write(value);
   return (
     <span className="relative tabular-nums">
       <span aria-hidden="true">{write(counted)}</span>

@@ -50,9 +50,10 @@ function useBox(refs, index, on) {
  * @param {function} onChange  - (value) => void
  * @param {'sm'|'md'} [size='md']
  * @param {boolean}  [fullWidth] - stretch the options to share the width equally
- * @param {boolean}  [sliding] - the options share one outlined track, and the
+ * @param {boolean}  [sliding=true] - the options share one outlined track, and the
  *                               selected one's fill glides to the next choice
- *                               (at once for people who ask for less motion)
+ *                               (at once for people who ask for less motion).
+ *                               `false`: separate buttons, as is a group whose className lets it wrap
  * @param {string}   [aria-label]
  * @param {string}   [className] - layout classes for the group (a gap-* here
  *                               replaces the default gap)
@@ -63,8 +64,9 @@ export default function SegmentedControl({
   onChange,
   size = 'md',
   fullWidth = false,
-  sliding = false,
   className = '',
+  // One track can't hold two rows.
+  sliding = !/(^|\s)flex-wrap(\s|$)/.test(className),
   ...props
 }) {
   const refs = useRef([]);
