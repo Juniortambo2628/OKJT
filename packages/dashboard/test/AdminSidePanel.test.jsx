@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { SidePanelAside, SidePanelMobileBar } from '../dist/index.js'
+import { DashboardProvider, SidePanelAside, SidePanelMobileBar } from '../dist/index.js'
 import { PermissionsProvider } from '@okjt/ui'
 
 function asRole(role) {
@@ -98,5 +98,33 @@ describe('side panel on mobile', () => {
   it('has no manage button when there is nothing to manage', () => {
     render(<SidePanelMobileBar panel={panelWith()} />, { wrapper: asRole('editor') })
     expect(screen.queryByRole('button', { name: /Arrange or select/ })).toBeNull()
+  })
+})
+
+describe('the panel in the opposite colours', () => {
+  const aside = () => document.querySelector('aside[data-side-panel]')
+
+  it('has them open and folded away', () => {
+    render(<SidePanelAside panel={panelWith()} />)
+    expect(aside()).toHaveClass('okjt-contrast', 'bg-surface')
+    fireEvent.click(screen.getByRole('button', { name: 'Hide Questions' }))
+    expect(aside()).toHaveAttribute('data-side-panel', 'collapsed')
+    expect(aside()).toHaveClass('okjt-contrast')
+  })
+
+  it('is a card like the others with contrast={false}, for one panel or the project', () => {
+    const { unmount } = render(<SidePanelAside panel={panelWith({ contrast: false })} />)
+    expect(aside()).not.toHaveClass('okjt-contrast')
+    unmount()
+    render(<DashboardProvider dashboard={{ componentDefaults: { SidePanel: { contrast: false } } }}><SidePanelAside panel={panelWith()} /></DashboardProvider>)
+    expect(aside()).not.toHaveClass('okjt-contrast')
+  })
+
+  it('says when it is one long list, so the drawing behind it is quieter', () => {
+    const { unmount } = render(<SidePanelAside panel={panelWith({ content: <p>Guests</p>, items: undefined })} />)
+    expect(aside()).toHaveAttribute('data-panel-list')
+    unmount()
+    render(<SidePanelAside panel={panelWith()} />)
+    expect(aside()).not.toHaveAttribute('data-panel-list')
   })
 })
