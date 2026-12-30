@@ -1,5 +1,135 @@
 # Upgrading
 
+## 0.66 → 0.67 (ui 0.24.0, site 0.20.3, dashboard 0.40.0)
+
+`npm i @okjt/ui@^0.24.0 @okjt/site@^0.20.3 @okjt/dashboard@^0.40.0`, together, so there is one copy of ui,
+then `npx okjt-theme`, which writes the new colours. site only takes the new ui; laravel-kit is unchanged.
+Nothing changes on screen until a project uses this.
+
+- **`contrast`** gives a card the opposite colours: dark on a light page, light on a dark one. On `AdminCard`,
+  `StatCard`, and a card of `AdminSummaryCards` (plain and bold):
+  `<AdminSummaryCards cards={[{ label: 'Overdue', value: 3, contrast: true }, …]} />`. Charts, trends, badges
+  and buttons inside follow. Use it for the one thing to see first; with several, none stands out.
+- The colours are the project's own from its other mode. A theme with one mode gets them made from its
+  colours, lightened or darkened until they read. To change one, after the theme:
+  `.okjt-contrast { --color-surface: …; }`.
+- The class `okjt-contrast` does the same for an element of the project's own with the kit's colour classes.
+  Not inside a dialog, which is always light.
+
+## 0.65 → 0.66 (dashboard 0.39.0)
+
+`npm i @okjt/dashboard@^0.39.0`. ui, site and laravel-kit are unchanged. **This changes how every summary
+card looks**, asked for by Kevin on 30 December 2026: the icon took up room the figure needed.
+
+- **`AdminSummaryCards` (plain and bold) and `StatCard` have no icon.** The label and trend share the top
+  line, then the figure, the hint and the chart. A long amount wraps on a phone in place of being cut off.
+- **Nothing to do.** `icon` and `color` on a card are ignored, so they can be deleted from the page.
+- `trend`, `trendLabel` and `goodWhen` now also work on plain cards and `StatCard`. A plain card that was
+  already given a `trend` starts to show it.
+- Visual tests that hold a picture of these cards need new pictures.
+
+## 0.65 → 0.65.1 (ui 0.23.1, site 0.20.2, dashboard 0.38.4)
+
+`npm i @okjt/ui@^0.23.1 @okjt/site@^0.20.2 @okjt/dashboard@^0.38.4`, together, so there is one copy of ui,
+then `npx okjt-theme`. site only takes the new ui; laravel-kit is unchanged. Three fixes, no options:
+
+- **Shadows in dark mode** are black, in place of a pale glow in the ink's colour. This is every kit shadow
+  that uses `--okjt-shadow`: photo cards, frames, the pricing card, the toolbar. A project's own
+  `--okjt-shadow` on `:root` still wins, and can now go if it only set black for dark colours.
+- **`StatCard`** is the theme's `surface`, not always white.
+- **A good trend** on a bold summary card is the theme's `positive` mixed with its ink, not a fixed pale green.
+
+## 0.64 → 0.65 (ui 0.23.0, site 0.20.1, dashboard 0.38.3)
+
+`npm i @okjt/ui@^0.23.0 @okjt/site@^0.20.1 @okjt/dashboard@^0.38.3`, together, so there is one copy of
+ui. site and dashboard only take the new ui; laravel-kit is unchanged. Nothing changes on screen until a
+project uses this.
+
+- **`drift`** on `ArtCard` (`@okjt/ui`): the drawing moves slowly under a pointer. Still on phones and for
+  people who ask for less motion.
+
+## 0.63 → 0.64 (site 0.20.0)
+
+`npm i @okjt/site@^0.20.0`. Nothing else changes, and nothing on screen until a project uses these.
+
+- **`side`** on `ImageCard`: `'left'` or `'right'` keeps the words to one side, on a shade from that side, so
+  they stay clear of what the photo shows on the other. Phones keep the words at the bottom.
+- **`shade`**: `'soft'`, `'medium'` (as today) or `'strong'`, for long text or a bright photo.
+
+## 0.62 → 0.63 (ui 0.22.0, site 0.19.0, dashboard 0.38.2)
+
+`npm i @okjt/ui@^0.22.0 @okjt/site@^0.19.0 @okjt/dashboard@^0.38.2`, together, so there is one copy of
+ui. dashboard only takes the new ui; laravel-kit is unchanged. Nothing changes on screen until a project
+passes a seed.
+
+- **`seed`** on `ImageCard` and `Photo` (`@okjt/site`): `<ImageCard image={event.photo} seed={event.id} … />`.
+  With no photo, or one that won't load, the card shows a pattern drawn from the record's id, the same each
+  time, in place of the plain gradient.
+- **`art="record"`** with `seed` on `ArtCard`, and `kind="record"` on `Artwork` (`@okjt/ui`).
+- `Artwork`'s colours can be set around it with `--okjt-art-1`, `-2` and `-3`.
+
+## 0.61 → 0.62 (ui 0.21.0, site 0.18.5, dashboard 0.38.1)
+
+`npm i @okjt/ui@^0.21.0 @okjt/site@^0.18.5 @okjt/dashboard@^0.38.1`, together, so there is one copy of
+ui. site and dashboard only take the new ui; laravel-kit is unchanged. Nothing changes on screen until a
+project uses these.
+
+- **`ArtCard`** (`@okjt/ui`): a card with a drawing beside its words. `<ArtCard as={Link} to="/plan"
+  eyebrow="Plan" title="Studio Plan" text="Renews 14 January" />`. `art` is `'ribbon'` (default) or
+  `'contours'`. With `as`, `href` or `onClick` the whole card is the link or button.
+- **`Artwork`**: the drawing alone, filling its positioned parent.
+
+## 0.60 → 0.61 (ui 0.20.0, dashboard 0.38.0, site 0.18.4)
+
+`npm i @okjt/ui@^0.20.0 @okjt/site@^0.18.4 @okjt/dashboard@^0.38.0`, together, so there is one copy of
+ui. site only takes the new ui; laravel-kit is unchanged. Nothing changes on screen until a project asks.
+
+- **`theme.cards: 'soft'`** (`okjt.config.js`, then `npx okjt-theme`): the dashboard's cards lift off the page.
+  Light colours get a soft shadow in the theme's own ink and accent; dark ones a slightly lighter card with a
+  thin line. Cards inside cards, dialogs and `glass.css` stay as they are. The class `okjt-panel` gives a
+  project's own card the same look.
+- The kit's cards now carry the class `okjt-panel`, which has no style without the option. A project that
+  keeps snapshots of the kit's markup will see it there: update those.
+
+## 0.59 → 0.60 (ui 0.19.0, site 0.18.3, dashboard 0.37.1)
+
+`npm i @okjt/ui@^0.19.0 @okjt/site@^0.18.3 @okjt/dashboard@^0.37.1`, together, so there is one copy of
+ui. site and dashboard only take the new ui; laravel-kit is unchanged. Nothing changes on screen until a
+project uses this.
+
+- **`Meter`** (`@okjt/ui`): how much of something is used and what makes it up, as one bar in parts or a
+  `variant="ring"`. `<Meter label="Budget" total={500000} rest="Left" format={formatMoney}
+  parts={[{ label: 'Paid', value }, { label: 'Due', value }]} />`. Without `total` the parts are the whole.
+  A part takes `Badge`'s tones (`ok`, `wait`, `risk`, `info`, `neutral`). The list beside it names every
+  part, so nothing rests on colour; parts past the total fill it, and the ring says "112%".
+
+## 0.58 → 0.59 (dashboard 0.37.0)
+
+`npm i @okjt/dashboard@^0.37.0`, with ui 0.18.0 from 0.58. site and laravel-kit are unchanged. Nothing
+changes on screen until a project uses one of these, all on `AdminSummaryCards` (plain and bold):
+
+- **`chart` on a card**: `{ values, kind: 'line' | 'bars', labels }`, a small chart under the figure, in place
+  of the card's icon: the label and `trend` share the top line. Oldest first; a missing month is `null`. It reads itself out in words for screen readers. `MiniChart` is the same
+  chart on its own.
+- **`period`**: `{ value, options: [{ value, label }], onChange }`, a switch over the cards for the time they
+  cover. The page gives the cards the new figures.
+- **`countUp`**: a figure counts to its new value in 0.6 seconds. Give it as a number with
+  `format: formatMoney` in place of a written string; screen readers get the new number at once, and people
+  who ask for less motion see it change at once.
+- **`trendLabel`** (bold, and any card with a chart) replaces "vs. last month", and **`goodWhen: 'down'`** gives a fall the good colour,
+  for expenses or complaints.
+
+## 0.57 → 0.58 (ui 0.18.0, site 0.18.2, dashboard 0.36.2)
+
+`npm i @okjt/ui@^0.18.0 @okjt/site@^0.18.2 @okjt/dashboard@^0.36.2`, together, so there is one copy of
+ui. site and dashboard only take the new ui; laravel-kit is unchanged. Nothing changes on screen until
+a project uses this.
+
+- **`SegmentedControl sliding`**: the options share one outlined track, and the chosen one's fill glides to
+  the next choice in 0.4 seconds in place of jumping. It follows `theme.controls` (rounded or pill), works
+  with `size`, `fullWidth` and icon-only options, and moves at once for people who ask for less motion.
+  `<SegmentedControl sliding options={…} value={…} onChange={…} />`. No new dependency.
+
 ## 0.57 → 0.57.1 (ui 0.17.1, site 0.18.1, dashboard 0.36.1)
 
 `npm i @okjt/ui@^0.17.1 @okjt/site@^0.18.1 @okjt/dashboard@^0.36.1`, together. laravel-kit is

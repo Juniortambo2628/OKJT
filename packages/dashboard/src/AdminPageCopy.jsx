@@ -80,7 +80,7 @@ export default function AdminPageCopy({ path = '/admin/page-copy', sectionLabel 
           </button>
         ))}
       </nav>
-      <div className="rounded-2xl border border-tone-100 bg-surface p-5 sm:p-6">
+      <div className="okjt-panel rounded-2xl border border-tone-100 bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className="text-lg font-medium text-ink">{name(current)}</h2>

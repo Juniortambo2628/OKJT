@@ -67,7 +67,7 @@ test('theme.dashboard overrides colours on the dashboard only', () => {
   assert.match(dashboard, /--color-surface: #141517;/);
   assert.match(dashboard, /--color-tone-500: /);
   assert.match(dashboard, /color-scheme: dark;/);
-  assert.doesNotMatch(dashboard, /--color-ink:/, 'tokens it leaves out stay as they are');
+  assert.doesNotMatch(dashboard.split('}')[0], /--color-ink:/, 'tokens it leaves out stay as they are');
   assert.throws(() => defineConfig({ theme: { colors, dashboard: { colors: { brand: '#000' } } } }), /theme.dashboard.colors has unknown brand/);
 });
 
@@ -78,7 +78,8 @@ test('type.minText sets the smallest text the kit draws; left out, nothing is wr
 });
 
 test('without colorScheme, dark or light, nothing about colour modes is written', () => {
-  const css = compileTheme({ theme: { colors } });
+  // A contrast card's own scheme is not the page's.
+  const css = compileTheme({ theme: { colors } }).replace(/:where\(:root\) \.okjt-contrast \{[^}]*\}/, '');
   assert.doesNotMatch(css, /color-scheme|data-theme|prefers-color-scheme|--okjt-color-mode/);
   assert.equal(themeHead({ theme: { colors } }), '');
 });

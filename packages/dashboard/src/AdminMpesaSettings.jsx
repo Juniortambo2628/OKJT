@@ -61,12 +61,12 @@ export default function AdminMpesaSettings({ path = '/admin/mpesa' }) {
 
   return (
     <form onSubmit={submit} className="space-y-6">
-      <div role="status" className="rounded-2xl border border-tone-100 bg-surface px-4 py-3 text-sm text-body">
+      <div role="status" className="okjt-panel rounded-2xl border border-tone-100 bg-surface px-4 py-3 text-sm text-body">
         <span className="font-semibold text-ink">{status}.</span>{' '}
         {settings.on ? 'Prompts can be sent once everything below is filled in.' : 'Nothing is sent until M-Pesa is switched on (Switches).'}
       </div>
 
-      <fieldset className="space-y-3 rounded-2xl border border-tone-100 bg-surface p-4">
+      <fieldset className="space-y-3 okjt-panel rounded-2xl border border-tone-100 bg-surface p-4">
         <legend className="px-1 text-sm font-semibold text-ink">Daraja app</legend>
         <AdminSelect label="Environment" value={form.env} onChange={set('env')}>
           <option value="sandbox">Sandbox (testing)</option>
@@ -77,7 +77,7 @@ export default function AdminMpesaSettings({ path = '/admin/mpesa' }) {
           placeholder={settings.consumer_secret_set ? 'Saved; type a new one to replace it' : ''} maxLength={255} />
       </fieldset>
 
-      <fieldset className="space-y-3 rounded-2xl border border-tone-100 bg-surface p-4">
+      <fieldset className="space-y-3 okjt-panel rounded-2xl border border-tone-100 bg-surface p-4">
         <legend className="px-1 text-sm font-semibold text-ink">Where the money goes</legend>
         <AdminSelect label="Type" value={form.type} onChange={set('type')}>
           <option value="paybill">Paybill</option>
@@ -91,7 +91,7 @@ export default function AdminMpesaSettings({ path = '/admin/mpesa' }) {
           placeholder={settings.passkey_set ? 'Saved; type a new one to replace it' : ''} maxLength={255} />
       </fieldset>
 
-      <div className="rounded-2xl border border-tone-100 bg-surface p-4 text-sm">
+      <div className="okjt-panel rounded-2xl border border-tone-100 bg-surface p-4 text-sm">
         <p className="font-semibold text-ink">Callback address</p>
         <p className="mt-1 text-soft">Each payment gets its own address under this one; nothing to set at Safaricom.</p>
         <p className="mt-2 break-all font-mono text-xs text-body">{settings.callback_url}</p>

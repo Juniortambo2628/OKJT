@@ -72,3 +72,19 @@ export function darkenToRead(color, background, min) {
   }
   return '#000000';
 }
+
+/** `part` of one colour (0 to 1) over another. */
+export function mix(color, over, part) {
+  const [a, b] = [parseHex(color), parseHex(over)];
+  return toHex(a.map((c, i) => c * part + b[i] * (1 - part)));
+}
+
+/** The colour, lightened only as far as it takes to read on a dark `background` at `min` to 1. */
+export function lightenToRead(color, background, min) {
+  if (!parseHex(color)) return color;
+  for (let part = 1; part > 0; part -= 0.02) {
+    const hex = mix(color, '#ffffff', part);
+    if (contrastRatio(hex, background) >= min) return hex;
+  }
+  return '#ffffff';
+}

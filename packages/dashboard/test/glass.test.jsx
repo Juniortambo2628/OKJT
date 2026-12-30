@@ -14,9 +14,11 @@ describe('glass.css (lifted from Mkreativity)', () => {
     document.documentElement.classList.add('admin-theme')
     render(<><AdminSectionCard title="Places">Rows</AdminSectionCard><TwoPaneDialog open title="Edit" sections={[{ id: 'a', label: 'A' }]} active="a" onSelect={() => {}} onClose={() => {}}>Form</TwoPaneDialog></>)
     const selectors = [...css.matchAll(/^(\.admin-theme [^{]+)\{/gm)].map((m) => m[1].trim())
-    expect(selectors).toHaveLength(2)
+    expect(selectors).toHaveLength(3)
     expect(document.querySelector('[data-section-card]').matches(selectors[0])).toBe(true)
     expect(screen.getByRole('dialog').matches(selectors[1])).toBe(true)
+    // With the theme's soft cards, a card is still glass.
+    expect(document.querySelector('[data-section-card]').matches(selectors[2])).toBe(true)
     document.documentElement.classList.remove('admin-theme')
   })
   it('menus and lists that open over the page are solid, cards stay glass', () => {

@@ -88,7 +88,7 @@ export default function AdminFaqs({ group, path = '/faqs' }) {
       {faqs.length > 0 && (
         <ol className="space-y-3">
           {faqs.map((faq, i) => (
-            <li key={faq.id} className="rounded-2xl border border-tone-100 bg-surface p-4">
+            <li key={faq.id} className="okjt-panel rounded-2xl border border-tone-100 bg-surface p-4">
               {editing === faq.id ? (
                 <FaqForm initial={faq} saveLabel="Save" saving={save.isPending(faq.id)} onCancel={() => setEditing(null)} onSave={(body) => save.run(faq, body)} />
               ) : (
@@ -110,7 +110,7 @@ export default function AdminFaqs({ group, path = '/faqs' }) {
         </ol>
       )}
       {editing === 'new' ? (
-        <div className="rounded-2xl border border-accent/30 bg-surface p-4">
+        <div className="okjt-panel rounded-2xl border border-accent/30 bg-surface p-4">
           <FaqForm saveLabel="Add" saving={add.pending} onCancel={() => setEditing(null)} onSave={(body) => add.run(body)} />
         </div>
       ) : faqs.length > 0 && (

@@ -80,7 +80,7 @@ export default function AdminPrivacy({ path = '/admin/privacy' }) {
         {data.retention.length === 0 ? (
           <EmptyState message="No retention rules yet. A project lists them in okjt.privacy.retention." />
         ) : (
-          <ul className="divide-y divide-tone-100 rounded-2xl border border-tone-100 bg-surface">
+          <ul className="divide-y divide-tone-100 okjt-panel rounded-2xl border border-tone-100 bg-surface">
             {data.retention.map((rule) => (
               <li key={rule.label} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3">
                 <span className="text-sm font-medium text-ink">{rule.label}</span>
@@ -106,7 +106,7 @@ export default function AdminPrivacy({ path = '/admin/privacy' }) {
         </div>
 
         {adding && (
-          <form onSubmit={submit} className="space-y-3 rounded-2xl border border-tone-100 bg-surface p-4">
+          <form onSubmit={submit} className="space-y-3 okjt-panel rounded-2xl border border-tone-100 bg-surface p-4">
             <p className="text-sm text-soft">A request that came by phone, message or letter.</p>
             <AdminInput label="Name" value={form.name} onChange={set('name')} required maxLength={120} />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -124,7 +124,7 @@ export default function AdminPrivacy({ path = '/admin/privacy' }) {
         {data.requests.length === 0 ? (
           <EmptyState message="No requests to delete data yet." />
         ) : (
-          <ul className="divide-y divide-tone-100 rounded-2xl border border-tone-100 bg-surface">
+          <ul className="divide-y divide-tone-100 okjt-panel rounded-2xl border border-tone-100 bg-surface">
             {data.requests.map((r) => (
               <li key={r.id} className="space-y-2 px-4 py-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
