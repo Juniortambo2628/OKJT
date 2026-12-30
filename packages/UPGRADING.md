@@ -1,5 +1,16 @@
 # Upgrading
 
+## 0.57 → 0.58 (ui 0.18.0, site 0.18.2, dashboard 0.36.2)
+
+`npm i @okjt/ui@^0.18.0 @okjt/site@^0.18.2 @okjt/dashboard@^0.36.2`, together, so there is one copy of
+ui. site and dashboard only take the new ui; laravel-kit is unchanged. Nothing changes on screen until
+a project uses this.
+
+- **`SegmentedControl sliding`**: the options share one outlined track, and the chosen one's fill glides to
+  the next choice in 0.4 seconds in place of jumping. It follows `theme.controls` (rounded or pill), works
+  with `size`, `fullWidth` and icon-only options, and moves at once for people who ask for less motion.
+  `<SegmentedControl sliding options={…} value={…} onChange={…} />`. No new dependency.
+
 ## 0.57 → 0.57.1 (ui 0.17.1, site 0.18.1, dashboard 0.36.1)
 
 `npm i @okjt/ui@^0.17.1 @okjt/site@^0.18.1 @okjt/dashboard@^0.36.1`, together. laravel-kit is
