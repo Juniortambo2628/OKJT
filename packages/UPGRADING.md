@@ -1,5 +1,14 @@
 # Upgrading
 
+## 0.64 → 0.65 (ui 0.23.0, site 0.20.1, dashboard 0.38.3)
+
+`npm i @okjt/ui@^0.23.0 @okjt/site@^0.20.1 @okjt/dashboard@^0.38.3`, together, so there is one copy of
+ui. site and dashboard only take the new ui; laravel-kit is unchanged. Nothing changes on screen until a
+project uses this.
+
+- **`drift`** on `ArtCard` (`@okjt/ui`): the drawing moves slowly under a pointer. Still on phones and for
+  people who ask for less motion.
+
 ## 0.62 → 0.63 (ui 0.22.0, site 0.19.0, dashboard 0.38.2)
 
 `npm i @okjt/ui@^0.22.0 @okjt/site@^0.19.0 @okjt/dashboard@^0.38.2`, together, so there is one copy of

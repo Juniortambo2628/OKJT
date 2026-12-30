@@ -73,4 +73,14 @@ describe('ArtCard', () => {
     expect(screen.getByRole('button')).toHaveAttribute('type', 'button');
     expect(container.querySelector('button :is(h3, p, div)')).toBeNull();
   });
+
+  it('stays still unless asked to drift, and then only where motion is welcome', () => {
+    const still = render(<ArtCard title="Studio Plan" />).container;
+    expect(still.innerHTML).not.toMatch(/group|transition|hover/);
+    const { container } = render(<ArtCard drift title="Studio Plan" />);
+    expect(container.firstChild).toHaveClass('group/art');
+    const moves = container.querySelector('svg').getAttribute('class').split(' ').filter((c) => /transition|duration|hover|ease/.test(c));
+    expect(moves.length).toBeGreaterThan(3);
+    moves.forEach((c) => expect(c).toMatch(/^motion-safe:/));
+  });
 });
