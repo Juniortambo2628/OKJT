@@ -1,3 +1,4 @@
+import { drawings } from './contours.js';
 import { darkenToRead, isForLight, lightenToRead, mix, parseHex, toHex } from './colors.js';
 import { RAMPS } from './ramps.js';
 
@@ -466,6 +467,9 @@ export function compileTheme(config) {
   const lifted = theme.cards !== 'flat';
   const soft = lifted ? (own) => softCardLines({ ...theme.colors, ...own }) : () => [];
   if (lifted) lines.push(':root {', ...soft(), '}', '', SOFT_CARDS, '');
+
+  // A drawing on side panels and dialogs; theme.drawings: false leaves them plain.
+  if (theme.drawings !== false) lines.push(drawings(), '');
 
   // theme.colorScheme with no second mode: the page's scheme, as set.
   if (theme.colorScheme && !colorMode) lines.push(':root {', `  color-scheme: ${theme.colorScheme};`, '}', '');
