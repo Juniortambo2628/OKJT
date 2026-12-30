@@ -1,5 +1,17 @@
 # Upgrading
 
+## 0.59 → 0.60 (ui 0.19.0, site 0.18.3, dashboard 0.37.1)
+
+`npm i @okjt/ui@^0.19.0 @okjt/site@^0.18.3 @okjt/dashboard@^0.37.1`, together, so there is one copy of
+ui. site and dashboard only take the new ui; laravel-kit is unchanged. Nothing changes on screen until a
+project uses this.
+
+- **`Meter`** (`@okjt/ui`): how much of something is used and what makes it up, as one bar in parts or a
+  `variant="ring"`. `<Meter label="Budget" total={500000} rest="Left" format={formatMoney}
+  parts={[{ label: 'Paid', value }, { label: 'Due', value }]} />`. Without `total` the parts are the whole.
+  A part takes `Badge`'s tones (`ok`, `wait`, `risk`, `info`, `neutral`). The list beside it names every
+  part, so nothing rests on colour; parts past the total fill it, and the ring says "112%".
+
 ## 0.57 → 0.57.1 (ui 0.17.1, site 0.18.1, dashboard 0.36.1)
 
 `npm i @okjt/ui@^0.17.1 @okjt/site@^0.18.1 @okjt/dashboard@^0.36.1`, together. laravel-kit is
