@@ -67,6 +67,38 @@ project uses this.
   A part takes `Badge`'s tones (`ok`, `wait`, `risk`, `info`, `neutral`). The list beside it names every
   part, so nothing rests on colour; parts past the total fill it, and the ring says "112%".
 
+## 0.64 → 0.65 (ui 0.23.0, site 0.20.1, dashboard 0.38.3)
+
+`npm i @okjt/ui@^0.23.0 @okjt/site@^0.20.1 @okjt/dashboard@^0.38.3`, together, so there is one copy of
+ui. site and dashboard only take the new ui; laravel-kit is unchanged. Nothing changes on screen until a
+project uses this.
+
+- **`drift`** on `ArtCard` (`@okjt/ui`): the drawing moves slowly under a pointer. Still on phones and for
+  people who ask for less motion.
+
+## 0.62 → 0.63 (ui 0.22.0, site 0.19.0, dashboard 0.38.2)
+
+`npm i @okjt/ui@^0.22.0 @okjt/site@^0.19.0 @okjt/dashboard@^0.38.2`, together, so there is one copy of
+ui. dashboard only takes the new ui; laravel-kit is unchanged. Nothing changes on screen until a project
+passes a seed.
+
+- **`seed`** on `ImageCard` and `Photo` (`@okjt/site`): `<ImageCard image={event.photo} seed={event.id} … />`.
+  With no photo, or one that won't load, the card shows a pattern drawn from the record's id, the same each
+  time, in place of the plain gradient.
+- **`art="record"`** with `seed` on `ArtCard`, and `kind="record"` on `Artwork` (`@okjt/ui`).
+- `Artwork`'s colours can be set around it with `--okjt-art-1`, `-2` and `-3`.
+
+## 0.61 → 0.62 (ui 0.21.0, site 0.18.5, dashboard 0.38.1)
+
+`npm i @okjt/ui@^0.21.0 @okjt/site@^0.18.5 @okjt/dashboard@^0.38.1`, together, so there is one copy of
+ui. site and dashboard only take the new ui; laravel-kit is unchanged. Nothing changes on screen until a
+project uses these.
+
+- **`ArtCard`** (`@okjt/ui`): a card with a drawing beside its words. `<ArtCard as={Link} to="/plan"
+  eyebrow="Plan" title="Studio Plan" text="Renews 14 January" />`. `art` is `'ribbon'` (default) or
+  `'contours'`. With `as`, `href` or `onClick` the whole card is the link or button.
+- **`Artwork`**: the drawing alone, filling its positioned parent.
+
 ## 0.57 → 0.57.1 (ui 0.17.1, site 0.18.1, dashboard 0.36.1)
 
 `npm i @okjt/ui@^0.17.1 @okjt/site@^0.18.1 @okjt/dashboard@^0.36.1`, together. laravel-kit is

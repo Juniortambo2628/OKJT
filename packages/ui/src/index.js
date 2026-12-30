@@ -5,6 +5,8 @@ export { RAMPS } from './ramps.js';
 export { PermissionsProvider, usePermissions, useVisibleActions } from './permissions.js';
 export { default as Button } from './Button.js';
 export { buttonClass, BUTTON_BASE, BUTTON_VARIANTS, BUTTON_SIZES, BUTTON_FONTS } from './buttonStyles.js';
+export { default as ArtCard } from './ArtCard.js';
+export { default as Artwork, ARTWORK_KINDS } from './Artwork.js';
 export { default as Badge } from './Badge.js';
 export { default as Overlay, PortalWhen } from './Overlay.js';
 export { default as Modal } from './Modal.js';

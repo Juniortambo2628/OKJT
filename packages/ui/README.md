@@ -161,6 +161,7 @@ node node_modules/@okjt/ui/tools/style-snapshot.mjs compare before/ after/
 | `Modal`, `Overlay`, `PortalWhen` | Dialogs and the layer under them. `Modal` takes `tabs`, a `footer` per tab, `fixedHeight` and `sheet` (a bottom sheet on phones) |
 | `Meter` | How much of something is used and what makes it up, as a bar in parts or a `ring`: a budget's paid, due and left, a plan's limit |
 | `SegmentedControl` | A row of options, one chosen. `sliding`: one shared track, and the fill glides to the next choice |
+| `ArtCard`, `Artwork` | A card with a drawing (`ribbon`, `contours`, or `record` with a `seed`: a pattern of the record's own) in the theme's colours beside its words; `drift` moves it slowly under a pointer |
 | `ThemeToggle`, `useColorMode` | Switch between the theme's light and dark colours (see Dark mode and light mode); also in `@okjt/ui/color-mode`, which needs only `react` and `lucide-react` |
 | `ContextMenu`, `useDismiss` | A right-click or "more" menu; close on outside click or Escape |
 | `Skeleton`, `CardSkeleton`, `TimelineSkeleton`, `MessageSkeleton`, `Loader`, `Spinner` | Loading states |
