@@ -1,4 +1,4 @@
-import { darkenToRead, isForLight, parseHex, toHex } from './colors.js';
+import { darkenToRead, isForLight, lightenToRead, mix, parseHex, toHex } from './colors.js';
 import { RAMPS } from './ramps.js';
 
 /**
@@ -201,6 +201,42 @@ const PILL_CONTROLS = `.okjt-btn {
 const DASHBOARD_PILL_CONTROLS = PILL_CONTROLS.split('\n')
   .map((line) => (line.startsWith('.') ? line.replace(/(^|, )\./g, '$1.admin-theme .') : line)).join('\n');
 
+/** Values `theme.cards` may take. */
+export const CARDS = ['flat', 'soft'];
+
+// Outside any cascade layer, as above. The shadow joins Tailwind's own list, so a chosen card keeps its ring.
+const SOFT_CARDS = `.okjt-panel {
+  --tw-shadow: var(--okjt-card-shadow);
+  --color-tone-100: var(--okjt-card-line);
+  background-color: var(--okjt-card-surface);
+  box-shadow: var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+.okjt-dialog .okjt-panel, .okjt-panel .okjt-panel {
+  --okjt-card-shadow: 0 0 #0000;
+  --color-tone-100: inherit;
+}
+.okjt-dialog .okjt-panel {
+  --okjt-card-surface: var(--color-surface);
+}`;
+
+/**
+ * What a soft card is, on light colours or on dark ones. Light: a shadow in the
+ * theme's own ink and accent, never black. Dark, where a shadow can't be seen:
+ * a card a little lighter than usual, its border and dividers lighter with it.
+ */
+function softCardLines(colors) {
+  return isForLight(colors.ink) ? [
+    '  --okjt-card-tint: color-mix(in srgb, var(--color-ink) 45%, var(--color-accent));',
+    '  --okjt-card-shadow: 0 1px 2px color-mix(in srgb, var(--okjt-card-tint) 4%, transparent), 0 8px 32px -8px color-mix(in srgb, var(--okjt-card-tint) 11%, transparent);',
+    '  --okjt-card-surface: var(--color-surface);',
+    '  --okjt-card-line: var(--color-tone-100);',
+  ] : [
+    '  --okjt-card-shadow: 0 0 #0000;',
+    '  --okjt-card-surface: color-mix(in srgb, var(--color-surface) 95%, var(--color-ink));',
+    '  --okjt-card-line: color-mix(in srgb, var(--color-surface) 86%, var(--color-ink));',
+  ];
+}
+
 function checkControls(value, where) {
   if (value != null && !CONTROLS.includes(value)) {
     throw new Error(`okjt config: ${where} must be one of ${CONTROLS.map((c) => `'${c}'`).join(', ')} (got ${value})`);
@@ -240,6 +276,12 @@ function resolveTone(tone = 'stone') {
  * colours there, and the dialog's.
  */
 export function dialogColors(config) {
+  const always = Boolean(config.theme.dialog);
+  return colorPlaces(config).filter(({ page }) => always || !isForLight(page.ink));
+}
+
+/** Every place the theme sets colours (page, other mode, dashboard), with the page's there and a dialog's. */
+function colorPlaces(config) {
   const { theme, colorMode } = defineConfig(config);
   const own = theme.dialog?.colors ?? {};
   const plain = (colors) => ({ ...colors, tone: resolveTone(colors.tone) });
@@ -262,7 +304,7 @@ export function dialogColors(config) {
 
   const places = [];
   const add = (where, selectors, page, colors) => {
-    if (theme.dialog || !isForLight(page.ink)) places.push({ where, selectors, page: plain(page), colors });
+    places.push({ where, selectors, page: plain(page), colors });
   };
   const at = (mode) => `:root[${COLOR_MODE_ATTRIBUTE}="${mode}"]`;
   const system = (mode) => `@media (prefers-color-scheme: ${mode})`;
@@ -312,6 +354,78 @@ function dialogLines(config) {
   return lines;
 }
 
+/** Dark colours made from a light theme's own: its darkest panel, and its accents lightened until they read there. */
+function darkFrom(page) {
+  const base = [page.panel, page.ink].find((c) => c && parseHex(c) && isForLight(c)) ?? DIALOG_LIGHT.ink;
+  const surface = darkenToRead(base, '#ffffff', 12);
+  const white = (part) => mix('#ffffff', surface, part);
+  const reads = (color, min) => lightenToRead(color, surface, min);
+  return {
+    ink: white(0.96), inkDeep: '#ffffff', body: white(0.86), soft: white(0.76), muted: white(0.64), faint: white(0.56),
+    accent: reads(page.accent, 4.6), accentStrong: reads(page.accent, 6), accentDark: reads(page.accent, 7), accentSoft: reads(page.accentSoft, 3),
+    line: white(0.16), lineStrong: white(0.28), tint: white(0.08), paper: surface, paperWarm: white(0.05),
+    positive: reads(page.positive, 4.6), positiveDark: reads(page.positive, 7),
+    surface, contrast: '#ffffff', action: 'var(--color-accent)', fill: 'var(--color-ink)', fillHover: 'var(--color-body)',
+    onAccent: surface, onInk: surface, accentOnFill: page.accentDark, panel: surface,
+    tone: {
+      50: white(0.06), 100: white(0.12), 200: white(0.18), 300: white(0.3), 400: white(0.52), 500: white(0.62),
+      600: white(0.72), 700: white(0.82), 800: white(0.9), 900: white(0.96), 950: '#ffffff',
+    },
+  };
+}
+
+/**
+ * The colours of `.okjt-contrast` (a card's `contrast`), for each place: dark
+ * where the page is light, light where it is dark. They are the project's own
+ * from its other mode; with no other mode they are made from its colours.
+ */
+export function contrastColors(config) {
+  const { theme, colorMode } = defineConfig(config);
+  const defaults = Object.fromEntries(Object.entries(OPTIONAL_COLOR_TOKENS).map(([name, [, value]]) => [name, value]));
+  const site = [theme.colors, colorMode && { ...theme.colors, ...colorMode.colors }];
+  const { colors: own, otherMode } = theme.dashboard ?? {};
+  const dashboard = own ? [{ ...theme.colors, ...own }, otherMode && { ...theme.colors, ...colorMode?.colors, ...otherMode.colors }] : [];
+  const isDark = (c) => c && !isForLight(c.ink) && parseHex(c.surface ?? '#ffffff') && isForLight(c.surface ?? '#ffffff');
+  return colorPlaces(config).map(({ where, selectors, page, colors }) => {
+    if (!isForLight(page.ink)) return { where, selectors, page, colors: { ...defaults, ...colors } };
+    const dark = (where.includes('dashboard') ? dashboard : site).find(isDark);
+    return { where, selectors, page, colors: dark ? { ...defaults, ...dark, tone: resolveTone(dark.tone) } : darkFrom(page) };
+  });
+}
+
+/** `contrastColors` as CSS. */
+function contrastLines(config) {
+  return contrastColors(config).flatMap(({ selectors, page, colors }) => selectors.flatMap((entry) => {
+    const [media, selector] = Array.isArray(entry) ? entry : [null, entry];
+    const rgb = parseHex(colors.surface);
+    const surface = rgb ? toHex(rgb) : colors.surface;
+    const block = [
+      // :where(): a project changes one of these with a plain `.okjt-contrast { … }` after its theme.
+      `:where(${selector}) .okjt-contrast {`, ...colorLines({ ...colors, surface }),
+      `  --okjt-glass: ${surface};`, `  --okjt-glass-solid: ${surface};`, `  --okjt-glass-line: ${colors.line};`,
+      // The soft card shadow's own surface and edge (theme.cards).
+      ...(config.theme.cards === 'soft' ? [`  --okjt-card-surface: ${surface};`, `  --okjt-card-line: ${colors.tone[100]};`] : []),
+      ...['control-fill', 'control-on-fill', 'badge-ok', 'badge-wait', 'badge-risk', 'badge-info'].map((name) => `  --okjt-${name}: initial;`),
+      '  color: var(--color-body);', `  color-scheme: ${isForLight(page.ink) ? 'dark' : 'light'};`, '}',
+    ];
+    return media ? [`${media} {`, ...block.map((l) => `  ${l}`), '}'] : block;
+  })).concat('');
+}
+
+/**
+ * The kit's shadows are the ink's colour, which on dark colours is a pale glow.
+ * There they are black instead. :where(), so a project's own --okjt-shadow on :root wins.
+ */
+function shadowLines(config) {
+  const places = colorPlaces(config).map((place) => ({ ...place, dark: !isForLight(place.page.ink) }));
+  if (!places.some((place) => place.dark)) return [];
+  return places.flatMap(({ selectors, dark }) => selectors.flatMap((entry) => {
+    const [media, selector] = Array.isArray(entry) ? entry : [null, entry];
+    const rule = `:where(${selector}) { --okjt-shadow: ${dark ? '#000000' : 'initial'}; }`;
+    return [media ? `${media} { ${rule} }` : rule];
+  })).concat('');
+}
+
 /**
  * The theme as a Tailwind 4 `@theme` block. The app imports the file it is
  * written to straight after `tailwindcss`; every token becomes a CSS variable
@@ -346,6 +460,12 @@ export function compileTheme(config) {
   if (theme.controls === 'pill') lines.push(PILL_CONTROLS, '');
   else if (theme.dashboard?.controls === 'pill') lines.push(DASHBOARD_PILL_CONTROLS, '');
 
+  // theme.cards: 'soft' lifts the dashboard's cards off the page. Left out,
+  // they are flat, with a hairline. Each set of colours below says how.
+  if (theme.cards != null && !CARDS.includes(theme.cards)) throw new Error(`okjt config: theme.cards must be one of ${CARDS.map((c) => `'${c}'`).join(', ')} (got ${theme.cards})`);
+  const soft = theme.cards === 'soft' ? (own) => softCardLines({ ...theme.colors, ...own }) : () => [];
+  if (theme.cards === 'soft') lines.push(SOFT_CARDS, '', ':root {', ...soft(), '}', '');
+
   // theme.colorScheme with no second mode: the page's scheme, as set.
   if (theme.colorScheme && !colorMode) lines.push(':root {', `  color-scheme: ${theme.colorScheme};`, '}', '');
 
@@ -358,27 +478,27 @@ export function compileTheme(config) {
     const scheme = (mode) => [`  color-scheme: only ${mode};`, `  --okjt-color-mode: ${mode};`];
     lines.push(':root {', ...scheme(base), '}', '');
     if (followSystem) {
-      lines.push(`@media (prefers-color-scheme: ${other}) {`, `  :root:not([${COLOR_MODE_ATTRIBUTE}="${base}"]) {`, ...[...colorLines(colors), ...scheme(other)].map((l) => `  ${l}`), '  }', '}', '');
+      lines.push(`@media (prefers-color-scheme: ${other}) {`, `  :root:not([${COLOR_MODE_ATTRIBUTE}="${base}"]) {`, ...[...colorLines(colors), ...soft(colors), ...scheme(other)].map((l) => `  ${l}`), '  }', '}', '');
     }
-    lines.push(`${sel(other)} {`, ...colorLines(colors), ...scheme(other), '}', '');
+    lines.push(`${sel(other)} {`, ...colorLines(colors), ...soft(colors), ...scheme(other), '}', '');
     lines.push(`${sel(base)} {`, ...scheme(base), '}', '');
   }
 
   // The dashboard's own colours: DashboardShell puts `admin-theme` on <html>
   // while it is open, so its portalled menus and dialogs take them too.
   if (theme.dashboard) {
-    lines.push(':root.admin-theme {', ...colorLines(theme.dashboard.colors));
+    lines.push(':root.admin-theme {', ...colorLines(theme.dashboard.colors), ...(theme.dashboard.colors.ink ? soft(theme.dashboard.colors) : []));
     if (theme.dashboard.colorScheme) lines.push(`  color-scheme: ${theme.dashboard.colorScheme};`);
     lines.push('}', '');
     if (theme.dashboard.otherMode) {
       const { mode, colors } = theme.dashboard.otherMode;
       // Without followSystem, or with a choice made, the mode is on <html>.
-      lines.push(`:root.admin-theme[${COLOR_MODE_ATTRIBUTE}="${mode}"] {`, ...colorLines(colors), `  color-scheme: only ${mode};`, '}', '');
+      lines.push(`:root.admin-theme[${COLOR_MODE_ATTRIBUTE}="${mode}"] {`, ...colorLines(colors), ...soft({ ...colorMode.colors, ...colors }), `  color-scheme: only ${mode};`, '}', '');
       if (colorMode?.followSystem) {
-        lines.push(`@media (prefers-color-scheme: ${mode}) {`, `  :root.admin-theme:not([${COLOR_MODE_ATTRIBUTE}="${colorMode.base}"]) {`, ...[...colorLines(colors), `  color-scheme: only ${mode};`].map((l) => `  ${l}`), '  }', '}', '');
+        lines.push(`@media (prefers-color-scheme: ${mode}) {`, `  :root.admin-theme:not([${COLOR_MODE_ATTRIBUTE}="${colorMode.base}"]) {`, ...[...colorLines(colors), ...soft({ ...colorMode.colors, ...colors }), `  color-scheme: only ${mode};`].map((l) => `  ${l}`), '  }', '}', '');
       }
     }
   }
-  lines.push(...dialogLines(config));
+  lines.push(...shadowLines(config), ...dialogLines(config), ...contrastLines(config));
   return lines.join('\n');
 }

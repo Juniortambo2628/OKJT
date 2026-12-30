@@ -43,6 +43,10 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+/* With the theme's soft cards, a card is still glass. */
+.admin-theme .okjt-panel[class~="bg-surface"] {
+  background-color: var(--color-surface);
+}
 @media (prefers-reduced-transparency: reduce) {
   .admin-theme :is([class~="bg-surface"], [class~="bg-surface/50"], [class~="bg-surface/80"], [class~="bg-surface/90"], [class~="bg-surface/95"]) {
     --color-surface: var(--okjt-glass-solid, #1c170f);

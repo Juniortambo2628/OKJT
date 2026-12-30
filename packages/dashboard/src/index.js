@@ -6,6 +6,7 @@ export { default as AdminPageLayout } from './AdminPageLayout.js';
 export { default as AdminPageHero } from './AdminPageHero.js';
 export { default as AdminSummaryCards } from './AdminSummaryCards.js';
 export { default as StatCard } from './StatCard.js';
+export { default as MiniChart } from './MiniChart.js';
 export { default as AdminFloatingToolbar } from './AdminFloatingToolbar.js';
 export { default as AdminToolbarSearch } from './AdminToolbarSearch.js';
 export { default as AdminToolbarFilters, countActiveFilters } from './AdminToolbarFilters.js';

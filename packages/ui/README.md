@@ -133,6 +133,21 @@ useColorMode`) and the top bar shows the toggle (see @okjt/site).
 project writes in its own CSS (`#hex` rather than a token) don't change with
 the mode: move them to tokens, or give them a `[data-theme="dark"]` rule.
 
+## Soft cards
+
+The dashboard's cards are flat, with a hairline. `cards: 'soft'` in `theme` lifts them off the page:
+
+```js
+theme: { colors: { … }, cards: 'soft' }
+```
+
+On light colours each card gets a soft shadow in the theme's own ink and accent, never black. On dark ones,
+where a shadow can't be seen, it is a little lighter than `surface`, with a thin line around it
+and between its rows. Each mode and
+`theme.dashboard` get the one their colours call for. A card inside a card, or in a dialog, stays flat, as does
+`glass.css`. Run `okjt-theme` after setting it. Give a card of your own the class `okjt-panel` to match; change
+the look with `--okjt-card-shadow`, `--okjt-card-surface` and `--okjt-card-line`.
+
 ## Proving a styling change changed nothing
 
 `tools/style-snapshot.mjs` records the computed colours and fonts of every
@@ -159,7 +174,9 @@ node node_modules/@okjt/ui/tools/style-snapshot.mjs compare before/ after/
 | `Button`, `buttonClass` | The one button: `primary`, `secondary`, `danger`; `edit` or `action` hide it for viewers |
 | `DIALOG` | How every dialog looks, as classes, for one you draw yourself: a white card with dark words on every page, no lines inside (`theme.dialog.colors` changes its colours). Also `@okjt/ui/dialog`, without the rest |
 | `Modal`, `Overlay`, `PortalWhen` | Dialogs and the layer under them. `Modal` takes `tabs`, a `footer` per tab, `fixedHeight` and `sheet` (a bottom sheet on phones) |
-| `SegmentedControl` | A row of options, one chosen |
+| `Meter` | How much of something is used and what makes it up, as a bar in parts or a `ring`: a budget's paid, due and left, a plan's limit |
+| `SegmentedControl` | A row of options, one chosen. `sliding`: one shared track, and the fill glides to the next choice |
+| `ArtCard`, `Artwork` | A card with a drawing (`ribbon`, `contours`, or `record` with a `seed`: a pattern of the record's own) in the theme's colours beside its words; `drift` moves it slowly under a pointer |
 | `ThemeToggle`, `useColorMode` | Switch between the theme's light and dark colours (see Dark mode and light mode); also in `@okjt/ui/color-mode`, which needs only `react` and `lucide-react` |
 | `ContextMenu`, `useDismiss` | A right-click or "more" menu; close on outside click or Escape |
 | `Skeleton`, `CardSkeleton`, `TimelineSkeleton`, `MessageSkeleton`, `Loader`, `Spinner` | Loading states |
