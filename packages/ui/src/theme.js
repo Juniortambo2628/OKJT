@@ -227,7 +227,7 @@ const SOFT_CARDS = `.okjt-panel {
 function softCardLines(colors) {
   return isForLight(colors.ink) ? [
     '  --okjt-card-tint: color-mix(in srgb, var(--color-ink) 45%, var(--color-accent));',
-    '  --okjt-card-shadow: 0 1px 2px color-mix(in srgb, var(--okjt-card-tint) 8%, transparent), 0 10px 28px -10px color-mix(in srgb, var(--okjt-card-tint) 22%, transparent);',
+    '  --okjt-card-shadow: 0 1px 2px color-mix(in srgb, var(--okjt-card-tint) 4%, transparent), 0 8px 32px -8px color-mix(in srgb, var(--okjt-card-tint) 11%, transparent);',
     '  --okjt-card-surface: var(--color-surface);',
     '  --okjt-card-line: var(--color-tone-100);',
   ] : [
