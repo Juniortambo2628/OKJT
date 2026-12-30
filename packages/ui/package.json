@@ -27,6 +27,7 @@
     "src/theme.js",
     "src/ramps.js",
     "src/colors.js",
+    "src/contours.js",
     "src/contrast.js",
     "dist",
     "bin",
