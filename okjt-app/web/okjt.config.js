@@ -13,6 +13,8 @@ export default {
   theme: {
     // Every button and badge in one of two designs, filled or outlined, as in Mkreativity.
     controls: 'pill',
+    // Cards a little lighter than the page, with a thin edge (on a light page, a soft shadow).
+    cards: 'soft',
     colors: {
       ink: '#faf5e8',
       inkDeep: '#0b0906',

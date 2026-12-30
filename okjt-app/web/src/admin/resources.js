@@ -6,6 +6,7 @@
  * select, switch, image, list (comma-separated → array), password, pillar.
  * `parts` splits a long form: [{ id, label, hint, keys }], one part at a time.
  */
+import { formatDay } from '@okjt/ui/helpers';
 import { Share2 } from 'lucide-react';
 import CrossPost from './CrossPost';
 
@@ -93,7 +94,7 @@ export const RESOURCES = {
     // A panel per row: the article ready for DEV, Hashnode and LinkedIn with okjtech.co.ke as the original.
     rowAction: { label: 'Cross-post', icon: Share2, Panel: CrossPost },
     status: { field: 'is_published', on: 'Published', off: 'Draft' },
-    row: (i) => ({ title: i.title, subtitle: [i.category, i.published_at && new Date(i.published_at).toLocaleDateString('en-GB')].filter(Boolean).join(' · '), image: i.image, link: `/insights/${i.slug}` }),
+    row: (i) => ({ title: i.title, subtitle: [i.category, i.published_at && formatDay(i.published_at)].filter(Boolean).join(' · '), image: i.image, link: `/insights/${i.slug}` }),
     initial: { title: '', is_published: false },
     parts: [
       { id: 'basics', label: 'The Article', hint: 'Title, topic and summary', keys: ['title', 'category', 'excerpt', 'image', 'is_published'] },

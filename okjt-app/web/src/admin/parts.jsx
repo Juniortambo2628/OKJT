@@ -9,10 +9,12 @@ import { Button, labelCase } from '@okjt/ui';
  * the picked row's, is on the floating bar.
  *
  * @param {Array} [stats]     [{ label, value }]
+ * @param {Array} [figures]   the same as cards with charts, above the page's card and beside its
+ *                            sections: also { hint, chart, contrast } (a page about its figures)
  * @param {Array} sections    the kit's sections; `flush` for a table
  * @param {ReactNode} [children]  the page's dialogs
  */
-export function Page({ title, breadcrumb = title, description, stats, sections, children, ...rest }) {
+export function Page({ title, breadcrumb = title, description, stats, figures, sections, children, ...rest }) {
   return (
     <>
       <AdminPageLayout
@@ -22,7 +24,9 @@ export function Page({ title, breadcrumb = title, description, stats, sections, 
         sections={sections}
         sectionsTitle={title}
         {...rest}
-      />
+      >
+        {figures && <AdminSummaryCards variant="plain" countUp columns={figures.length} cards={figures} />}
+      </AdminPageLayout>
       {children}
     </>
   );

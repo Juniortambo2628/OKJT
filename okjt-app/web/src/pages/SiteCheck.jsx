@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle2, FileText, Gauge, Info, Search, Share2, Wrench, XCircle } from 'lucide-react';
 import { Container, PillLink } from '@okjt/site';
-import { Spinner, labelCase } from '@okjt/ui';
+import { Spinner, formatDay, labelCase } from '@okjt/ui';
 import JourneyPage from '../components/Journey';
 import { TabSection } from '../components/Panels';
 import { Busy, LoadError, useElapsed } from '../components/States';
@@ -288,7 +288,7 @@ export function SiteCheckReport() {
         media: setting('hero_contact_media') || DEFAULT_HERO,
         eyebrow: 'Site check',
         title: host || 'Your report',
-        text: check ? `Checked ${new Date(check.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. This report stays at its address for 30 days.` : 'Loading the report…',
+        text: check ? `Checked ${formatDay(check.created_at, { month: 'long' })}. This report stays at its address for 30 days.` : 'Loading the report…',
         breadcrumbs: [{ to: '/', label: 'Home' }, { to: '/tools/site-check', label: 'Website health check' }, { label: host || 'Report' }],
         cta: contact.booking ? { to: '/book', label: 'Book a Call' } : { to: '/contact', label: 'Start a Project' },
         secondary: { to: '/tools/site-check', label: 'Check Another Site' },
