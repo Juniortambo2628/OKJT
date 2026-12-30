@@ -64,7 +64,7 @@ export default function AdminSummaryCards(ownProps) {
 }
 
 // The theme's green, darkened or lightened by its ink, so it reads on a light card and on a dark one.
-const GOOD = 'text-[color:color-mix(in_srgb,var(--color-positive)_60%,var(--color-ink))]';
+const GOOD = 'text-[color:color-mix(in_srgb,var(--color-positive)_75%,var(--color-ink))]';
 
 /**
  * What a card with a chart holds. No icon: the chart is its picture, and the
