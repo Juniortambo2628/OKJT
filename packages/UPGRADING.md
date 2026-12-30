@@ -1,5 +1,13 @@
 # Upgrading
 
+## 0.63 → 0.64 (site 0.20.0)
+
+`npm i @okjt/site@^0.20.0`. Nothing else changes, and nothing on screen until a project uses these.
+
+- **`side`** on `ImageCard`: `'left'` or `'right'` keeps the words to one side, on a shade from that side, so
+  they stay clear of what the photo shows on the other. Phones keep the words at the bottom.
+- **`shade`**: `'soft'`, `'medium'` (as today) or `'strong'`, for long text or a bright photo.
+
 ## 0.57 → 0.57.1 (ui 0.17.1, site 0.18.1, dashboard 0.36.1)
 
 `npm i @okjt/ui@^0.17.1 @okjt/site@^0.18.1 @okjt/dashboard@^0.36.1`, together. laravel-kit is

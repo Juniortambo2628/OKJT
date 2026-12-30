@@ -130,7 +130,7 @@ Any path not in `seo.pages` (and not resolved) gets the defaults and `noindex`.
 | `SiteSearch` | The top bar's search for the whole site, in `@okjt/ui/search`'s window, switched on by `site.search` (`true`, or `{ useItems, suggestions, help, placeholder, pages }`) |
 | `Container`, `Logo`, `PillLink`, `Eyebrow`, `Chip`, `SectionHeading` | Page width, the brand mark, call-to-action links, labels, headings |
 | `PhotoHero`, `HeroOrnament` | A full-bleed photo hero with a large light headline |
-| `ImageCard` | A large rounded card with a photo behind its words; a link when given `to` |
+| `ImageCard` | A large rounded card with a photo behind its words; a link when given `to`; `side="left"` or `"right"` keeps the words to one side, `shade` (`soft`, `medium`, `strong`) sets how dark the photo gets behind them |
 | `Photo` | A photo filling its parent; a list of keys cross-fades. While loading or if it fails, a warm gradient shows (restyle it with `.okjt-photo`) |
 | `ShowcaseTabs` | A list on the left, the chosen one on a dark card on the right, with phones or a summary; `fit` keeps the card within the screen |
 | `ScrollBody` | The part of a card that scrolls when there is more than fits |
