@@ -201,6 +201,42 @@ const PILL_CONTROLS = `.okjt-btn {
 const DASHBOARD_PILL_CONTROLS = PILL_CONTROLS.split('\n')
   .map((line) => (line.startsWith('.') ? line.replace(/(^|, )\./g, '$1.admin-theme .') : line)).join('\n');
 
+/** Values `theme.cards` may take. */
+export const CARDS = ['flat', 'soft'];
+
+// Outside any cascade layer, as above. The shadow joins Tailwind's own list, so a chosen card keeps its ring.
+const SOFT_CARDS = `.okjt-panel {
+  --tw-shadow: var(--okjt-card-shadow);
+  --color-tone-100: var(--okjt-card-line);
+  background-color: var(--okjt-card-surface);
+  box-shadow: var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+.okjt-dialog .okjt-panel, .okjt-panel .okjt-panel {
+  --okjt-card-shadow: 0 0 #0000;
+  --color-tone-100: inherit;
+}
+.okjt-dialog .okjt-panel {
+  --okjt-card-surface: var(--color-surface);
+}`;
+
+/**
+ * What a soft card is, on light colours or on dark ones. Light: a shadow in the
+ * theme's own ink and accent, never black. Dark, where a shadow can't be seen:
+ * a card a little lighter than usual, its border and dividers lighter with it.
+ */
+function softCardLines(colors) {
+  return isForLight(colors.ink) ? [
+    '  --okjt-card-tint: color-mix(in srgb, var(--color-ink) 45%, var(--color-accent));',
+    '  --okjt-card-shadow: 0 1px 2px color-mix(in srgb, var(--okjt-card-tint) 8%, transparent), 0 10px 28px -10px color-mix(in srgb, var(--okjt-card-tint) 22%, transparent);',
+    '  --okjt-card-surface: var(--color-surface);',
+    '  --okjt-card-line: var(--color-tone-100);',
+  ] : [
+    '  --okjt-card-shadow: 0 0 #0000;',
+    '  --okjt-card-surface: color-mix(in srgb, var(--color-surface) 95%, var(--color-ink));',
+    '  --okjt-card-line: color-mix(in srgb, var(--color-surface) 86%, var(--color-ink));',
+  ];
+}
+
 function checkControls(value, where) {
   if (value != null && !CONTROLS.includes(value)) {
     throw new Error(`okjt config: ${where} must be one of ${CONTROLS.map((c) => `'${c}'`).join(', ')} (got ${value})`);
@@ -346,6 +382,12 @@ export function compileTheme(config) {
   if (theme.controls === 'pill') lines.push(PILL_CONTROLS, '');
   else if (theme.dashboard?.controls === 'pill') lines.push(DASHBOARD_PILL_CONTROLS, '');
 
+  // theme.cards: 'soft' lifts the dashboard's cards off the page. Left out,
+  // they are flat, with a hairline. Each set of colours below says how.
+  if (theme.cards != null && !CARDS.includes(theme.cards)) throw new Error(`okjt config: theme.cards must be one of ${CARDS.map((c) => `'${c}'`).join(', ')} (got ${theme.cards})`);
+  const soft = theme.cards === 'soft' ? (own) => softCardLines({ ...theme.colors, ...own }) : () => [];
+  if (theme.cards === 'soft') lines.push(SOFT_CARDS, '', ':root {', ...soft(), '}', '');
+
   // theme.colorScheme with no second mode: the page's scheme, as set.
   if (theme.colorScheme && !colorMode) lines.push(':root {', `  color-scheme: ${theme.colorScheme};`, '}', '');
 
@@ -358,24 +400,24 @@ export function compileTheme(config) {
     const scheme = (mode) => [`  color-scheme: only ${mode};`, `  --okjt-color-mode: ${mode};`];
     lines.push(':root {', ...scheme(base), '}', '');
     if (followSystem) {
-      lines.push(`@media (prefers-color-scheme: ${other}) {`, `  :root:not([${COLOR_MODE_ATTRIBUTE}="${base}"]) {`, ...[...colorLines(colors), ...scheme(other)].map((l) => `  ${l}`), '  }', '}', '');
+      lines.push(`@media (prefers-color-scheme: ${other}) {`, `  :root:not([${COLOR_MODE_ATTRIBUTE}="${base}"]) {`, ...[...colorLines(colors), ...soft(colors), ...scheme(other)].map((l) => `  ${l}`), '  }', '}', '');
     }
-    lines.push(`${sel(other)} {`, ...colorLines(colors), ...scheme(other), '}', '');
+    lines.push(`${sel(other)} {`, ...colorLines(colors), ...soft(colors), ...scheme(other), '}', '');
     lines.push(`${sel(base)} {`, ...scheme(base), '}', '');
   }
 
   // The dashboard's own colours: DashboardShell puts `admin-theme` on <html>
   // while it is open, so its portalled menus and dialogs take them too.
   if (theme.dashboard) {
-    lines.push(':root.admin-theme {', ...colorLines(theme.dashboard.colors));
+    lines.push(':root.admin-theme {', ...colorLines(theme.dashboard.colors), ...(theme.dashboard.colors.ink ? soft(theme.dashboard.colors) : []));
     if (theme.dashboard.colorScheme) lines.push(`  color-scheme: ${theme.dashboard.colorScheme};`);
     lines.push('}', '');
     if (theme.dashboard.otherMode) {
       const { mode, colors } = theme.dashboard.otherMode;
       // Without followSystem, or with a choice made, the mode is on <html>.
-      lines.push(`:root.admin-theme[${COLOR_MODE_ATTRIBUTE}="${mode}"] {`, ...colorLines(colors), `  color-scheme: only ${mode};`, '}', '');
+      lines.push(`:root.admin-theme[${COLOR_MODE_ATTRIBUTE}="${mode}"] {`, ...colorLines(colors), ...soft({ ...colorMode.colors, ...colors }), `  color-scheme: only ${mode};`, '}', '');
       if (colorMode?.followSystem) {
-        lines.push(`@media (prefers-color-scheme: ${mode}) {`, `  :root.admin-theme:not([${COLOR_MODE_ATTRIBUTE}="${colorMode.base}"]) {`, ...[...colorLines(colors), `  color-scheme: only ${mode};`].map((l) => `  ${l}`), '  }', '}', '');
+        lines.push(`@media (prefers-color-scheme: ${mode}) {`, `  :root.admin-theme:not([${COLOR_MODE_ATTRIBUTE}="${colorMode.base}"]) {`, ...[...colorLines(colors), ...soft({ ...colorMode.colors, ...colors }), `  color-scheme: only ${mode};`].map((l) => `  ${l}`), '  }', '}', '');
       }
     }
   }

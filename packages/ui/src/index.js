@@ -1,4 +1,4 @@
-export { defineConfig, compileTheme, themeHead, COLOR_TOKENS, FONT_TOKENS, TONE_STEPS, COLOR_SCHEMES, CONTROLS, COLOR_MODE_KEY, COLOR_MODE_ATTRIBUTE } from './theme.js';
+export { defineConfig, compileTheme, themeHead, COLOR_TOKENS, FONT_TOKENS, TONE_STEPS, COLOR_SCHEMES, CONTROLS, CARDS, COLOR_MODE_KEY, COLOR_MODE_ATTRIBUTE } from './theme.js';
 export { RAMPS } from './ramps.js';
 
 // React components (peer dependencies: react, react-dom, framer-motion, lucide-react, react-hot-toast)

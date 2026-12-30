@@ -61,7 +61,7 @@ export default function AdminSwitches({ path = '/switches', translate = identity
   if (switches.length === 0) return <EmptyState message="No switches yet. A project declares them in okjt.switches." />;
 
   return (
-    <ul className="divide-y divide-tone-100 rounded-2xl border border-tone-100 bg-surface">
+    <ul className="divide-y divide-tone-100 okjt-panel rounded-2xl border border-tone-100 bg-surface">
       {switches.map((s) => {
         const labelId = `okjt-switch-${s.key}`;
         const pending = flip.isPending(s.key);

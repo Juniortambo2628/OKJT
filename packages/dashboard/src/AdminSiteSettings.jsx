@@ -124,7 +124,7 @@ export default function AdminSiteSettings({
           </button>
         ))}
       </nav>
-      <div className="rounded-2xl border border-tone-100 bg-surface p-5 sm:p-6">
+      <div className="okjt-panel rounded-2xl border border-tone-100 bg-surface p-5 sm:p-6">
         <h2 className="text-lg font-medium text-ink">{current.title}</h2>
         {current.description && <p className="mt-1 text-sm text-tone-500">{current.description}</p>}
         {current.sections.map((section, i) => (

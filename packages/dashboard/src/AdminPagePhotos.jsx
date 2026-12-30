@@ -81,7 +81,7 @@ export default function AdminPagePhotos({ places = [], builtIn = {}, max = 8, pa
         const shown = chosen ?? place.defaults ?? [];
         const open = editing?.key === place.key;
         return (
-          <li key={place.key} className="rounded-2xl border border-tone-100 bg-surface p-4 sm:p-5">
+          <li key={place.key} className="okjt-panel rounded-2xl border border-tone-100 bg-surface p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="text-sm font-semibold text-ink">{place.label}</h3>

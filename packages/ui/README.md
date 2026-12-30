@@ -133,6 +133,21 @@ useColorMode`) and the top bar shows the toggle (see @okjt/site).
 project writes in its own CSS (`#hex` rather than a token) don't change with
 the mode: move them to tokens, or give them a `[data-theme="dark"]` rule.
 
+## Soft cards
+
+The dashboard's cards are flat, with a hairline. `cards: 'soft'` in `theme` lifts them off the page:
+
+```js
+theme: { colors: { … }, cards: 'soft' }
+```
+
+On light colours each card gets a soft shadow in the theme's own ink and accent, never black. On dark ones,
+where a shadow can't be seen, it is a little lighter than `surface`, with a thin line around it
+and between its rows. Each mode and
+`theme.dashboard` get the one their colours call for. A card inside a card, or in a dialog, stays flat, as does
+`glass.css`. Run `okjt-theme` after setting it. Give a card of your own the class `okjt-panel` to match; change
+the look with `--okjt-card-shadow`, `--okjt-card-surface` and `--okjt-card-line`.
+
 ## Proving a styling change changed nothing
 
 `tools/style-snapshot.mjs` records the computed colours and fonts of every

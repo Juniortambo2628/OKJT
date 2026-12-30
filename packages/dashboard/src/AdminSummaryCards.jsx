@@ -88,7 +88,7 @@ function PlainSummaryCards({ cards = [], columns = 4 }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05, duration: 0.2 }}
             aria-pressed={stat.onClick ? !!stat.active : undefined}
-            className={`px-3.5 py-3 rounded-2xl bg-surface ring-inset flex items-center gap-3 text-left min-w-0 transition-shadow ${
+            className={`okjt-panel px-3.5 py-3 rounded-2xl bg-surface ring-inset flex items-center gap-3 text-left min-w-0 transition-shadow ${
               stat.onClick ? 'cursor-pointer hover:ring-2 hover:ring-accent/20' : ''
             } ${stat.active ? 'ring-2 ring-accent/50' : 'ring-1 ring-tone-100'}`}
           >
@@ -161,7 +161,7 @@ export function BoldStatCard({ icon, label, value, trend, hint, onClick, active 
       type={onClick ? 'button' : undefined}
       onClick={onClick}
       aria-pressed={onClick ? active : undefined}
-      className={`block rounded-2xl border border-tone-100 bg-surface backdrop-blur-xl ${compact ? 'p-4 2xl:p-5' : 'p-5 sm:p-6'} ${interactive} ${pressed}`}
+      className={`block okjt-panel rounded-2xl border border-tone-100 bg-surface backdrop-blur-xl ${compact ? 'p-4 2xl:p-5' : 'p-5 sm:p-6'} ${interactive} ${pressed}`}
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">

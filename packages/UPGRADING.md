@@ -1,5 +1,17 @@
 # Upgrading
 
+## 0.60 → 0.61 (ui 0.20.0, dashboard 0.38.0, site 0.18.4)
+
+`npm i @okjt/ui@^0.20.0 @okjt/site@^0.18.4 @okjt/dashboard@^0.38.0`, together, so there is one copy of
+ui. site only takes the new ui; laravel-kit is unchanged. Nothing changes on screen until a project asks.
+
+- **`theme.cards: 'soft'`** (`okjt.config.js`, then `npx okjt-theme`): the dashboard's cards lift off the page.
+  Light colours get a soft shadow in the theme's own ink and accent; dark ones a slightly lighter card with a
+  thin line. Cards inside cards, dialogs and `glass.css` stay as they are. The class `okjt-panel` gives a
+  project's own card the same look.
+- The kit's cards now carry the class `okjt-panel`, which has no style without the option. A project that
+  keeps snapshots of the kit's markup will see it there: update those.
+
 ## 0.57 → 0.57.1 (ui 0.17.1, site 0.18.1, dashboard 0.36.1)
 
 `npm i @okjt/ui@^0.17.1 @okjt/site@^0.18.1 @okjt/dashboard@^0.36.1`, together. laravel-kit is
