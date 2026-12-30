@@ -18,7 +18,8 @@ use Throwable;
  *
  * or in config: okjt.health.checks => ['backups' => App\Health\Backups::class]
  * (an invokable class). The kit's own checks (database, cache, mail, queue,
- * storage, app, and the scheduler when its heartbeat is on) come first;
+ * storage, app, the scheduler when its heartbeat is on, and backups when
+ * okjt.health.backup_hours is set) come first;
  * okjt.health.defaults chooses which.
  *
  * run() answers { status: healthy|degraded|down, checks: { name: { label,
@@ -115,6 +116,9 @@ final class Health
         $checks = [];
         foreach ((array) config('okjt.health.defaults', DefaultChecks::NAMES) as $name) {
             if ($name === 'scheduler' && ! config('okjt.health.scheduler')) {
+                continue;
+            }
+            if ($name === 'backups' && ! config('okjt.health.backup_hours')) {
                 continue;
             }
             if (method_exists(DefaultChecks::class, $name)) {

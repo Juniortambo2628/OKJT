@@ -505,22 +505,24 @@ return [
      * copies taken before risky bulk changes (snapshot()). Scheduled backups
      * can be copied off-site (backups:create --offsite) to a filesystem disk
      * and/or by email (mail is the Mailable sent). A project extending
-     * BackupService names its class in service.
+     * BackupService names its class in service. file_mode (0600, say) sets who
+     * on the server may read the file; null leaves it to the server.
      */
     'backups' => [
         'service' => Okjt\Kit\Backups\BackupService::class,
         'auto' => env('AUTO_BACKUPS', true),
         'mail' => Okjt\Kit\Backups\BackupCreated::class,
+        'file_mode' => null,
         'offsite' => [
             'disk' => env('BACKUP_OFFSITE_DISK') ?: null,
             'path' => env('BACKUP_OFFSITE_PATH', 'backups'),
             'email' => env('BACKUP_OFFSITE_EMAIL') ?: null,
             'email_max_mb' => (float) env('BACKUP_OFFSITE_EMAIL_MAX_MB', 15),
         ],
-        // Runtime state rather than anyone's data.
+        // Runtime state rather than anyone's data. The queue's own tables are
+        // left out too, by the names config/queue.php gives them.
         'skipped_tables' => [
-            'migrations', 'personal_access_tokens', 'sessions', 'cache', 'cache_locks',
-            'jobs', 'job_batches', 'failed_jobs', 'password_reset_tokens',
+            'migrations', 'personal_access_tokens', 'sessions', 'cache', 'cache_locks', 'password_reset_tokens',
         ],
     ],
 
@@ -531,10 +533,14 @@ return [
      * name => invokable class returning a Health\Check (or add them in code
      * with Health::check()). scheduler: a heartbeat every minute, so the
      * "Scheduled tasks" check can tell whether cron runs schedule:run.
+     * backup_hours: how old the newest scheduled backup (backups:create
+     * --label=scheduled) may be before the "Backups" check fails: 26 for a
+     * nightly one. null, no such check.
      */
     'health' => [
-        'defaults' => ['database', 'cache', 'mail', 'queue', 'storage', 'app', 'scheduler'],
+        'defaults' => ['database', 'cache', 'mail', 'queue', 'storage', 'app', 'scheduler', 'backups'],
         'checks' => [],
+        'backup_hours' => null,
         'scheduler' => (bool) env('OKJT_HEALTH_SCHEDULER', false),
     ],
 

@@ -82,4 +82,33 @@ class ClientErrorReportTest extends TestCase
         $this->assertSame(7, config('logging.channels.okjt_client.days'));
         $this->assertStringEndsWith('client-errors.log', config('logging.channels.okjt_client.path'));
     }
+
+    /** An error's own words can carry a link's signature or what someone typed. */
+    public function test_links_and_email_addresses_inside_the_words_are_cleaned(): void
+    {
+        $this->assertSame(
+            'Failed to load img: https://x.test/photos/9.jpg',
+            ClientErrorController::clean('Failed to load img: https://x.test/photos/9.jpg?expires=1&signature=abc:def'),
+        );
+        $this->assertSame(
+            "at pay (https://x.test/app.js:12:5)\nsave@https://x.test/b.js:3:9",
+            ClientErrorController::clean("at pay (https://x.test/app.js?v=secret:12:5)\nsave@https://x.test/b.js#secret:3:9"),
+        );
+        $this->assertSame('GET /api/files/3 failed', ClientErrorController::clean('GET /api/files/3?token=secret&x[]=1 failed'));
+        $this->assertSame('[email] is not a number, [email]', ClientErrorController::clean('ann.w+1@example.co.ke is not a number, ann%40example.com'));
+        $this->assertSame('a ? b : c is undefined, react-dom@19.2.0', ClientErrorController::clean('a ? b : c is undefined, react-dom@19.2.0'));
+    }
+
+    public function test_the_log_gets_the_cleaned_words(): void
+    {
+        $channel = Mockery::mock();
+        $channel->shouldReceive('warning')->once()->withArgs(fn ($message, $context) => ! str_contains($message.json_encode($context), 'secret')
+            && ! str_contains($message.json_encode($context), 'dee@'));
+        Log::shouldReceive('channel')->andReturn($channel);
+
+        $this->postJson('/client-errors', [
+            'message' => 'No guest dee@example.com at https://x.test/i?token=secret',
+            'stack' => "Error\n at https://x.test/app.js?token=secret:1:2",
+        ])->assertNoContent();
+    }
 }
