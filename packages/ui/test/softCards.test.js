@@ -6,10 +6,11 @@ const colors = { ...Object.fromEntries(Object.keys(COLOR_TOKENS).map((name) => [
 const night = { ink: '#ffeedd', paper: '#000000' };
 const block = (css, selector) => css.split(`${selector} {\n`)[1].split('}')[0];
 
-test("theme.cards: 'soft' writes the cards' look; without it nothing is added", () => {
-  const css = compileTheme({ theme: { colors, dark: { colors: night }, dashboard: { colors: { ink: '#111111' } } } });
+test("cards are soft unless theme.cards is 'flat', which adds nothing", () => {
+  const css = compileTheme({ theme: { colors, cards: 'flat', dark: { colors: night }, dashboard: { colors: { ink: '#111111' } } } });
   assert.doesNotMatch(css, /okjt-card|okjt-panel/);
-  assert.equal(compileTheme({ theme: { colors, cards: 'flat' } }), compileTheme({ theme: { colors } }));
+  assert.match(compileTheme({ theme: { colors } }), /\.okjt-panel \{/);
+  assert.equal(compileTheme({ theme: { colors, cards: 'soft' } }), compileTheme({ theme: { colors } }));
   assert.throws(() => compileTheme({ theme: { colors, cards: 'deep' } }), /theme\.cards must be one of 'flat', 'soft' \(got deep\)/);
 });
 

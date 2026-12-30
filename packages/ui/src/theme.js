@@ -404,7 +404,7 @@ function contrastLines(config) {
       `:where(${selector}) .okjt-contrast {`, ...colorLines({ ...colors, surface }),
       `  --okjt-glass: ${surface};`, `  --okjt-glass-solid: ${surface};`, `  --okjt-glass-line: ${colors.line};`,
       // The soft card shadow's own surface and edge (theme.cards).
-      ...(config.theme.cards === 'soft' ? [`  --okjt-card-surface: ${surface};`, `  --okjt-card-line: ${colors.tone[100]};`] : []),
+      ...(config.theme.cards !== 'flat' ? [`  --okjt-card-surface: ${surface};`, `  --okjt-card-line: ${colors.tone[100]};`] : []),
       ...['control-fill', 'control-on-fill', 'badge-ok', 'badge-wait', 'badge-risk', 'badge-info'].map((name) => `  --okjt-${name}: initial;`),
       '  color: var(--color-body);', `  color-scheme: ${isForLight(page.ink) ? 'dark' : 'light'};`, '}',
     ];
@@ -460,11 +460,12 @@ export function compileTheme(config) {
   if (theme.controls === 'pill') lines.push(PILL_CONTROLS, '');
   else if (theme.dashboard?.controls === 'pill') lines.push(DASHBOARD_PILL_CONTROLS, '');
 
-  // theme.cards: 'soft' lifts the dashboard's cards off the page. Left out,
-  // they are flat, with a hairline. Each set of colours below says how.
+  // The dashboard's cards are lifted off the page; theme.cards: 'flat' leaves
+  // them flat, with a hairline. Each set of colours below says how.
   if (theme.cards != null && !CARDS.includes(theme.cards)) throw new Error(`okjt config: theme.cards must be one of ${CARDS.map((c) => `'${c}'`).join(', ')} (got ${theme.cards})`);
-  const soft = theme.cards === 'soft' ? (own) => softCardLines({ ...theme.colors, ...own }) : () => [];
-  if (theme.cards === 'soft') lines.push(SOFT_CARDS, '', ':root {', ...soft(), '}', '');
+  const lifted = theme.cards !== 'flat';
+  const soft = lifted ? (own) => softCardLines({ ...theme.colors, ...own }) : () => [];
+  if (lifted) lines.push(':root {', ...soft(), '}', '', SOFT_CARDS, '');
 
   // theme.colorScheme with no second mode: the page's scheme, as set.
   if (theme.colorScheme && !colorMode) lines.push(':root {', `  color-scheme: ${theme.colorScheme};`, '}', '');

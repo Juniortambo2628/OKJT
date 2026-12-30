@@ -57,10 +57,10 @@ These hold in every package and every project:
   heads and small headings are in Title Case. No `uppercase` class or
   `text-transform: uppercase`; put a label a component receives through
   `labelCase()`. A test scans every package for it.
-* **Cards are flat, or have the kit's soft shadow.** Flat is the default. A
-  project may set `theme.cards: 'soft'`: a faint shadow mixed from its own
-  colours, never plain black, and in dark mode a slightly lighter card with a
-  thin border in its place. No other shadow on a card, and none on a card in a
+* **Cards have the kit's soft shadow, or are flat.** Soft is the default: a
+  faint shadow mixed from the project's own colours, never plain black, and in
+  dark mode a slightly lighter card with a thin border in its place. A project
+  may set `theme.cards: 'flat'`. No other shadow on a card, and none on a card in a
   card. What floats over the page (toolbar, dialogs, menus) keeps its own.
 * **Two button designs**, filled and outlined. Badges have the outlined shape
   with a small vertical line in the status's colour (`Badge`).

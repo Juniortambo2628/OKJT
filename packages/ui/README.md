@@ -135,17 +135,17 @@ the mode: move them to tokens, or give them a `[data-theme="dark"]` rule.
 
 ## Soft cards
 
-The dashboard's cards are flat, with a hairline. `cards: 'soft'` in `theme` lifts them off the page:
+The dashboard's cards are lifted softly off the page. `cards: 'flat'` in `theme` leaves them flat, with a hairline:
 
 ```js
-theme: { colors: { … }, cards: 'soft' }
+theme: { colors: { … }, cards: 'flat' }
 ```
 
 On light colours each card gets a soft shadow in the theme's own ink and accent, never black. On dark ones,
 where a shadow can't be seen, it is a little lighter than `surface`, with a thin line around it
 and between its rows. Each mode and
-`theme.dashboard` get the one their colours call for. A card inside a card, or in a dialog, stays flat, as does
-`glass.css`. Run `okjt-theme` after setting it. Give a card of your own the class `okjt-panel` to match; change
+`theme.dashboard` get the one their colours call for. A card inside a card, or in a dialog, stays flat. With `glass.css`
+a card keeps the glass and gets the shadow. Run `okjt-theme` after setting it. Give a card of your own the class `okjt-panel` to match; change
 the look with `--okjt-card-shadow`, `--okjt-card-surface` and `--okjt-card-line`.
 
 ## Proving a styling change changed nothing
