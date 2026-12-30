@@ -26,7 +26,8 @@ const gridColumns = {
  *     onClick?: function  — makes the card a button (e.g. apply a filter),
  *     active?: boolean    — highlights the card (e.g. its filter is applied),
  *     format?: function   — (number) => string, when `value` is a number (formatMoney),
- *     chart?: object      — MiniChart's props under the figure: { values, kind: 'line' | 'bars', labels },
+ *     chart?: object      — MiniChart's props: { values, kind: 'line' | 'bars', labels }. The card then has no
+ *                           icon: its label and trend share the top line, over the figure and the chart,
  *   }
  * @param {number} [columns=4] - Number of columns on large screens (1-6)
  * @param {object} [period] - { value, options: [{ value, label }], onChange, label? }: a switch over the
@@ -62,9 +63,37 @@ export default function AdminSummaryCards(ownProps) {
   );
 }
 
-/** A card's chart. Its name and way of writing numbers are the card's own unless it sets others. */
-function CardChart({ chart, label, format }) {
-  return chart ? <div className="mt-3"><MiniChart label={label} format={format} {...chart} /></div> : null;
+// The theme's green, darkened or lightened by its ink, so it reads on a light card and on a dark one.
+const GOOD = 'text-[color:color-mix(in_srgb,var(--color-positive)_60%,var(--color-ink))]';
+
+/**
+ * What a card with a chart holds. No icon: the chart is its picture, and the
+ * figure gets the width. Its label and trend share the top line (the trend goes
+ * under the label where the card is narrow).
+ */
+function ChartCard({ label, value, format, countUp, hint, chart, trend, trendLabel = 'vs. last month', goodWhen = 'up', figure }) {
+  const up = trend > 0;
+  const down = trend < 0;
+  const color = !up && !down ? 'text-tone-500' : (goodWhen === 'down' ? down : up) ? GOOD : 'text-accent-dark';
+  return (
+    <div className="flex h-full min-w-0 flex-col">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm text-soft">
+        <p>{label}</p>
+        {trend !== undefined && trend !== null && (
+          <p className="flex items-center gap-1 whitespace-nowrap text-xs">
+            <DashboardIcon icon={up ? 'trend-up' : down ? 'trend-down' : 'trend-flat'} fallback={up ? TrendingUp : down ? TrendingDown : Minus} className={`h-3.5 w-3.5 ${color}`} />
+            <span className={`font-semibold ${color}`}>{Math.abs(trend)}%</span>
+            <span className="text-muted">{trendLabel}</span>
+          </p>
+        )}
+      </div>
+      <p className={`mt-1.5 break-words font-semibold leading-tight tracking-tight text-ink ${figure}`}>
+        <Figure value={value} format={format} countUp={countUp} />
+      </p>
+      {hint && <p className="mt-0.5 truncate text-xs text-muted" title={hint}>{hint}</p>}
+      <div className="mt-auto pt-4"><MiniChart label={label} format={format} className="h-14" {...chart} /></div>
+    </div>
+  );
 }
 
 function Stats({ cards = [] }) {
@@ -113,30 +142,33 @@ function PlainSummaryCards({ cards = [], columns = 4, countUp = false }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05, duration: 0.2 }}
             aria-pressed={stat.onClick ? !!stat.active : undefined}
-            className={`px-3.5 py-3 rounded-2xl bg-surface ring-inset flex ${stat.chart ? 'items-start' : 'items-center'} gap-3 text-left min-w-0 transition-shadow ${
+            className={`px-3.5 py-3 rounded-2xl bg-surface ring-inset ${stat.chart ? '' : 'flex items-center gap-3 '}text-left min-w-0 transition-shadow ${
               stat.onClick ? 'cursor-pointer hover:ring-2 hover:ring-accent/20' : ''
             } ${stat.active ? 'ring-2 ring-accent/50' : 'ring-1 ring-tone-100'}`}
           >
-            <div
-              className={`w-9 h-9 rounded-xl items-center justify-center shrink-0 ${iconVisibility}`}
-              style={{ background: `${stat.color}15` }}
-            >
-              {Icon && <Icon className="w-5 h-5" style={{ color: stat.color }} />}
-            </div>
-            <div className={stat.chart ? 'min-w-0 flex-1' : 'min-w-0'}>
-              <p className="text-xl font-semibold leading-tight text-body">
-                <Figure value={stat.value} format={stat.format} countUp={countUp} />
-              </p>
-              <p className="text-sm text-muted leading-snug line-clamp-2">
-                {stat.label}
-              </p>
-              {stat.hint && (
-                <p className="text-xs text-tone-400 truncate" title={stat.hint}>
-                  {stat.hint}
-                </p>
-              )}
-              <CardChart {...stat} />
-            </div>
+            {stat.chart ? <ChartCard {...stat} countUp={countUp} figure="text-xl sm:text-2xl" /> : (
+              <>
+                <div
+                  className={`w-9 h-9 rounded-xl items-center justify-center shrink-0 ${iconVisibility}`}
+                  style={{ background: `${stat.color}15` }}
+                >
+                  {Icon && <Icon className="w-5 h-5" style={{ color: stat.color }} />}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xl font-semibold leading-tight text-body">
+                    <Figure value={stat.value} format={stat.format} countUp={countUp} />
+                  </p>
+                  <p className="text-sm text-muted leading-snug line-clamp-2">
+                    {stat.label}
+                  </p>
+                  {stat.hint && (
+                    <p className="text-xs text-tone-400 truncate" title={stat.hint}>
+                      {stat.hint}
+                    </p>
+                  )}
+                </div>
+              </>
+            )}
           </Tag>
         );
       })}
@@ -191,6 +223,7 @@ export function BoldStatCard({ icon, label, value, trend, hint, onClick, active 
       aria-pressed={onClick ? active : undefined}
       className={`block rounded-2xl border border-tone-100 bg-surface backdrop-blur-xl ${compact ? 'p-4 2xl:p-5' : 'p-5 sm:p-6'} ${interactive} ${pressed}`}
     >
+      {chart ? <ChartCard {...{ label, value, format, countUp, hint, chart, trend, trendLabel, goodWhen }} figure={compact ? 'text-xl 2xl:text-2xl' : 'text-2xl sm:text-3xl'} /> : (
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <p className="mb-2 text-sm text-tone-500">{label}</p>
@@ -212,7 +245,7 @@ export function BoldStatCard({ icon, label, value, trend, hint, onClick, active 
           <DashboardIcon icon={icon} className="text-base text-accent-soft" />
         </div>
       </div>
-      <CardChart chart={chart} label={label} format={format} />
+      )}
     </Tag>
   );
 }

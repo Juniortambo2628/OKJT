@@ -45,6 +45,20 @@ describe('AdminSummaryCards: charts, periods and trends', () => {
     expect(screen.getByRole('img', { name: /^Expenses: 3 points, KES 1 to KES 3/ })).toBeInTheDocument()
   })
 
+  it.each(['plain', 'bold'])('has no icon beside a chart, and puts the trend on the label’s line (%s)', (variant) => {
+    const Icon = () => <svg data-testid="icon" />
+    const cards = [{ ...card, icon: Icon, trend: -8, goodWhen: 'down', trendLabel: 'vs. last week', chart: { values: [1, 2, 3] } }]
+    const { unmount } = show(<AdminSummaryCards variant={variant} cards={cards} />)
+    expect(screen.queryByTestId('icon')).toBeNull()
+    const trend = screen.getByText('8%')
+    expect(trend.closest('div')).toContainElement(screen.getByText('Expenses'))
+    expect(trend.className).toMatch(/--color-positive/)
+    expect(screen.getByText('vs. last week')).toBeInTheDocument()
+    unmount()
+    show(<AdminSummaryCards variant={variant} cards={[{ ...card, icon: Icon }]} />)
+    expect(screen.getByTestId('icon')).toBeInTheDocument()
+  })
+
   it.each(['plain', 'bold'])('has no chart, switch or extra wrapper unless asked (%s)', (variant) => {
     const { container } = show(<AdminSummaryCards variant={variant} cards={[{ label: 'Guests', value: 12 }]} />)
     expect(container.querySelector('[data-mini-chart]')).toBeNull()
