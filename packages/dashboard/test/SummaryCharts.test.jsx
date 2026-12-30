@@ -108,13 +108,14 @@ describe('AdminSummaryCards countUp', () => {
   function Page() {
     const [value, setValue] = useState(100)
     set = setValue
-    return <AdminSummaryCards countUp cards={[{ label: 'Income', value, format: money }]} />
+    return <AdminSummaryCards cards={[{ label: 'Income', value, format: money }]} />
   }
-  const seen = (c) => c.querySelector('.tabular-nums [aria-hidden]').textContent
+  const seen = (c) => (c.querySelector('.tabular-nums [aria-hidden]') ?? c.querySelector('p.font-semibold')).textContent
 
   it('counts to the new number, goes on from what is showing when it changes again, and tells screen readers at once', () => {
     const { container } = show(<Page />)
     expect(seen(container)).toBe('KES 100')
+    expect(container.querySelector('.sr-only'), 'one text while it rests').toBeNull()
     act(() => set(200))
     expect(container.querySelector('.sr-only')).toHaveTextContent('KES 200')
     tick(0); tick(300)
