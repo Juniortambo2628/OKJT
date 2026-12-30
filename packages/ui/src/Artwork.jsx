@@ -5,8 +5,13 @@ const WIDTH = 440;
 const HEIGHT = 240;
 
 // Each drawing uses the theme's accent and two paler steps of it, so it
-// changes with the theme and with light and dark.
-const INKS = ['var(--color-accent)', 'color-mix(in srgb, var(--color-accent) 72%, var(--color-surface))', 'color-mix(in srgb, var(--color-accent) 48%, var(--color-surface))'];
+// changes with the theme and with light and dark. Set --okjt-art-1 to -3 around
+// it for other colours, over something that isn't the card's surface.
+const INKS = [
+  'var(--okjt-art-1, var(--color-accent))',
+  'var(--okjt-art-2, color-mix(in srgb, var(--color-accent) 72%, var(--color-surface)))',
+  'var(--okjt-art-3, color-mix(in srgb, var(--color-accent) 48%, var(--color-surface)))',
+];
 
 const round = (n) => Math.round(n * 10) / 10;
 
@@ -61,7 +66,35 @@ function Contours() {
   );
 }
 
-const KINDS = { ribbon: Ribbon, contours: Contours };
+// Quarter and half circles on a 48px grid.
+const TILE = 48;
+const SHAPES = ['M0 0H48A48 48 0 0 1 0 48Z', 'M48 48H0A48 48 0 0 1 48 0Z', 'M0 48V0A48 48 0 0 1 48 48Z', 'M48 0V48A48 48 0 0 1 0 0Z', 'M0 0H48A24 24 0 0 1 0 0Z', 'M24 0A24 24 0 1 1 23.9 0Z'];
+
+/** The same numbers every time for the same seed, on the server as in the browser. */
+function numbersFrom(seed) {
+  let state = 2166136261;
+  for (const char of String(seed)) state = Math.imul(state ^ char.codePointAt(0), 16777619);
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Shapes picked by the record's id: its own pattern, the same each time. */
+function Record({ seed = '' }) {
+  const next = numbersFrom(seed);
+  const tiles = Array.from({ length: (WIDTH / TILE + 1 | 0) * (HEIGHT / TILE) }, (_, i) => ({
+    at: `translate(${WIDTH - TILE * (1 + Math.floor(i / 5))} ${(i % 5) * TILE})`,
+    shape: SHAPES[Math.floor(next() * SHAPES.length)],
+    ink: INKS[Math.floor(next() * INKS.length)],
+    opacity: round((0.3 + next() * 0.6) * 10) / 10,
+  }));
+  return tiles.map(({ at, shape, ink, opacity }) => <path key={at} transform={at} d={shape} style={{ fill: ink }} opacity={opacity} />);
+}
+
+const KINDS = { ribbon: Ribbon, contours: Contours, record: Record };
 
 /** The drawings `Artwork` knows. */
 export const ARTWORK_KINDS = Object.keys(KINDS);
@@ -71,14 +104,15 @@ export const ARTWORK_KINDS = Object.keys(KINDS);
  * image file, so nothing to load, and it follows light and dark. Decoration
  * only: screen readers skip it.
  *
- * @param {'ribbon'|'contours'} [kind]
+ * @param {'ribbon'|'contours'|'record'} [kind]
+ * @param {string|number} [seed] - For 'record': the record's id, which decides the pattern
  */
-export default function Artwork({ kind = 'ribbon', className = '' }) {
+export default function Artwork({ kind = 'ribbon', seed, className = '' }) {
   const Drawing = Object.hasOwn(KINDS, kind) ? KINDS[kind] : Ribbon;
   return (
     <svg aria-hidden="true" focusable="false" data-artwork={kind} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="xMaxYMid slice"
       className={`pointer-events-none absolute inset-0 h-full w-full ${className}`}>
-      <Drawing />
+      <Drawing {...(kind === 'record' ? { seed } : {})} />
     </svg>
   );
 }

@@ -1,5 +1,17 @@
 # Upgrading
 
+## 0.62 → 0.63 (ui 0.22.0, site 0.19.0, dashboard 0.38.2)
+
+`npm i @okjt/ui@^0.22.0 @okjt/site@^0.19.0 @okjt/dashboard@^0.38.2`, together, so there is one copy of
+ui. dashboard only takes the new ui; laravel-kit is unchanged. Nothing changes on screen until a project
+passes a seed.
+
+- **`seed`** on `ImageCard` and `Photo` (`@okjt/site`): `<ImageCard image={event.photo} seed={event.id} … />`.
+  With no photo, or one that won't load, the card shows a pattern drawn from the record's id, the same each
+  time, in place of the plain gradient.
+- **`art="record"`** with `seed` on `ArtCard`, and `kind="record"` on `Artwork` (`@okjt/ui`).
+- `Artwork`'s colours can be set around it with `--okjt-art-1`, `-2` and `-3`.
+
 ## 0.61 → 0.62 (ui 0.21.0, site 0.18.5, dashboard 0.38.1)
 
 `npm i @okjt/ui@^0.21.0 @okjt/site@^0.18.5 @okjt/dashboard@^0.38.1`, together, so there is one copy of

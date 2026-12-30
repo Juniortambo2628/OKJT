@@ -12,14 +12,15 @@ const FADE = 'linear-gradient(90deg, var(--color-surface) 42%, color-mix(in srgb
  * With somewhere to go the whole card is the link: `href`, or
  * `as={Link} to="…"` for a router's. With `onClick` alone it is a button.
  *
- * @param {string}    [art]       - The drawing: 'ribbon' (default) or 'contours'
+ * @param {string}    [art]       - The drawing: 'ribbon' (default), 'contours' or 'record'
+ * @param {string|number} [seed]  - For 'record': the record's id. The same id always draws the same pattern
  * @param {ReactNode} [eyebrow]   - A few words at the top
  * @param {ReactNode} title
  * @param {ReactNode} [text]      - Under the title
  * @param {string}    [titleAs]   - The title's element (default h3; a span in a button)
  * @param {ReactNode} [children]  - Below the words, across their column
  */
-export default function ArtCard({ as, art = 'ribbon', eyebrow, title, text, titleAs, className = '', children, ...rest }) {
+export default function ArtCard({ as, art = 'ribbon', seed, eyebrow, title, text, titleAs, className = '', children, ...rest }) {
   const Card = as ?? (rest.href ? 'a' : rest.onClick ? 'button' : 'div');
   const Title = titleAs ?? (Card === 'button' ? 'span' : 'h3');
   const acts = Card !== 'div';
@@ -30,7 +31,7 @@ export default function ArtCard({ as, art = 'ribbon', eyebrow, title, text, titl
       data-art-card
       className={`relative isolate flex min-h-[13rem] w-full flex-col justify-between gap-6 overflow-hidden rounded-2xl border border-tone-200 bg-surface p-5 text-left sm:p-6 ${acts ? 'transition-colors hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent' : ''} ${className}`}
     >
-      <Artwork kind={art} className="-z-10" />
+      <Artwork kind={art} seed={seed} className="-z-10" />
       <span aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: FADE }} />
       <span className="block w-3/5 text-sm text-soft">{typeof eyebrow === 'string' ? labelCase(eyebrow) : eyebrow}</span>
       <span className="block w-3/5">

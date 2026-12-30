@@ -28,6 +28,23 @@ describe('Artwork', () => {
   });
 });
 
+describe('the record\'s own pattern', () => {
+  const draw = (seed) => renderToStaticMarkup(<Artwork kind="record" seed={seed} />);
+
+  it('is the same each time for one record, and another for the next', () => {
+    expect(draw('evt_7421')).toBe(draw('evt_7421'));
+    expect(draw(7421)).toBe(draw('7421'));
+    const ids = Array.from({ length: 50 }, (_, i) => draw(i + 1));
+    expect(new Set(ids).size).toBe(50);
+  });
+
+  it('draws without a seed too, and in a card', () => {
+    expect(draw(undefined)).toContain('<path');
+    const { container } = render(<ArtCard art="record" seed={3} title="Wanjiru and Otieno" />);
+    expect(container.querySelector('svg').outerHTML).toContain(draw(3).match(/d="[^"]+"/)[0]);
+  });
+});
+
 describe('ArtCard', () => {
   it('is a plain card with its words and a heading', () => {
     const { container } = render(<ArtCard eyebrow="this month" title="Studio Plan" text="Renews 14 January" />);
