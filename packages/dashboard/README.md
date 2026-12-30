@@ -102,7 +102,7 @@ export default function Expenses() {
 | `AdminSectionCard`, `useSection` | The one-card workspace: a card whose body alone scrolls, and the section in the address (`?section=`). `AdminPageLayout`'s `sections` builds both and the switcher |
 | `AdminToolbarPicker` | A page's main choice (a team, a day) on the floating toolbar: AdminPageLayout's `picker` |
 | `expectFitsViewport` (from `@okjt/dashboard/testing`) | Browser-test check that a fitted page doesn't scroll the document |
-| `AdminCard`, `AdminInput`, `AdminTextarea`, `AdminSelect`, `AdminModal` | Cards, fields, dialogs |
+| `AdminCard`, `AdminInput`, `AdminTextarea`, `AdminSelect`, `AdminModal` | Cards, fields, dialogs. `<AdminCard contrast>` has the opposite colours, dark on a light page and light on a dark one; also `contrast` on `StatCard` and on one of `AdminSummaryCards`' cards. For the one thing to see first: with several, none stands out |
 | `EditableFieldset`, `DeleteButton`, `ToggleButton` | Controls that disable or hide themselves for viewers |
 | `EmptyState`, `QueryError` | Nothing to show; something failed to load |
 | `UnsavedChangesStatus`, `useUnsavedChangesGuard`, `useUnsavedChanges` | Warn before leaving with unsaved edits |

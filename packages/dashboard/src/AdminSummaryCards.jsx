@@ -24,6 +24,8 @@ const gridColumns = {
  *     hint?: string       — secondary line (e.g. "64% of invited"),
  *     onClick?: function  — makes the card a button (e.g. apply a filter),
  *     active?: boolean    — highlights the card (e.g. its filter is applied),
+ *     contrast?: boolean  — the opposite colours (dark on a light page, light on a dark one), for the one
+ *                           figure to see first,
  *     format?: function   — (number) => string, when `value` is a number (formatMoney),
  *     chart?: object      — MiniChart's props: { values, kind: 'line' | 'bars', labels }, under the figure,
  *   }
@@ -105,7 +107,7 @@ function PlainSummaryCards({ cards = [], columns = 4, countUp = false }) {
             aria-pressed={stat.onClick ? !!stat.active : undefined}
             className={`px-3.5 py-3 rounded-2xl bg-surface ring-inset text-left min-w-0 transition-shadow ${
               stat.onClick ? 'cursor-pointer hover:ring-2 hover:ring-accent/20' : ''
-            } ${stat.active ? 'ring-2 ring-accent/50' : 'ring-1 ring-tone-100'}`}
+            } ${stat.active ? 'ring-2 ring-accent/50' : 'ring-1 ring-tone-100'}${stat.contrast ? ' okjt-contrast' : ''}`}
           >
             <SummaryCardBody {...stat} countUp={countUp} figure="text-xl sm:text-2xl" />
           </Tag>
@@ -144,7 +146,7 @@ function BoldSummaryCards({ cards = [], columns, stackOnPhones = false, countUp 
  * filter) and `active` marks it pressed. `compact` suits rows of five or six:
  * a smaller figure; without `roomy` it is smaller on phones too, where two share a row.
  */
-export function BoldStatCard({ onClick, active = false, compact = false, roomy = true, ...card }) {
+export function BoldStatCard({ onClick, active = false, compact = false, roomy = true, contrast = false, ...card }) {
   const Tag = onClick ? 'button' : 'div';
   const interactive = onClick ? 'w-full text-left transition hover:border-accent-dark/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong/60' : '';
   const pressed = active ? 'border-accent-strong/50 ring-1 ring-accent-strong/40' : '';
@@ -154,7 +156,7 @@ export function BoldStatCard({ onClick, active = false, compact = false, roomy =
       type={onClick ? 'button' : undefined}
       onClick={onClick}
       aria-pressed={onClick ? active : undefined}
-      className={`block rounded-2xl border border-tone-100 bg-surface backdrop-blur-xl ${compact ? 'p-4 2xl:p-5' : 'p-5 sm:p-6'} ${interactive} ${pressed}`}
+      className={`block rounded-2xl border border-tone-100 bg-surface backdrop-blur-xl ${compact ? 'p-4 2xl:p-5' : 'p-5 sm:p-6'} ${interactive} ${pressed}${contrast ? ' okjt-contrast' : ''}`}
     >
       <SummaryCardBody {...card} figure={compact ? 'text-xl 2xl:text-2xl' : `${roomy ? 'text-2xl' : 'text-xl'} sm:text-3xl`} />
     </Tag>

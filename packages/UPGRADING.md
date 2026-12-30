@@ -1,5 +1,21 @@
 # Upgrading
 
+## 0.66 → 0.67 (ui 0.24.0, site 0.20.3, dashboard 0.40.0)
+
+`npm i @okjt/ui@^0.24.0 @okjt/site@^0.20.3 @okjt/dashboard@^0.40.0`, together, so there is one copy of ui,
+then `npx okjt-theme`, which writes the new colours. site only takes the new ui; laravel-kit is unchanged.
+Nothing changes on screen until a project uses this.
+
+- **`contrast`** gives a card the opposite colours: dark on a light page, light on a dark one. On `AdminCard`,
+  `StatCard`, and a card of `AdminSummaryCards` (plain and bold):
+  `<AdminSummaryCards cards={[{ label: 'Overdue', value: 3, contrast: true }, …]} />`. Charts, trends, badges
+  and buttons inside follow. Use it for the one thing to see first; with several, none stands out.
+- The colours are the project's own from its other mode. A theme with one mode gets them made from its
+  colours, lightened or darkened until they read. To change one, after the theme:
+  `.okjt-contrast { --color-surface: …; }`.
+- The class `okjt-contrast` does the same for an element of the project's own with the kit's colour classes.
+  Not inside a dialog, which is always light.
+
 ## 0.65 → 0.66 (dashboard 0.39.0)
 
 `npm i @okjt/dashboard@^0.39.0`. ui, site and laravel-kit are unchanged. **This changes how every summary

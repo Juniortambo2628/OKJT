@@ -1,4 +1,4 @@
-import { darkenToRead, isForLight, parseHex, toHex } from './colors.js';
+import { darkenToRead, isForLight, lightenToRead, mix, parseHex, toHex } from './colors.js';
 import { RAMPS } from './ramps.js';
 
 /**
@@ -240,6 +240,12 @@ function resolveTone(tone = 'stone') {
  * colours there, and the dialog's.
  */
 export function dialogColors(config) {
+  const always = Boolean(config.theme.dialog);
+  return colorPlaces(config).filter(({ page }) => always || !isForLight(page.ink));
+}
+
+/** Every place the theme sets colours (page, other mode, dashboard), with the page's there and a dialog's. */
+function colorPlaces(config) {
   const { theme, colorMode } = defineConfig(config);
   const own = theme.dialog?.colors ?? {};
   const plain = (colors) => ({ ...colors, tone: resolveTone(colors.tone) });
@@ -262,7 +268,7 @@ export function dialogColors(config) {
 
   const places = [];
   const add = (where, selectors, page, colors) => {
-    if (theme.dialog || !isForLight(page.ink)) places.push({ where, selectors, page: plain(page), colors });
+    places.push({ where, selectors, page: plain(page), colors });
   };
   const at = (mode) => `:root[${COLOR_MODE_ATTRIBUTE}="${mode}"]`;
   const system = (mode) => `@media (prefers-color-scheme: ${mode})`;
@@ -310,6 +316,64 @@ function dialogLines(config) {
     }
   }
   return lines;
+}
+
+/** Dark colours made from a light theme's own: its darkest panel, and its accents lightened until they read there. */
+function darkFrom(page) {
+  const base = [page.panel, page.ink].find((c) => c && parseHex(c) && isForLight(c)) ?? DIALOG_LIGHT.ink;
+  const surface = darkenToRead(base, '#ffffff', 12);
+  const white = (part) => mix('#ffffff', surface, part);
+  const reads = (color, min) => lightenToRead(color, surface, min);
+  return {
+    ink: white(0.96), inkDeep: '#ffffff', body: white(0.86), soft: white(0.76), muted: white(0.64), faint: white(0.56),
+    accent: reads(page.accent, 4.6), accentStrong: reads(page.accent, 6), accentDark: reads(page.accent, 7), accentSoft: reads(page.accentSoft, 3),
+    line: white(0.16), lineStrong: white(0.28), tint: white(0.08), paper: surface, paperWarm: white(0.05),
+    positive: reads(page.positive, 4.6), positiveDark: reads(page.positive, 7),
+    surface, contrast: '#ffffff', action: 'var(--color-accent)', fill: 'var(--color-ink)', fillHover: 'var(--color-body)',
+    onAccent: surface, onInk: surface, accentOnFill: page.accentDark, panel: surface,
+    tone: {
+      50: white(0.06), 100: white(0.12), 200: white(0.18), 300: white(0.3), 400: white(0.52), 500: white(0.62),
+      600: white(0.72), 700: white(0.82), 800: white(0.9), 900: white(0.96), 950: '#ffffff',
+    },
+  };
+}
+
+/**
+ * The colours of `.okjt-contrast` (a card's `contrast`), for each place: dark
+ * where the page is light, light where it is dark. They are the project's own
+ * from its other mode; with no other mode they are made from its colours.
+ */
+export function contrastColors(config) {
+  const { theme, colorMode } = defineConfig(config);
+  const defaults = Object.fromEntries(Object.entries(OPTIONAL_COLOR_TOKENS).map(([name, [, value]]) => [name, value]));
+  const site = [theme.colors, colorMode && { ...theme.colors, ...colorMode.colors }];
+  const { colors: own, otherMode } = theme.dashboard ?? {};
+  const dashboard = own ? [{ ...theme.colors, ...own }, otherMode && { ...theme.colors, ...colorMode?.colors, ...otherMode.colors }] : [];
+  const isDark = (c) => c && !isForLight(c.ink) && parseHex(c.surface ?? '#ffffff') && isForLight(c.surface ?? '#ffffff');
+  return colorPlaces(config).map(({ where, selectors, page, colors }) => {
+    if (!isForLight(page.ink)) return { where, selectors, page, colors: { ...defaults, ...colors } };
+    const dark = (where.includes('dashboard') ? dashboard : site).find(isDark);
+    return { where, selectors, page, colors: dark ? { ...defaults, ...dark, tone: resolveTone(dark.tone) } : darkFrom(page) };
+  });
+}
+
+/** `contrastColors` as CSS. */
+function contrastLines(config) {
+  return contrastColors(config).flatMap(({ selectors, page, colors }) => selectors.flatMap((entry) => {
+    const [media, selector] = Array.isArray(entry) ? entry : [null, entry];
+    const rgb = parseHex(colors.surface);
+    const surface = rgb ? toHex(rgb) : colors.surface;
+    const block = [
+      // :where(): a project changes one of these with a plain `.okjt-contrast { … }` after its theme.
+      `:where(${selector}) .okjt-contrast {`, ...colorLines({ ...colors, surface }),
+      `  --okjt-glass: ${surface};`, `  --okjt-glass-solid: ${surface};`, `  --okjt-glass-line: ${colors.line};`,
+      // The soft card shadow's own surface and edge (theme.cards).
+      `  --okjt-card-surface: ${surface};`, `  --okjt-card-line: ${colors.tone[100]};`,
+      ...['control-fill', 'control-on-fill', 'badge-ok', 'badge-wait', 'badge-risk', 'badge-info'].map((name) => `  --okjt-${name}: initial;`),
+      '  color: var(--color-body);', `  color-scheme: ${isForLight(page.ink) ? 'dark' : 'light'};`, '}',
+    ];
+    return media ? [`${media} {`, ...block.map((l) => `  ${l}`), '}'] : block;
+  })).concat('');
 }
 
 /**
@@ -379,6 +443,6 @@ export function compileTheme(config) {
       }
     }
   }
-  lines.push(...dialogLines(config));
+  lines.push(...dialogLines(config), ...contrastLines(config));
   return lines.join('\n');
 }
