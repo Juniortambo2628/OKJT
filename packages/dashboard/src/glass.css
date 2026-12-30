@@ -9,7 +9,7 @@
  * runs behind their words (inside the header or the toolbar, glass themselves,
  * the browser can't blur what is behind them).
  * Set the background on the shell (`shell.background`): glass needs something
- * to blur. No shadows. Solid for people who ask for less transparency.
+ * to blur. No shadow but the theme's soft one on cards. Solid for people who ask for less transparency.
  *
  * Dialogs are solid too, and white in a dark dashboard: okjt-theme gives
  * .okjt-dialog its light colours, --okjt-glass-solid included.
@@ -43,9 +43,11 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-/* With the theme's soft cards, a card is still glass. */
+/* With the theme's soft cards, a card is still glass. It keeps its soft shadow, and a figure card its edge and the
+   ring that says it is chosen. */
 .admin-theme .okjt-panel[class~="bg-surface"] {
   background-color: var(--color-surface);
+  box-shadow: var(--tw-ring-shadow, 0 0 #0000), var(--okjt-card-shadow, 0 0 #0000);
 }
 @media (prefers-reduced-transparency: reduce) {
   .admin-theme :is([class~="bg-surface"], [class~="bg-surface/50"], [class~="bg-surface/80"], [class~="bg-surface/90"], [class~="bg-surface/95"]) {
