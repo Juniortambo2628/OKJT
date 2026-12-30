@@ -1,5 +1,29 @@
 # Upgrading
 
+## 0.68 → 0.69 (ui 0.25.0, site 0.20.4, dashboard 0.41.0)
+
+`npm i @okjt/ui@^0.25.0 @okjt/site@^0.20.4 @okjt/dashboard@^0.41.0`, together, so there is one copy of ui,
+then `npx okjt-theme`, which writes the cards' look. site only takes the new ui; laravel-kit is unchanged.
+**This changes how a project looks**, asked for by Kevin on 30 December 2026: the looks from 0.58 to 0.65 are
+on unless a project turns them off.
+
+| On by default now | To keep the old look |
+|---|---|
+| Soft cards: a faint shadow in the theme's colours; in dark mode a slightly lighter card with a thin edge | `theme.cards: 'flat'` |
+| `SegmentedControl` slides: one shared track, its fill glides to the next choice | `sliding={false}` |
+| Summary cards count to a new figure (when `value` is a number) | `countUp={false}`, or once for all in `componentDefaults.SummaryCards` |
+| `ArtCard`'s drawing drifts under a pointer | `drift={false}` |
+
+- **Delete** `cards: 'soft'`, `sliding`, `countUp` and `drift` where a project set them, and any rule of its own
+  that gave `.okjt-panel` its shadow back on the glass: `glass.css` keeps the soft shadow now, and the ring of a
+  chosen summary card, which it used to take away.
+- A `SegmentedControl` whose `className` has `flex-wrap` stays separate buttons, since one track can't hold two
+  rows. A `gap-*` meant for separate buttons can go.
+- **Charts need a page's own numbers**, so they can't come by themselves: give a card
+  `chart={{ values, labels, kind }}`, and one card on the page `contrast`. The same goes for `Meter` (a budget),
+  and `seed` on a photo card that may have no photo.
+- Visual tests that hold a picture of cards or choices need new pictures.
+
 ## 0.66 → 0.67 (ui 0.24.0, site 0.20.3, dashboard 0.40.0)
 
 `npm i @okjt/ui@^0.24.0 @okjt/site@^0.20.3 @okjt/dashboard@^0.40.0`, together, so there is one copy of ui,
