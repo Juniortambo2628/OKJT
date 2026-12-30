@@ -7,7 +7,7 @@ tokens; it copies no code from these.
 | Date | Source | What stood out | Decision | Pull request or reason |
 |---|---|---|---|---|
 | 2026-12-30 | Widget grid by hafizalasad.ai (Threads), also shown by ilenkivmarko | The filled shape glides to the option you tap | Built | `SegmentedControl sliding`, kit 0.58 |
-| 2026-12-30 | Fintech dashboard by webdesignssphere (Instagram), and the widget grid | Small charts beside figures; a period switch; numbers that count to their new value | Picked | Charts on `AdminSummaryCards`, kit 0.59 |
+| 2026-12-30 | Fintech dashboard by webdesignssphere (Instagram), and the widget grid | Small charts beside figures; a period switch; numbers that count to their new value | Built | Charts on `AdminSummaryCards`, kit 0.59 |
 | 2026-12-30 | "Unslopping a vibecoded dashboard" by yasrinoori (Threads), and the widget grid | A bar split into parts, and a ring | Picked | `Meter`, kit 0.60 |
 | 2026-12-30 | The widget grid | Soft shadows on cards | Picked | A theme option, off by default, kit 0.61. The rule in CLAUDE.md stays until Kevin approves the look |
 | 2026-12-30 | The fintech dashboard's bank card and promo card | Artwork behind a card's words | Picked | `ArtCard`, kit 0.62; a pattern made from a record, kit 0.63; `ImageCard`'s side for the words, kit 0.64; slow drift, kit 0.65 |

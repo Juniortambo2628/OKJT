@@ -1,7 +1,10 @@
 import { motion } from 'framer-motion';
 import { Minus, TrendingDown, TrendingUp } from 'lucide-react';
+import { SegmentedControl } from '@okjt/ui';
 import DashboardIcon from './DashboardIcon.js';
 import { useComponentDefaults } from './DashboardProvider.js';
+import Figure from './Figure.js';
+import MiniChart from './MiniChart.js';
 
 // Phones: two per row. From tablets up, one row when the cards fit (so four
 // cards never leave one alone on a second row).
@@ -22,12 +25,19 @@ const gridColumns = {
  *     hint?: string       — secondary line (e.g. "64% of invited"),
  *     onClick?: function  — makes the card a button (e.g. apply a filter),
  *     active?: boolean    — highlights the card (e.g. its filter is applied),
+ *     format?: function   — (number) => string, when `value` is a number (formatMoney),
+ *     chart?: object      — MiniChart's props under the figure: { values, kind: 'line' | 'bars', labels },
  *   }
  * @param {number} [columns=4] - Number of columns on large screens (1-6)
+ * @param {object} [period] - { value, options: [{ value, label }], onChange, label? }: a switch over the
+ *   cards for the time they cover (plain and bold). The page gives the cards their new figures.
+ * @param {boolean} [countUp] - A figure given as a number counts to its new value (0.6 s; at once for
+ *   people who ask for less motion)
  *
  * variant="bold" (or componentDefaults.SummaryCards): large glass cards, the
  * label over a big figure, the icon on the right, and an optional `trend`
- * (percent vs. last month). Icons may be names (iconFor). Its columns default
+ * (percent vs. last month; `trendLabel` says otherwise, and `goodWhen: 'down'`
+ * gives a fall the good colour: expenses, complaints). Icons may be names (iconFor). Its columns default
  * to the card count (at most 4); `stackOnPhones` puts one card per row on
  * phones (for wide figures such as amounts).
  *
@@ -39,7 +49,22 @@ const gridColumns = {
 export default function AdminSummaryCards(ownProps) {
   const { variant = 'plain', ...props } = useComponentDefaults('SummaryCards', ownProps);
   if (variant === 'stats') return <Stats {...props} />;
-  return variant === 'bold' ? <BoldSummaryCards {...props} /> : <PlainSummaryCards {...props} />;
+  const { period, ...rest } = props;
+  const cards = variant === 'bold' ? <BoldSummaryCards {...rest} /> : <PlainSummaryCards {...rest} />;
+  if (!period || !rest.cards?.length) return cards;
+  return (
+    <div className="space-y-3">
+      <div className="flex sm:justify-end">
+        <SegmentedControl sliding size="sm" options={period.options} value={period.value} onChange={period.onChange} aria-label={period.label || 'Period'} />
+      </div>
+      {cards}
+    </div>
+  );
+}
+
+/** A card's chart. Its name and way of writing numbers are the card's own unless it sets others. */
+function CardChart({ chart, label, format }) {
+  return chart ? <div className="mt-3"><MiniChart label={label} format={format} {...chart} /></div> : null;
 }
 
 function Stats({ cards = [] }) {
@@ -67,7 +92,7 @@ function Stats({ cards = [] }) {
   );
 }
 
-function PlainSummaryCards({ cards = [], columns = 4 }) {
+function PlainSummaryCards({ cards = [], columns = 4, countUp = false }) {
   if (!cards.length) return null;
 
   const gridCols = gridColumns[columns] || gridColumns[4];
@@ -88,7 +113,7 @@ function PlainSummaryCards({ cards = [], columns = 4 }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05, duration: 0.2 }}
             aria-pressed={stat.onClick ? !!stat.active : undefined}
-            className={`px-3.5 py-3 rounded-2xl bg-surface ring-inset flex items-center gap-3 text-left min-w-0 transition-shadow ${
+            className={`px-3.5 py-3 rounded-2xl bg-surface ring-inset flex ${stat.chart ? 'items-start' : 'items-center'} gap-3 text-left min-w-0 transition-shadow ${
               stat.onClick ? 'cursor-pointer hover:ring-2 hover:ring-accent/20' : ''
             } ${stat.active ? 'ring-2 ring-accent/50' : 'ring-1 ring-tone-100'}`}
           >
@@ -98,9 +123,9 @@ function PlainSummaryCards({ cards = [], columns = 4 }) {
             >
               {Icon && <Icon className="w-5 h-5" style={{ color: stat.color }} />}
             </div>
-            <div className="min-w-0">
+            <div className={stat.chart ? 'min-w-0 flex-1' : 'min-w-0'}>
               <p className="text-xl font-semibold leading-tight text-body">
-                {stat.value}
+                <Figure value={stat.value} format={stat.format} countUp={countUp} />
               </p>
               <p className="text-sm text-muted leading-snug line-clamp-2">
                 {stat.label}
@@ -110,6 +135,7 @@ function PlainSummaryCards({ cards = [], columns = 4 }) {
                   {stat.hint}
                 </p>
               )}
+              <CardChart {...stat} />
             </div>
           </Tag>
         );
@@ -129,7 +155,7 @@ const boldColumns = {
   6: 'grid-cols-2 md:grid-cols-3 xl:grid-cols-6',
 };
 
-function BoldSummaryCards({ cards = [], columns, stackOnPhones = false }) {
+function BoldSummaryCards({ cards = [], columns, stackOnPhones = false, countUp = false }) {
   if (!cards.length) return null;
   let cols = boldColumns[columns ?? Math.min(cards.length, 4)] || boldColumns[4];
   const compact = (columns ?? cards.length) >= 5;
@@ -137,7 +163,7 @@ function BoldSummaryCards({ cards = [], columns, stackOnPhones = false }) {
 
   return (
     <div className={`grid gap-3 lg:gap-4 ${cols}`}>
-      {cards.map((card) => <BoldStatCard key={card.label} compact={compact} {...card} />)}
+      {cards.map((card) => <BoldStatCard key={card.label} compact={compact} countUp={countUp} {...card} />)}
     </div>
   );
 }
@@ -147,10 +173,12 @@ function BoldSummaryCards({ cards = [], columns, stackOnPhones = false }) {
  * filter) and `active` marks it pressed. `compact` suits rows of five or six:
  * a smaller figure, and no icon where the cards are too narrow for one.
  */
-export function BoldStatCard({ icon, label, value, trend, hint, onClick, active = false, compact = false }) {
+export function BoldStatCard({ icon, label, value, trend, hint, onClick, active = false, compact = false, format, chart, countUp = false, trendLabel = 'vs. last month', goodWhen = 'up' }) {
   const up = trend > 0;
   const down = trend < 0;
-  const trendColor = up ? 'text-emerald-300' : down ? 'text-accent-dark' : 'text-tone-500';
+  const good = goodWhen === 'down' ? down : up;
+  const trendColor = !up && !down ? 'text-tone-500' : good ? 'text-emerald-300' : 'text-accent-dark';
+  const written = typeof value === 'number' && format ? format(value) : value;
 
   const Tag = onClick ? 'button' : 'div';
   const interactive = onClick ? 'w-full text-left transition hover:border-accent-dark/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong/60' : '';
@@ -166,7 +194,7 @@ export function BoldStatCard({ icon, label, value, trend, hint, onClick, active 
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <p className="mb-2 text-sm text-tone-500">{label}</p>
-          <p className={`truncate font-semibold tracking-tight text-ink ${compact ? 'text-xl 2xl:text-2xl' : 'text-2xl sm:text-3xl'}`} title={typeof value === 'string' ? value : undefined}>{value}</p>
+          <p className={`truncate font-semibold tracking-tight text-ink ${compact ? 'text-xl 2xl:text-2xl' : 'text-2xl sm:text-3xl'}`} title={typeof written === 'string' ? written : undefined}><Figure value={value} format={format} countUp={countUp} /></p>
           {hint && <p className="mt-1 truncate text-xs text-tone-400" title={hint}>{hint}</p>}
           {trend !== undefined && trend !== null && (
             <div className="mt-3 flex items-center gap-1.5">
@@ -176,7 +204,7 @@ export function BoldStatCard({ icon, label, value, trend, hint, onClick, active 
                 className={`${trendColor} text-[length:max(10px,var(--okjt-min-text,0px))]`}
               />
               <span className={`text-xs font-medium ${trendColor}`}>{Math.abs(trend)}%</span>
-              <span className="text-xs text-contrast/35">vs. last month</span>
+              <span className="text-xs text-contrast/35">{trendLabel}</span>
             </div>
           )}
         </div>
@@ -184,6 +212,7 @@ export function BoldStatCard({ icon, label, value, trend, hint, onClick, active 
           <DashboardIcon icon={icon} className="text-base text-accent-soft" />
         </div>
       </div>
+      <CardChart chart={chart} label={label} format={format} />
     </Tag>
   );
 }

@@ -93,7 +93,8 @@ export default function Expenses() {
 |---|---|
 | `AdminPageLayout` | The page: `hero`, `summary`, content, `panel`, and the toolbar's `actions`, `search`, `filters`; `fill` fits the viewport |
 | `AdminPageHero` | Title, breadcrumbs, description; a compact copy appears in the header once it scrolls away |
-| `AdminSummaryCards`, `StatCard` | Summary numbers; a card can apply a filter. `variant="stats"`: just the figures |
+| `AdminSummaryCards`, `StatCard` | Summary numbers; a card can apply a filter. `variant="stats"`: just the figures. A card's `chart`, the set's `period` switch and `countUp` show how a figure moves |
+| `MiniChart` | The small line or bars under a figure, on its own |
 | `AdminRecordTable`, `useRowSelection` | A compact table that always fits (`dropColumns`: with room for the names); a picked row's actions go on the toolbar |
 | `AdminFloatingToolbar`, `AdminToolbarSearch`, `AdminToolbarFilters`, `countActiveFilters` | The toolbar and its parts |
 | `SidePanelAside`, `SidePanelMobileBar`, `SidePanelNav` | The side panel: sections, tools, lists; chips and a sheet on phones |

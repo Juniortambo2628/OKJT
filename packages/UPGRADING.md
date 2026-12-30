@@ -1,5 +1,21 @@
 # Upgrading
 
+## 0.58 → 0.59 (dashboard 0.37.0)
+
+`npm i @okjt/dashboard@^0.37.0`, with ui 0.18.0 from 0.58. site and laravel-kit are unchanged. Nothing
+changes on screen until a project uses one of these, all on `AdminSummaryCards` (plain and bold):
+
+- **`chart` on a card**: `{ values, kind: 'line' | 'bars', labels }`, a small chart under the figure. Oldest
+  first; a missing month is `null`. It reads itself out in words for screen readers. `MiniChart` is the same
+  chart on its own.
+- **`period`**: `{ value, options: [{ value, label }], onChange }`, a switch over the cards for the time they
+  cover. The page gives the cards the new figures.
+- **`countUp`**: a figure counts to its new value in 0.6 seconds. Give it as a number with
+  `format: formatMoney` in place of a written string; screen readers get the new number at once, and people
+  who ask for less motion see it change at once.
+- **`trendLabel`** (bold) replaces "vs. last month", and **`goodWhen: 'down'`** gives a fall the good colour,
+  for expenses or complaints.
+
 ## 0.57 → 0.58 (ui 0.18.0, site 0.18.2, dashboard 0.36.2)
 
 `npm i @okjt/ui@^0.18.0 @okjt/site@^0.18.2 @okjt/dashboard@^0.36.2`, together, so there is one copy of
