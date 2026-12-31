@@ -10,7 +10,7 @@ const FADE = 'linear-gradient(to bottom left, #000 20%, transparent 72%)';
 // Rows come out full at every width: 6 as 2, 3 or 6 across; 4 as 2 or 4.
 const COLUMNS = {
   1: '', 2: 'grid-cols-2', 3: 'grid-cols-1 @md:grid-cols-3', 4: 'grid-cols-2 @3xl:grid-cols-4',
-  5: 'grid-cols-2 @3xl:grid-cols-5', 6: 'grid-cols-2 @xl:grid-cols-3 @5xl:grid-cols-6',
+  5: 'grid-cols-2 @3xl:grid-cols-5', 6: 'grid-cols-2 @xl:grid-cols-3 @3xl:grid-cols-6',
 };
 
 /**
@@ -39,7 +39,7 @@ function ActionCard({ label, description, icon, href, onClick, disabled, contras
     <Card
       {...(Card === 'button' ? { type: 'button', disabled } : { to: href })}
       onClick={onClick}
-      className={`group relative isolate flex min-h-32 min-w-0 flex-col justify-between gap-4 overflow-hidden rounded-2xl border p-4 text-left text-ink no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60 ${contrast ? 'okjt-contrast border-contrast/10 bg-[var(--okjt-glass-solid,var(--color-surface))] hover:border-accent' : 'border-tone-200 bg-surface hover:border-accent/50'}`}
+      className={`group relative isolate flex min-h-32 min-w-0 flex-col justify-between gap-3 overflow-hidden rounded-2xl border p-4 text-left text-ink no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60 ${contrast ? 'okjt-contrast border-contrast/10 bg-[var(--okjt-glass-solid,var(--color-surface))] hover:border-accent' : 'border-tone-200 bg-surface hover:border-accent/50'}`}
     >
       <Drawing at={at} fade={FADE} className="inset-0 opacity-45 transition-opacity group-hover:opacity-70 motion-reduce:transition-none" />
       {icon ? <DashboardIcon icon={icon} className="h-6 w-6 shrink-0 text-accent-dark" /> : <span aria-hidden="true" />}
