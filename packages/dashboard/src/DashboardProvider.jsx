@@ -46,6 +46,8 @@ const DEFAULT_SHELL = {
   collapsible: false,
   railWidth: 80,
   currentDot: true,
+  frame: 'solid',
+  navGroups: 'open',
   sidebarClass: '',
   logoBoxClass: 'p-4',
   logoClass: 'h-10 w-auto',
@@ -72,6 +74,21 @@ const DEFAULT_SHELL = {
   ShareModal: null,
 };
 
+/** With `frame: 'glass'`: the theme's own words on the sidebar, the current page in the card headings' pill. */
+const GLASS_FRAME = {
+  sidebarWidth: 264,
+  sidebarScrollbar: 'color-mix(in srgb, var(--color-contrast) 20%, transparent) transparent',
+  badgeClass: 'bg-accent/15 text-accent-dark',
+  logoBoxClass: 'px-5 py-5',
+  navClass: 'pb-3 px-2.5',
+  navTitleClass: 'px-3.5 mb-1 text-xs font-semibold text-soft',
+  navItemClass: 'border border-transparent px-3.5 py-2 rounded-[1.125rem]',
+  navActiveClass: 'border-contrast/20 bg-contrast/5 font-semibold text-ink',
+  navIdleClass: 'text-body hover:bg-contrast/5 hover:text-ink',
+  navLabelClass: 'truncate',
+  headerClass: 'px-3 sm:px-6 lg:mx-6 lg:px-4',
+};
+
 /**
  * The project's dashboard settings:
  *
@@ -94,7 +111,15 @@ const DEFAULT_SHELL = {
  *
  * For the shell (DashboardShell):
  *
- *   shell.logo        { src, alt, to } at the top of the sidebar
+ *   shell.logo        { src, alt, to, darkSrc? } at the top of the sidebar; `darkSrc`
+ *                     in its place in dark mode, for a glass sidebar
+ *   shell.frame       'solid' (sidebarBackground, headerBackground), or 'glass': the
+ *                     sidebar and, on wide screens, the header are glass cards like the
+ *                     page's, the sidebar with the theme's drawing at its foot. It brings
+ *                     its own nav classes, so set none of those below with it. A headerClass
+ *                     of your own needs an lg:mx-* that matches mainClass's padding
+ *   shell.navGroups   'open', or 'collapse': each titled group folds to one line, one
+ *                     open at a time (the current page's); a group may have an `icon`
  *   shell.nav         sidebar groups: [{ title?, items: [{ path, icon, label, id, badge? }] }].
  *                     `badge` is a count of the project's own (unread messages), shown
  *                     without the collaboration API, and in place of its count
@@ -159,5 +184,5 @@ export function useComponentDefaults(name, props) {
 /** The dashboard settings, with the defaults filled in. */
 export function useDashboard() {
   const settings = useContext(DashboardContext);
-  return { ...DEFAULTS, ...settings, shell: { ...DEFAULT_SHELL, ...settings?.shell, logo: { ...DEFAULT_SHELL.logo, ...settings?.shell?.logo } } };
+  return { ...DEFAULTS, ...settings, shell: { ...DEFAULT_SHELL, ...(settings?.shell?.frame === 'glass' && GLASS_FRAME), ...settings?.shell, logo: { ...DEFAULT_SHELL.logo, ...settings?.shell?.logo } } };
 }

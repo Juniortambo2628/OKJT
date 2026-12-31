@@ -62,6 +62,7 @@ export { default as ShareModal } from './ShareModal.js';
 // The shell
 export { default as DashboardShell } from './DashboardShell.js';
 export { default as DashboardSidebar } from './DashboardSidebar.js';
+export { revealSidebarItem } from './SidebarNav.js';
 export { default as DashboardTabBar } from './DashboardTabBar.js';
 export { tabBarItems, activeNavItem, sidebarActivePath } from './tabBar.js';
 export { default as PageSkeleton, PageSkeletonShape, SKELETON_GRACE_MS } from './PageSkeleton.js';

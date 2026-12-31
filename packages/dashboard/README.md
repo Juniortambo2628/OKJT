@@ -193,6 +193,13 @@ Each page takes `layout`: the project's own `AuthLayout` with its logo and panel
 `DashboardShell` (with `DashboardSidebar` and `DashboardHeader`) is the frame
 around every page, set up through `shell` in the dashboard settings.
 
+**A glass frame** (`shell.frame: 'glass'`, `'solid'` by default): the sidebar
+and header are glass cards like the page's, in its colours, the sidebar with
+the theme's drawing. `logo.darkSrc` is the logo for dark mode.
+**Folded groups** (`shell.navGroups: 'collapse'`, `'open'` by default): each
+titled group is one line, one open at a time, the current page's by itself. A
+group may have an `icon`. `revealSidebarItem(id)` opens the one with that link.
+
 **A tab bar on phones** (`shell.tabBar`, off by default): a floating bar at
 the bottom below `lg`, its tabs picked from the sidebar by path so the two
 can't drift apart, plus a Menu tab that opens the sidebar.
