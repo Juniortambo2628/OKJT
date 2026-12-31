@@ -1,5 +1,21 @@
 # Upgrading
 
+## 0.73 → 0.74 (dashboard 0.46.0, create-okjt-app 0.1.68)
+
+`npm i @okjt/dashboard@^0.46.0`. ui, site and laravel-kit are unchanged. Both options are off by default; Kevin asked
+for them in every product on 31 December 2026, so turn both on.
+
+- **`shell.frame: 'glass'`**: the sidebar is a glass card with the theme's drawing at its foot, in the page's own
+  colours, and on wide screens the header is a card to match. Take away `sidebarBackground`, `sidebarScrollbar`,
+  `sidebarClass`, `badgeClass` and the `nav…Class` settings: it brings its own, and yours would win. The sidebar is now
+  light on a light dashboard, so give the logo both ways: `logo: { src, darkSrc }`. A `headerClass` of your own needs an
+  `lg:mx-*` that matches the padding in `mainClass`.
+- **`shell.navGroups: 'collapse'`**: each titled group is one line that opens, one at a time; the current page's group
+  opens by itself. Give each group an `icon` (without one it takes its first page's). A group of one page stays a link.
+  What is new in a closed group is counted on its line. On the folded sidebar a group is one icon with a menu.
+- The tour opens the group its step points into. A tour of your own calls `revealSidebarItem(id)` first.
+- The phone's menu opens over the floating toolbar, which used to cover its last links. This one is for everyone.
+
 ## 0.72 → 0.73 (dashboard 0.45.0, create-okjt-app 0.1.67)
 
 `npm i @okjt/dashboard@^0.45.0`. ui, site and laravel-kit are unchanged, and nothing looks different until a page
