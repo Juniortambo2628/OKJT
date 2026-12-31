@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { format, formatDistanceToNow, isToday, isYesterday } from 'date-fns';
-import { History, X, RotateCcw, Globe2 } from 'lucide-react';
+import { History, X, RotateCcw, Undo2, Globe2 } from 'lucide-react';
 import { DIALOG, Overlay, Button, Spinner, SegmentedControl, confirmAction, notifyError, notifySuccess, usePermissions, labelCase } from '@okjt/ui';
 import { CollaboratorAvatar } from './CollaboratorAvatars.js';
-import { useDashboard } from './DashboardProvider.js';
+import { useComponentDefaults, useDashboard } from './DashboardProvider.js';
 import { useModules } from './modules.js';
 
 const ACTION_WORDS = { created: 'added', updated: 'edited', deleted: 'deleted', restored: 'restored' };
@@ -26,7 +26,7 @@ function Change({ change }) {
   );
 }
 
-function Entry({ revision, batchSize, showModule, onRestore, restoring, canRestore }) {
+function Entry({ revision, batchSize, showModule, onRestore, restoring, canRestore, canUndo }) {
   const { anonymousName } = useDashboard();
   const { moduleByKey } = useModules();
   const who = revision.user || { id: 0, name: anonymousName };
@@ -52,11 +52,14 @@ function Entry({ revision, batchSize, showModule, onRestore, restoring, canResto
         )}
         {canRestore && revision.restorable && (
           <div className="flex flex-wrap gap-1.5 pt-1">
-            <Button size="sm" icon={RotateCcw} disabled={restoring} onClick={() => onRestore(revision, false)}>
+            {canUndo && revision.undoable && (
+              <Button size="sm" icon={Undo2} disabled={restoring} onClick={() => onRestore(revision, 'undo')}>Undo this change</Button>
+            )}
+            <Button size="sm" icon={RotateCcw} disabled={restoring} onClick={() => onRestore(revision)}>
               {revision.action === 'deleted' ? 'Restore deleted item' : 'Restore this version'}
             </Button>
             {batchSize > 1 && (
-              <Button size="sm" disabled={restoring} onClick={() => onRestore(revision, true)}>
+              <Button size="sm" disabled={restoring} onClick={() => onRestore(revision, 'batch')}>
                 Restore whole save ({batchSize})
               </Button>
             )}
@@ -70,8 +73,13 @@ function Entry({ revision, batchSize, showModule, onRestore, restoring, canResto
 /**
  * Version history (opened from the header): every change to the current
  * page's data — or all pages — with who made it, and one-click restore.
+ *
+ * `undo` adds "Undo this change" to each edit: only the fields it changed go
+ * back, and later edits to the others stay. Off by default; for a whole
+ * project, componentDefaults.VersionHistory = { undo: true } (laravel-kit 0.75).
  */
-export default function VersionHistoryDrawer({ module, onClose, onRestored }) {
+export default function VersionHistoryDrawer(ownProps) {
+  const { module, onClose, onRestored, undo = false } = useComponentDefaults('VersionHistory', ownProps);
   const queryClient = useQueryClient();
   const [scope, setScope] = useState(module ? 'page' : 'all');
   const [restoring, setRestoring] = useState(false);
@@ -91,8 +99,16 @@ export default function VersionHistoryDrawer({ module, onClose, onRestored }) {
   const revisions = query.data?.pages.flatMap((p) => p?.data || []) || [];
   const batchSizes = revisions.reduce((acc, r) => ({ ...acc, [r.batch]: (acc[r.batch] || 0) + 1 }), {});
 
-  const restore = async (revision, wholeBatch) => {
-    const ok = await confirmAction({
+  /** @param {'batch'|'undo'} [how] - everything saved with it, or only taking back this change; otherwise this version */
+  const restore = async (revision, how) => {
+    const wholeBatch = how === 'batch';
+    const undoing = how === 'undo';
+    const ok = await confirmAction(undoing ? {
+      title: 'Undo this change?',
+      message: `What this change did to "${revision.subject_label}" goes back to how it was before. Later changes to its other details stay. This version is kept in the history, so you can bring it back.`,
+      confirmLabel: 'Undo',
+      tone: 'default',
+    } : {
       title: wholeBatch ? 'Restore the whole save?' : 'Restore this version?',
       message: wholeBatch
         ? `Every change saved together with "${revision.subject_label}" goes back to how it was then. You can undo this from the history too.`
@@ -102,12 +118,12 @@ export default function VersionHistoryDrawer({ module, onClose, onRestored }) {
     if (!ok) return;
     setRestoring(true);
     try {
-      const res = await api.post(`/revisions/${revision.id}/restore`, { batch: wholeBatch });
-      notifySuccess(res.data?.restored > 1 ? `${res.data.restored} changes restored` : 'Version restored');
+      const res = await api.post(`/revisions/${revision.id}/restore`, undoing ? { undo: true } : { batch: wholeBatch });
+      notifySuccess(undoing ? 'Change undone' : res.data?.restored > 1 ? `${res.data.restored} changes restored` : 'Version restored');
       await queryClient.invalidateQueries();
       onRestored?.();
     } catch (err) {
-      notifyError(err, 'Could not restore this version');
+      notifyError(err, undoing ? 'Could not undo this change' : 'Could not restore this version');
     } finally {
       setRestoring(false);
     }
@@ -179,6 +195,7 @@ export default function VersionHistoryDrawer({ module, onClose, onRestored }) {
                         onRestore={restore}
                         restoring={restoring}
                         canRestore={canEdit}
+                        canUndo={undo}
                       />
                     </ul>
                   </li>

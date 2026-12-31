@@ -1,7 +1,7 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { PermissionsProvider } from '@okjt/ui'
+import { ConfirmHost, PermissionsProvider } from '@okjt/ui'
 import {
   DashboardProvider, CollaborationProvider, useCollaboration, CollaboratorAvatar, ShareModal, VersionHistoryDrawer, ActivityPanel,
   moduleForPathIn, initials,
@@ -72,6 +72,41 @@ describe('working together', () => {
     render(<VersionHistoryDrawer module="expenses" onClose={() => {}} />, { wrapper: setup(api, { settings: { anonymousName: 'A visitor' } }) })
     await waitFor(() => expect(screen.getByText('A visitor')).toBeInTheDocument())
     expect(api.get).toHaveBeenCalledWith('/revisions', { params: { module: 'expenses', page: 1 } })
+  })
+
+  describe('undoing one change', () => {
+    const edit = { id: 9, action: 'updated', module: 'expenses', subject_label: 'Cement', changes: [{ field: 'title', before: 'Sand', after: 'Cement' }], restorable: true, undoable: true, created_at: new Date().toISOString(), user: null }
+    const added = { ...edit, id: 8, action: 'created', subject_label: 'Nails', changes: [], undoable: false }
+    const history = () => ({
+      get: vi.fn(async () => ({ data: { data: [edit, added], current_page: 1, last_page: 1 } })),
+      post: vi.fn(async () => ({ data: { restored: 1 } })),
+    })
+    const undo = { componentDefaults: { VersionHistory: { undo: true } } }
+
+    it('is not offered unless the project turns it on', async () => {
+      render(<VersionHistoryDrawer module="expenses" onClose={() => {}} />, { wrapper: setup(history()) })
+      expect(await screen.findAllByRole('button', { name: 'Restore this version' })).toHaveLength(2)
+      expect(screen.queryByRole('button', { name: 'Undo this change' })).not.toBeInTheDocument()
+    })
+
+    it('asks first, then undoes that edit', async () => {
+      const api = history()
+      const onRestored = vi.fn()
+      render(<><ConfirmHost /><VersionHistoryDrawer module="expenses" onClose={() => {}} onRestored={onRestored} /></>, { wrapper: setup(api, { settings: undo }) })
+      // One button: the edit has it, adding a record doesn't.
+      fireEvent.click(await screen.findByRole('button', { name: 'Undo this change' }))
+      expect(await screen.findByRole('alertdialog', { name: 'Undo this change?' })).toBeInTheDocument()
+      expect(api.post).not.toHaveBeenCalled()
+      fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+      await waitFor(() => expect(onRestored).toHaveBeenCalled())
+      expect(api.post).toHaveBeenCalledWith('/revisions/9/restore', { undo: true })
+    })
+
+    it('is not offered to someone who can only look', async () => {
+      render(<VersionHistoryDrawer module="expenses" onClose={() => {}} />, { wrapper: setup(history(), { role: 'viewer', settings: undo }) })
+      expect(await screen.findByText('Nails')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Undo this change' })).not.toBeInTheDocument()
+    })
   })
 })
 

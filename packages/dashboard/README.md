@@ -165,7 +165,8 @@ const dashboard = {
 
 and wrap the dashboard in `<CollaborationProvider>` (inside the router). Then
 `ShareModal`, `VersionHistoryDrawer`, `ActivityPanel` and
-`CollaboratorAvatars` work as in Naoa.
+`CollaboratorAvatars` work as in Naoa. `componentDefaults: { VersionHistory: { undo: true } }`
+adds "Undo this change" to each edit in the history.
 
 ## Signing in
 

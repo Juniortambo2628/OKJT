@@ -13,7 +13,8 @@ use Okjt\Kit\Support\ApiResponse;
  * versions. Routes (behind auth and EnforceRole):
  *
  *   GET  /revisions                       ?module=&per_page=
- *   POST /revisions/{revision}/restore    ?batch=1 restores everything saved with it
+ *   POST /revisions/{revision}/restore    ?batch=1 restores everything saved with it;
+ *                                         ?undo=1 takes back that one change
  */
 class RevisionController extends Controller
 {
@@ -38,6 +39,15 @@ class RevisionController extends Controller
 
     public function restore(Request $request, Revision $revision): JsonResponse
     {
+        if ($request->boolean('undo')) {
+            if (! $revision->isUndoable()) {
+                return $this->errorResponse('This change can no longer be undone.', 422);
+            }
+            $revision->undo();
+
+            return $this->successResponse(['restored' => 1], 'Change undone');
+        }
+
         $wholeBatch = $request->boolean('batch') && $revision->batch;
 
         // A batch restores the newest version of each record changed together
@@ -81,6 +91,7 @@ class RevisionController extends Controller
             'user' => $revision->user ? ['id' => $revision->user->id, 'name' => $revision->user->name] : null,
             'batch' => $revision->batch,
             'restorable' => $revision->isRestorable(),
+            'undoable' => $revision->isUndoable(),
             'created_at' => $revision->created_at,
             'updated_at' => $revision->updated_at,
         ];

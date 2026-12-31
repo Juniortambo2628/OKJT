@@ -65,6 +65,53 @@ class RevisionsTest extends TestCase
         $this->assertSame('restored', Revision::latest('id')->first()->action);
     }
 
+    public function test_one_change_can_be_undone_and_later_edits_to_other_fields_stay(): void
+    {
+        $project = Project::create(['slug' => 'p']);
+        $this->actingAs($this->person('e@example.com', $project, 'editor'));
+        CurrentWorkspace::set($project);
+        $note = Note::create(['title' => 'First', 'body' => 'Old']);
+        $note->update(['title' => 'Second']);
+        $this->travel(11)->minutes();
+        $note->update(['body' => 'New']);
+        $edit = Revision::where('action', 'updated')->oldest('id')->first();
+        CurrentWorkspace::set(null);
+
+        $this->getJson('/api/revisions', ['X-Workspace' => 'p'])->assertOk()
+            ->assertJsonPath('data.data.0.undoable', true)
+            ->assertJsonPath('data.data.2.undoable', false); // adding it: that is a deletion, not an undo
+        $this->postJson("/api/revisions/{$edit->id}/restore", ['undo' => true], ['X-Workspace' => 'p'])->assertOk()->assertJson(['message' => 'Change undone']);
+
+        CurrentWorkspace::set($project);
+        $this->assertSame(['First', 'New'], [$note->fresh()->title, $note->fresh()->body]);
+        $this->assertSame('restored', Revision::latest('id')->first()->action);
+    }
+
+    public function test_only_an_edit_can_be_undone(): void
+    {
+        $project = Project::create(['slug' => 'p']);
+        $this->actingAs($this->person('e@example.com', $project, 'editor'));
+        CurrentWorkspace::set($project);
+        Note::create(['title' => 'First']);
+        $added = Revision::first();
+        CurrentWorkspace::set(null);
+
+        $this->postJson("/api/revisions/{$added->id}/restore", ['undo' => true], ['X-Workspace' => 'p'])->assertStatus(422);
+    }
+
+    public function test_a_viewer_cannot_undo(): void
+    {
+        $project = Project::create(['slug' => 'p']);
+        $this->actingAs($this->person('v@example.com', $project, 'viewer'));
+        $edit = CurrentWorkspace::run($project, function () {
+            Note::create(['title' => 'First'])->update(['title' => 'Second']);
+
+            return Revision::where('action', 'updated')->first();
+        });
+
+        $this->postJson("/api/revisions/{$edit->id}/restore", ['undo' => true], ['X-Workspace' => 'p'])->assertForbidden();
+    }
+
     public function test_another_workspaces_history_is_not_found(): void
     {
         $mine = Project::create(['slug' => 'mine']);
