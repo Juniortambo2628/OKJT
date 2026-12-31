@@ -1,6 +1,7 @@
-import { forwardRef, useId, useLayoutEffect, useRef } from 'react';
+import { forwardRef, useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import CardTitle from './CardTitle.js';
 import { useCardTabs } from './CardTabs.js';
+import { CardHeaderSlot } from './FormSections.js';
 import { useScrolls } from './ScrollRegion.js';
 
 /**
@@ -61,6 +62,12 @@ const AdminSectionCard = forwardRef(function AdminSectionCard({
   // Another part starts at its top, not where the last one was scrolled to.
   useLayoutEffect(() => { if (shown !== undefined && body.current) body.current.scrollTop = 0; }, [shown]);
 
+  // A form in the body (FormSections) can put its own switch in the header.
+  const [claimed, setClaimed] = useState(false);
+  const [el, setEl] = useState(null);
+  const claim = useCallback(() => { setClaimed(true); return () => setClaimed(false); }, []);
+  const slot = useMemo(() => ({ el, claim }), [el, claim]);
+
   return (
     // A plain div: the body below is the card's one named region (a labelled <section> would be a second).
     <div
@@ -75,7 +82,7 @@ const AdminSectionCard = forwardRef(function AdminSectionCard({
           </CardTitle>
           {description && <p className="mt-2 text-sm text-tone-500">{description}</p>}
         </div>
-        {(parts?.control || actions) && <div className={`flex flex-wrap items-center gap-2${parts?.control ? ' min-w-0' : ''}`}>{parts?.control}{actions}</div>}
+        {(parts?.control || claimed || actions) && <div className={`flex flex-wrap items-center gap-2${parts?.control || claimed ? ' min-w-0' : ''}`}>{parts?.control}{claimed && <div ref={setEl} className="min-w-0" />}{actions}</div>}
       </div>
       <div
         ref={body}
@@ -85,8 +92,10 @@ const AdminSectionCard = forwardRef(function AdminSectionCard({
         data-scroll-region
         className={`relative ${flush ? '' : 'p-5 '}fit:flex-1 fit:min-h-0 fit:overflow-y-auto overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40 ${bodyClassName}`}
       >
-        {parts?.content}
-        {children}
+        <CardHeaderSlot.Provider value={slot}>
+          {parts?.content}
+          {children}
+        </CardHeaderSlot.Provider>
       </div>
       {footer && <div className="shrink-0 flex flex-wrap items-center gap-3 px-5 py-4 border-t border-tone-100">{footer}</div>}
     </div>
