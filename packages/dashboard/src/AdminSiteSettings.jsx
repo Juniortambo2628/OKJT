@@ -4,6 +4,7 @@ import useAdminAction from './useAdminAction.js';
 import useUnsavedChangesGuard, { confirmLeave } from './useUnsavedChangesGuard.js';
 import EmptyState from './EmptyState.js';
 import SettingField from './SettingField.js';
+import CardTitle from './CardTitle.js';
 
 /**
  * AdminSiteSettings: the words, pictures and switches the website reads,
@@ -125,7 +126,7 @@ export default function AdminSiteSettings({
         ))}
       </nav>
       <div className="okjt-panel rounded-2xl border border-tone-100 bg-surface p-5 sm:p-6">
-        <h2 className="text-lg font-medium text-ink">{current.title}</h2>
+        <CardTitle plainClassName="text-lg font-medium text-ink">{current.title}</CardTitle>
         {current.description && <p className="mt-1 text-sm text-tone-500">{current.description}</p>}
         {current.sections.map((section, i) => (
           <section key={section.title ?? i} className={i ? 'mt-8 border-t border-tone-100 pt-6' : 'mt-6'}>

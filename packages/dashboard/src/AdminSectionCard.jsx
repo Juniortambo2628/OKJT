@@ -1,4 +1,5 @@
 import { forwardRef, useId, useLayoutEffect, useRef } from 'react';
+import CardTitle from './CardTitle.js';
 import { useCardTabs } from './CardTabs.js';
 import { useScrolls } from './ScrollRegion.js';
 
@@ -59,7 +60,6 @@ const AdminSectionCard = forwardRef(function AdminSectionCard({
   const shown = parts?.id;
   // Another part starts at its top, not where the last one was scrolled to.
   useLayoutEffect(() => { if (shown !== undefined && body.current) body.current.scrollTop = 0; }, [shown]);
-  const Heading = headingLevel === 3 ? 'h3' : 'h2';
 
   return (
     // A plain div: the body below is the card's one named region (a labelled <section> would be a second).
@@ -67,12 +67,13 @@ const AdminSectionCard = forwardRef(function AdminSectionCard({
       data-section-card
       className={`${flush ? 'overflow-hidden ' : ''}flex flex-col fit:flex-1 fit:min-h-0 okjt-panel bg-surface rounded-2xl border border-tone-100 ${className}`}
     >
-      <div className="shrink-0 flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-5 pt-5 pb-4 border-b border-tone-100">
+      <div className={`shrink-0 flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-5 pt-5 ${flush ? 'pb-4' : 'pb-0'}`}>
         <div className="min-w-0">
-          <Heading id={titleId} ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent/40 rounded">
+          <CardTitle as={headingLevel === 3 ? 'h3' : 'h2'} id={titleId} ref={headingRef} tabIndex={-1}
+            plainClassName="text-lg font-semibold text-ink rounded" className="outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
             {title}
-          </Heading>
-          {description && <p className="mt-1 text-sm text-tone-500">{description}</p>}
+          </CardTitle>
+          {description && <p className="mt-2 text-sm text-tone-500">{description}</p>}
         </div>
         {(parts?.control || actions) && <div className={`flex flex-wrap items-center gap-2${parts?.control ? ' min-w-0' : ''}`}>{parts?.control}{actions}</div>}
       </div>

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Activity, AlertTriangle, Check, RefreshCw, X } from 'lucide-react';
+import { AlertTriangle, Check, RefreshCw, X } from 'lucide-react';
 import { Button, labelCase } from '@okjt/ui';
 import AdminCard from './AdminCard.js';
+import CardTitle from './CardTitle.js';
 
 /*
  * System health, lifted from Naoa's Test Lab ("API Status Monitor") and made
@@ -114,12 +115,9 @@ export default function AdminHealthPanel({
     <AdminCard className={className}>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="p-2 bg-accent/10 rounded-lg shrink-0">
-            <Activity aria-hidden="true" className="w-5 h-5 text-accent" />
-          </div>
           <div className="min-w-0">
-            <h2 className="text-lg font-medium text-tone-800">{title}</h2>
-            {description && <p className="text-sm text-tone-600">{description}</p>}
+            <CardTitle plainClassName="text-lg font-medium text-tone-800">{title}</CardTitle>
+            {description && <p className="mt-2 text-sm text-tone-600">{description}</p>}
           </div>
         </div>
         {rerun && (

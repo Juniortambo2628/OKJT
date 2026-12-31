@@ -53,7 +53,7 @@ describe('AdminHealthPanel', () => {
   it('with report and onRun, the page owns the data', async () => {
     const onRun = vi.fn()
     render(<AdminHealthPanel report={REPORT} onRun={onRun} labels={{ degraded: 'Look at the red ones' }} title="Event health" />)
-    expect(screen.getByRole('heading', { name: 'Event health' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Event Health' })).toBeInTheDocument()
     expect(screen.getByText('Look at the red ones')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /Run again/ }))
     expect(onRun).toHaveBeenCalledTimes(1)

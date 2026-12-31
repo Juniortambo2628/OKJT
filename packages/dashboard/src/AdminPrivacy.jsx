@@ -4,6 +4,7 @@ import { useDashboard } from './DashboardProvider.js';
 import useAdminAction from './useAdminAction.js';
 import EmptyState from './EmptyState.js';
 import { AdminInput, AdminTextarea } from './AdminInput.js';
+import CardTitle from './CardTitle.js';
 
 /**
  * AdminPrivacy: how long data is kept, and requests from people to delete
@@ -76,7 +77,7 @@ export default function AdminPrivacy({ path = '/admin/privacy' }) {
   return (
     <div className="space-y-8">
       <section aria-labelledby="okjt-privacy-kept" className="space-y-3">
-        <h2 id="okjt-privacy-kept" className="text-base font-semibold text-ink">How long data is kept</h2>
+        <CardTitle id="okjt-privacy-kept" plainClassName="text-base font-semibold text-ink">How long data is kept</CardTitle>
         {data.retention.length === 0 ? (
           <EmptyState message="No retention rules yet. A project lists them in okjt.privacy.retention." />
         ) : (
@@ -97,7 +98,7 @@ export default function AdminPrivacy({ path = '/admin/privacy' }) {
       <section aria-labelledby="okjt-privacy-requests" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 id="okjt-privacy-requests" className="text-base font-semibold text-ink">Requests to delete data</h2>
+            <CardTitle id="okjt-privacy-requests" plainClassName="text-base font-semibold text-ink">Requests to delete data</CardTitle>
             <p className="mt-1 text-sm text-soft">
               Each must be dealt with within {data.erasure_days} days.{data.auto_complete ? ' Any left past their date are completed automatically.' : ''}
             </p>
