@@ -1,4 +1,5 @@
-import { forwardRef, useId, useRef } from 'react';
+import { forwardRef, useId, useLayoutEffect, useRef } from 'react';
+import { useCardTabs } from './CardTabs.js';
 import { useScrolls } from './ScrollRegion.js';
 
 /**
@@ -25,6 +26,10 @@ import { useScrolls } from './ScrollRegion.js';
  * @param {ReactNode} title          - The card's heading (also names the scroll region)
  * @param {ReactNode} [description]  - One line under the title
  * @param {ReactNode} [actions]      - Buttons on the header's right
+ * @param {Array}     [tabs]         - For a card with more than fits: [{ id, label, content | render(), hidden? }].
+ *                                     One part shows at a time, chosen in the header, before `actions`. `children`
+ *                                     then sit under every part. A long list scrolls instead.
+ * @param {string}    [tab]          - The part to show, for a page that keeps it itself; with `onTabChange(id)`
  * @param {ReactNode} [footer]       - Pinned under the body (the main action)
  * @param {number}    [headingLevel] - 2 (default) or 3
  * @param {boolean}   [flush]        - No padding around the body, for a table that fills the card
@@ -36,6 +41,9 @@ const AdminSectionCard = forwardRef(function AdminSectionCard({
   title,
   description,
   actions,
+  tabs,
+  tab,
+  onTabChange,
   footer,
   headingLevel = 2,
   flush = false,
@@ -47,6 +55,10 @@ const AdminSectionCard = forwardRef(function AdminSectionCard({
   const titleId = `${id}-title`;
   const body = useRef(null);
   const scrolls = useScrolls(body);
+  const parts = useCardTabs(tabs, { label: typeof title === 'string' ? title : undefined, tab, onTabChange });
+  const shown = parts?.id;
+  // Another part starts at its top, not where the last one was scrolled to.
+  useLayoutEffect(() => { if (shown !== undefined && body.current) body.current.scrollTop = 0; }, [shown]);
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
 
   return (
@@ -62,7 +74,7 @@ const AdminSectionCard = forwardRef(function AdminSectionCard({
           </Heading>
           {description && <p className="mt-1 text-sm text-tone-500">{description}</p>}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {(parts?.control || actions) && <div className={`flex flex-wrap items-center gap-2${parts?.control ? ' min-w-0' : ''}`}>{parts?.control}{actions}</div>}
       </div>
       <div
         ref={body}
@@ -72,6 +84,7 @@ const AdminSectionCard = forwardRef(function AdminSectionCard({
         data-scroll-region
         className={`relative ${flush ? '' : 'p-5 '}fit:flex-1 fit:min-h-0 fit:overflow-y-auto overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40 ${bodyClassName}`}
       >
+        {parts?.content}
         {children}
       </div>
       {footer && <div className="shrink-0 flex flex-wrap items-center gap-3 px-5 py-4 border-t border-tone-100">{footer}</div>}

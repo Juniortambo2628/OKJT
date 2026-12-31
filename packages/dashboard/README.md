@@ -99,7 +99,8 @@ export default function Expenses() {
 | `AdminFloatingToolbar`, `AdminToolbarSearch`, `AdminToolbarFilters`, `countActiveFilters` | The toolbar and its parts |
 | `SidePanelAside`, `SidePanelMobileBar`, `SidePanelNav` | The side panel: sections, tools, lists; chips and a sheet on phones. In the opposite colours, dark on a light dashboard and light on a dark one; `contrast: false` on a panel (or in `componentDefaults.SidePanel`) makes it a card like the others |
 | `AdminListPanel`, `AdminPagination`, `pageWindow`, `AdminBulkActions` | Lists, paging, actions on a selection |
-| `AdminSectionCard`, `useSection` | The one-card workspace: a card whose body alone scrolls, and the section in the address (`?section=`). `AdminPageLayout`'s `sections` builds both and the switcher |
+| `AdminSectionCard`, `useSection` | The one-card workspace: a card whose body alone scrolls, and the section in the address (`?section=`). `AdminPageLayout`'s `sections` builds both and the switcher. `tabs` on the card or on a section: one part at a time, chosen in the header |
+| `CardTabs` | The same switch above a card of your own (a chart card, say) |
 | `AdminToolbarPicker` | A page's main choice (a team, a day) on the floating toolbar: AdminPageLayout's `picker` |
 | `expectFitsViewport` (from `@okjt/dashboard/testing`) | Browser-test check that a fitted page doesn't scroll the document |
 | `AdminCard`, `AdminInput`, `AdminTextarea`, `AdminSelect`, `AdminModal` | Cards, fields, dialogs. `<AdminCard contrast>` has the opposite colours, dark on a light page and light on a dark one; also `contrast` on `StatCard` and on one of `AdminSummaryCards`' cards. For the one thing to see first: with several, none stands out |
@@ -118,6 +119,8 @@ export default function Expenses() {
 - **Several related things about one subject** (a team's work, ratings, nudges): `sections`. The side panel
   switches what the one card shows, each with a badge for what's waiting; only the card's body scrolls, and
   things you need in every section (a picker, a clock) go in the children, above the card.
+- **A section with more than fits** (three charts, a countdown and a budget): give it `tabs` in place of `render`,
+  `[{ id, label, content }]`. One part has the card to itself, so nothing is cut off at its edge. A long list scrolls instead.
 - **One thing to edit**: an `AdminSectionCard` of your own, with Save in its `footer` so it never scrolls away.
 
 ```jsx

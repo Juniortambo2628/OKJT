@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import AdminFloatingToolbar from './AdminFloatingToolbar.js';
 import AdminSectionCard from './AdminSectionCard.js';
@@ -48,10 +48,11 @@ import { useComponentDefaults, useDashboard } from './DashboardProvider.js';
  *                                      toolbar button on small screens, when it has items as well.
  *
  * @param {Array}     [sections]       - The one-card workspace: [{ id, label, icon?, badge?, count?, dot?,
- *                                      group?, description?, title?, actions?, footer?, flush?, render() | content }].
+ *                                      group?, description?, title?, actions?, footer?, flush?, render() | content | tabs }].
  *                                      The kit builds the side panel switcher from them and shows the
  *                                      active one in a single AdminSectionCard that fits the viewport
- *                                      (only its body scrolls). `children` then sit above the card, for
+ *                                      (only its body scrolls). A section with `tabs` shows one part at a
+ *                                      time (see AdminSectionCard) and keeps its place when you come back. `children` then sit above the card, for
  *                                      context every section needs (a clock, a picker). The active
  *                                      section is kept in ?section= (see useSection). A `panel` given
  *                                      as well adds to the generated one (its content, footer, title),
@@ -92,6 +93,7 @@ function useSectionsWorkspace({ sections, sectionsTitle, sectionParam = 'section
   const [active, select] = useSection(list ? list.map((s) => s.id) : [], { param: sectionParam });
   const heading = useRef(null);
   const switched = useRef(false);
+  const [tabOf, setTabOf] = useState({}); // which tab each section is on
   useEffect(() => {
     if (switched.current) heading.current?.focus();
   }, [active]);
@@ -125,6 +127,9 @@ function useSectionsWorkspace({ sections, sectionsTitle, sectionParam = 'section
         title={section.title || section.label}
         description={section.description}
         actions={section.actions}
+        tabs={section.tabs}
+        tab={tabOf[section.id] ?? null}
+        onTabChange={(id) => setTabOf((now) => ({ ...now, [section.id]: id }))}
         footer={section.footer}
         flush={section.flush}
       >

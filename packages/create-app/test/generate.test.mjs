@@ -131,3 +131,11 @@ test('a person who opens /login goes to the sign-in page; the app still gets a 4
   assert.match(web, /redirect\('\/sign-in'\)/);
   assert.match(web, /'Unauthenticated\.'\], 401\)/);
 });
+
+test('a new project starts on the kit as it is now', () => {
+  const { dependencies } = JSON.parse(frontendFiles(project())['frontend/package.json'] ?? frontendFiles(project())['package.json']);
+  for (const name of ['ui', 'site', 'dashboard']) {
+    const { version } = JSON.parse(readFileSync(new URL(`../../${name}/package.json`, import.meta.url), 'utf8'));
+    assert.equal(dependencies[`@okjt/${name}`], `^${version}`, `raise @okjt/${name} in src/templates/frontend.mjs, and create-okjt-app's own version`);
+  }
+});
