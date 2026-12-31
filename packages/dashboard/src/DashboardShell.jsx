@@ -136,7 +136,7 @@ export default function DashboardShell({ children }) {
       >
         <DashboardSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} collapsed={collapsed} />
 
-        <div className={`lg:ml-[var(--okjt-sidebar-w,280px)]${shell.frame === 'glass' ? ' lg:pt-3' : ''}`}>
+        <div className={['lg:ml-[var(--okjt-sidebar-w,280px)]', shell.frame === 'glass' && 'lg:pt-3'].filter(Boolean).join(' ')}>
           <DashboardHeader
             onMenuClick={onMenuClick}
             menuExpanded={!collapsed}
