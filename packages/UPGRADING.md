@@ -1,5 +1,20 @@
 # Upgrading
 
+## 0.70 → 0.71 (dashboard 0.43.0, create-okjt-app 0.1.65)
+
+`npm i @okjt/dashboard@^0.43.0`. ui, site and laravel-kit are unchanged, and nothing looks different until a page uses this.
+
+- **Tabs on a card with more than fits.** `tabs` on `AdminSectionCard`, or on one of a page's `sections` in place of
+  `render`: `[{ id, label, content | render(), hidden? }]`. One part shows at a time, chosen in the card's header
+  (labels in Title Case); a section keeps its tab when you come back to it. One part alone has no switch.
+  `tab` and `onTabChange` are for a page that keeps the choice itself.
+- **`CardTabs`** puts the same switch above a card of your own, such as a chart card. A part gets the height that is
+  left, and brings its own padding.
+- **Delete** a project's own version: `tabbed` in Naoa's `components/admin/Page.jsx` (pass `tabs` on to
+  `AdminSectionCard` and to `sections`), the switch in Najenga's `Pages/Dashboard.jsx`, and TenaFi's `CardTabs`
+  and its bar's CSS (its rules for a chart that fills the card go on `[data-card-tab] > .chart-card`).
+- **New projects** start on this kit. `create-okjt-app` 0.1.64 was published before 0.70, so it started them on 0.67.
+
 ## 0.69 → 0.70 (ui 0.26.0, site 0.20.5, dashboard 0.42.0)
 
 `npm i @okjt/ui@^0.26.0 @okjt/site@^0.20.5 @okjt/dashboard@^0.42.0`, together, so there is one copy of ui,
