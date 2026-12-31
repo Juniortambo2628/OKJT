@@ -184,19 +184,46 @@ class Revision extends Model
         return class_exists($class) && ($this->action === 'deleted' ? $this->before : $this->after) !== null;
     }
 
+    /** Whether this one change can be taken back: an edit whose record type still records history. */
+    public function isUndoable(): bool
+    {
+        return $this->action === 'updated' && $this->before !== null && $this->isRestorable();
+    }
+
+    /**
+     * Take back this one change: the fields it changed go back to what they
+     * were before it. Later edits to the record's other fields stay. A record
+     * deleted since comes back as it was before this change.
+     */
+    public function undo(): Model
+    {
+        if (! $this->isUndoable()) {
+            throw new \RuntimeException('This change cannot be undone.');
+        }
+
+        return $this->bringBack($this->beforeData(), $this->changed ?? []);
+    }
+
     /**
      * Make the record look like it did in this version: the state after the
      * change, or — for a deletion — the record as it was before being deleted.
      */
     public function restoreVersion(): Model
     {
-        $class = Relation::getMorphedModel($this->subject_type) ?? $this->subject_type;
         $snapshot = $this->action === 'deleted' ? $this->beforeData() : $this->afterData();
-        if (! class_exists($class) || $snapshot === null) {
+        if (! $this->isRestorable() || $snapshot === null) {
             throw new \RuntimeException('This version cannot be restored.');
         }
 
-        return DB::transaction(function () use ($class, $snapshot) {
+        return $this->bringBack($snapshot);
+    }
+
+    /** Put these values back on the record, or on a new one if it is gone; `$only` limits what an existing record gets back. */
+    private function bringBack(array $snapshot, ?array $only = null): Model
+    {
+        $class = Relation::getMorphedModel($this->subject_type) ?? $this->subject_type;
+
+        return DB::transaction(function () use ($class, $snapshot, $only) {
             self::$restoring = true;
             try {
                 $softDeletes = in_array(SoftDeletes::class, class_uses_recursive($class), true);
@@ -209,6 +236,7 @@ class Revision extends Model
 
                 $values = Arr::except($snapshot, self::NOISE);
                 if ($model) {
+                    $values = $only === null ? $values : Arr::only($values, $only);
                     $model->setRawAttributes(array_merge($model->getAttributes(), Arr::except($values, [$model->getKeyName()])));
                     $model->save();
                 } else {

@@ -1,5 +1,18 @@
 # Upgrading
 
+## 0.74 → 0.75 (dashboard 0.47.0, laravel-kit, create-okjt-app 0.1.69)
+
+`npm i @okjt/dashboard@^0.47.0` and `composer require okjt/laravel-kit:^0.75`. ui and site are unchanged, there is
+no migration, and nothing looks different until a project turns this on.
+
+- **"Undo this change" in the version history**, beside "Restore this version", on each edit:
+  `componentDefaults: { VersionHistory: { undo: true } }` in the dashboard settings, or `undo` on
+  `VersionHistoryDrawer`. Only the fields that edit changed go back; later edits to the record's other fields stay.
+  It asks first, and is recorded in the history. Needs laravel-kit 0.75 on the server: an older one doesn't send
+  `undoable`, so the button doesn't show.
+- **On the server:** `POST /revisions/{id}/restore` takes `undo`, `Revision` has `isUndoable()` and `undo()`, and
+  the history list sends `undoable`. The route's own rules decide who may, as for restoring.
+
 ## 0.73 → 0.74 (dashboard 0.46.0, create-okjt-app 0.1.68)
 
 `npm i @okjt/dashboard@^0.46.0`. ui, site and laravel-kit are unchanged. Both options are off by default; Kevin asked
