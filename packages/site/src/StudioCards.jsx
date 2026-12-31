@@ -61,7 +61,7 @@ export function HugeCard({ image, frame, n, meta = [], title, titleClass = CARD_
         {top && <span className="ml-auto">{top}</span>}
       </div>
       {frame ? (
-        <div className="absolute inset-x-6 bottom-6 top-14 flex flex-col gap-6 max-sm:justify-between sm:inset-x-8 sm:bottom-8 @4xl:flex-row-reverse @4xl:items-end @4xl:gap-10">
+        <div className="absolute inset-x-6 bottom-6 top-14 flex flex-col gap-6 max-sm:top-12 max-sm:justify-between max-sm:gap-5 sm:inset-x-8 sm:bottom-8 @4xl:flex-row-reverse @4xl:items-end @4xl:gap-10">
           <img src={frame.src} alt={frame.alt ?? ''} loading="lazy" className={`min-h-0 w-full flex-1 rounded-2xl border border-white/20 object-cover object-top ${CARD_SCREEN} @4xl:h-full @4xl:w-auto @4xl:min-w-0 @4xl:flex-[3]`} />
           <div className="max-sm:shrink-0 @4xl:flex-[2]">{words}</div>
         </div>

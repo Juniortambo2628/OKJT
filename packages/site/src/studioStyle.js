@@ -16,9 +16,10 @@ export const CARD = 'group relative h-[78vh] overflow-hidden rounded-[1.75rem] s
 /* On a phone a card that slides or turns is as wide as one the page stacks (12px each side). */
 export const CARD_W = 'w-[calc(100vw-1.5rem)] sm:w-[46vw]';
 /* A pinned scene on a phone: the card stands clear of the top bar and of what's at the foot, on a screen the browser's own bars have shortened, and no taller than a screenshot and its words fill. */
-export const SCENE_CARD = 'max-sm:h-[min(78vh,calc(100svh-8.25rem),calc(62.5vw+17.5rem))]';
-/* On a phone a screenshot keeps its own shape, whole from side to side; only its foot is cut when the words need the room. */
-export const CARD_SCREEN = 'max-sm:h-auto max-sm:flex-initial';
+export const SCENE_CARD = 'max-sm:h-[min(78vh,calc(100svh-8.25rem),calc(62.5vw+18rem))]';
+/* On a phone a screenshot keeps its own shape, whole from side to side; only its foot is cut when the words need the room.
+   It reaches wider than the words, 8px from the card's edge, with corners that follow the card's. */
+export const CARD_SCREEN = 'max-sm:-mx-4 max-sm:h-auto max-sm:w-[calc(100%+2rem)] max-sm:max-w-none max-sm:flex-initial max-sm:rounded-[1.25rem]';
 export const CARD_PHOTO = 'absolute bg-cover bg-center transition-transform duration-[1400ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105';
 export const CARD_SHADE = 'absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/40';
 export const CARD_META = 'flex gap-6 text-[12px] text-ink/80';

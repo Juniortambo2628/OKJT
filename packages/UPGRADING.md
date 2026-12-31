@@ -10,7 +10,7 @@ okjtech.co.ke and tfe.okjtech.co.ke.
   screen), and stand between the top bar and the dots. Before, the bar covered the card's top line and the dots sat
   on its foot. A project with a bar of its own taller than 72 px should check this.
 - **A card's screenshot (`frame`) keeps its own shape**, whole from side to side. It was stretched to the room left
-  and cut at both sides. When the words need the room, only its foot is cut.
+  and cut at both sides. It also reaches wider than the words, 8 px from the card's edge (it was 24). When the words need the room, only its foot is cut.
 - `StackCards` with a `frame`: the title is the size of the other cards', which leaves more room for the screenshot.
 - New in the shared styles: `SCENE_CARD`, `CARD_SCREEN` and `CARD_TITLE_STACK`.
 
