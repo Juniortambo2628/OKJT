@@ -10,6 +10,7 @@ import {
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search, ArrowUpDown, Eye } from 'lucide-react';
 import { Modal, labelCase } from '@okjt/ui';
 import EmptyState from './EmptyState.js';
+import CardTitle from './CardTitle.js';
 
 /**
  * AdminDataTable: a list that is a table on wide screens and one card per row
@@ -215,8 +216,8 @@ export default function AdminDataTable({
 
   return (
     <div className="w-full space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-contrast/5 p-4">
-        {title && <h3 className="text-sm font-bold text-ink">{t(title)}</h3>}
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+        {title && <CardTitle as="h3" size="sm" plainClassName="text-sm font-bold text-ink">{t(title)}</CardTitle>}
         <label className="flex w-full items-center gap-2 rounded-xl bg-contrast/5 px-3 py-2 sm:w-64">
           <Search size={16} className="text-muted" aria-hidden="true" />
           {serverPagination && onSearch ? (

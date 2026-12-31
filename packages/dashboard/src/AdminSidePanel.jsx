@@ -1,4 +1,5 @@
 import { useDashboard, useComponentDefaults } from './DashboardProvider.js';
+import CardTitle from './CardTitle.js';
 import DashboardIcon, { toIcon } from './DashboardIcon.js';
 import ScrollRegion from './ScrollRegion.js';
 import { useEffect, useRef, useState } from 'react';
@@ -387,14 +388,16 @@ function BulkBar({ selection, actions }) {
 
 function PanelHeader({ panel, children }) {
   const { iconFor } = useDashboard();
-  const Icon = toIcon(panel.icon, iconFor);
+  // The pill's line marks the title, so the icon only goes with plain words.
+  const plain = useComponentDefaults('CardTitle', {}).variant === 'plain';
+  const Icon = plain && toIcon(panel.icon, iconFor);
   const bold = useLook() === 'bold';
   return (
     <div className="flex items-start gap-2.5">
       {Icon && <Icon className={bold ? 'mt-1 shrink-0 text-accent-dark' : 'w-5 h-5 text-accent mt-0.5 shrink-0'} aria-hidden="true" />}
       <div className="min-w-0 flex-1">
-        <h2 className={bold ? 'text-base font-semibold leading-tight text-ink' : 'text-base font-medium text-tone-800 leading-tight'}>{panel.title}</h2>
-        {panel.subtitle && <p className={bold ? 'mt-0.5 text-xs text-tone-500' : 'text-xs text-tone-500 mt-0.5'}>{panel.subtitle}</p>}
+        <CardTitle size="sm" plainClassName={bold ? 'text-base font-semibold leading-tight text-ink' : 'text-base font-medium text-tone-800 leading-tight'}>{panel.title}</CardTitle>
+        {panel.subtitle && <p className={plain ? 'mt-0.5 text-xs text-tone-500' : 'mt-1.5 text-xs text-tone-500'}>{panel.subtitle}</p>}
       </div>
       {children}
     </div>
@@ -475,7 +478,7 @@ export function SidePanelAside({ panel }) {
         : `hidden lg:flex flex-col ${panel.narrow ? 'w-56 xl:w-64' : 'w-80 xl:w-[22rem]'} shrink-0 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6.5rem)] fit:max-h-full self-start fit:self-stretch okjt-panel bg-surface rounded-2xl border border-tone-100 overflow-hidden`) + contrast}
     >
       {/* Pinned: title (and a compact tab grid, which is a toolbar, not a list) */}
-      <div className={bold ? 'shrink-0 border-b border-tone-100 p-4 pb-3' : 'shrink-0 p-4 pb-3 space-y-3 border-b border-tone-100'}>
+      <div className={bold ? 'shrink-0 p-4 pb-1' : 'shrink-0 p-4 pb-1 space-y-3'}>
         <PanelHeader panel={panel}>
           {manage.bulkActions.length > 0 && <SelectToggle selection={selection} />}
           <button type="button" onClick={() => toggle(true)} aria-label={`Hide ${panel.title}`} title="Collapse panel"
@@ -573,7 +576,7 @@ function BottomSheet({ panel, manage, onClose }) {
           : 'w-full max-h-[78dvh] bg-surface rounded-t-3xl shadow-2xl flex flex-col pb-[env(safe-area-inset-bottom)]'}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className={`shrink-0 pt-2 pb-3 px-4 space-y-3 border-b ${bold ? 'border-tone-100' : 'border-tone-100'} cursor-grab active:cursor-grabbing touch-none`}
+        <div className={`shrink-0 pt-2 pb-3 px-4 space-y-3 cursor-grab active:cursor-grabbing touch-none`}
           onPointerDown={(e) => dragControls.start(e)}>
           <div className={`mx-auto w-10 h-1.5 rounded-full ${bold ? 'bg-contrast/15' : 'bg-tone-200'}`} aria-hidden="true" />
           <PanelHeader panel={panel}>

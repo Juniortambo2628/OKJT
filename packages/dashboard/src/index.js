@@ -16,6 +16,10 @@ export { default as AdminListPanel } from './AdminListPanel.js';
 export { default as AdminRecordTable, useRowSelection, columnsThatFit } from './AdminRecordTable.js';
 export { default as AdminSectionCard } from './AdminSectionCard.js';
 export { default as CardTabs } from './CardTabs.js';
+export { default as CardTitle } from './CardTitle.js';
+export { default as QuickActionCards } from './QuickActionCards.js';
+export { default as FormSections, FormGrid } from './FormSections.js';
+export { default as FileDrop } from './FileDrop.js';
 export { default as useSection } from './useSection.js';
 export { default as AdminPagination, pageWindow } from './AdminPagination.js';
 export { default as AdminBulkActions } from './AdminBulkActions.js';
@@ -58,6 +62,7 @@ export { default as ShareModal } from './ShareModal.js';
 // The shell
 export { default as DashboardShell } from './DashboardShell.js';
 export { default as DashboardSidebar } from './DashboardSidebar.js';
+export { revealSidebarItem } from './SidebarNav.js';
 export { default as DashboardTabBar } from './DashboardTabBar.js';
 export { tabBarItems, activeNavItem, sidebarActivePath } from './tabBar.js';
 export { default as PageSkeleton, PageSkeletonShape, SKELETON_GRACE_MS } from './PageSkeleton.js';
@@ -68,6 +73,7 @@ export { default as DashboardHeader } from './DashboardHeader.js';
 export { AuthProvider, useAuth, default as AuthContext } from './AuthContext.js';
 export { default as GoogleButton } from './GoogleButton.js';
 export { default as NotificationsBell, useNotifications } from './NotificationsBell.js';
+export { default as NotificationsPanel } from './NotificationsPanel.js';
 export { loginWithPasskey, registerPasskey, passkeysSupported } from './passkeys.js';
 
 // Sign-in pages and the account menu

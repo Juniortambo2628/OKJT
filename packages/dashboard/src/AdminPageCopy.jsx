@@ -4,6 +4,7 @@ import useAdminAction from './useAdminAction.js';
 import useUnsavedChangesGuard, { confirmLeave } from './useUnsavedChangesGuard.js';
 import EmptyState from './EmptyState.js';
 import { AdminInput, AdminTextarea } from './AdminInput.js';
+import CardTitle from './CardTitle.js';
 
 /**
  * AdminPageCopy: the words on the site's pages, edited over the defaults in
@@ -83,7 +84,7 @@ export default function AdminPageCopy({ path = '/admin/page-copy', sectionLabel 
       <div className="okjt-panel rounded-2xl border border-tone-100 bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-medium text-ink">{name(current)}</h2>
+            <CardTitle plainClassName="text-lg font-medium text-ink">{name(current)}</CardTitle>
             <p className="mt-1 text-sm text-tone-500">
               {edited ? `${edited} of ${current.fields.length} changed from the original.` : 'The original wording.'} Leave a field empty to use the original.
             </p>

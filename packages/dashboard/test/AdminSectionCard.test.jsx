@@ -73,10 +73,10 @@ describe('AdminPageLayout sections', () => {
     render(<AdminPageLayout hero={<h1>Team session</h1>} sections={sections} sectionsTitle="Team session" onSectionChange={onSectionChange} />)
     fireEvent.click(within(aside()).getByRole('button', { name: /Ratings/ }))
 
-    expect(screen.getByRole('region', { name: 'Ratings to confirm' })).toHaveTextContent('Ratings here')
+    expect(screen.getByRole('region', { name: 'Ratings to Confirm' })).toHaveTextContent('Ratings here')
     expect(screen.getByRole('button', { name: 'Confirm all' })).toBeInTheDocument()
     expect(window.location.search).toBe('?section=ratings')
-    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Ratings to confirm' }))
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Ratings to Confirm' }))
     expect(onSectionChange).toHaveBeenCalledWith('ratings')
   })
 

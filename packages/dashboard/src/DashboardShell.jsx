@@ -102,7 +102,8 @@ export default function DashboardShell({ children }) {
       return !was;
     });
   };
-  const sidebarWidth = collapsed ? shell.railWidth : shell.sidebarWidth;
+  // A glass sidebar stands 12 px in from the window's edge.
+  const sidebarWidth = (collapsed ? shell.railWidth : shell.sidebarWidth) + (shell.frame === 'glass' ? 12 : 0);
   const [restartTutorial, setRestartTutorial] = useState(false);
   const location = useLocation();
   // Header slots pages portal into (compact title, status) — see AdminChromeContext.
@@ -135,7 +136,7 @@ export default function DashboardShell({ children }) {
       >
         <DashboardSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} collapsed={collapsed} />
 
-        <div className="lg:ml-[var(--okjt-sidebar-w,280px)]">
+        <div className={['lg:ml-[var(--okjt-sidebar-w,280px)]', shell.frame === 'glass' && 'lg:pt-3'].filter(Boolean).join(' ')}>
           <DashboardHeader
             onMenuClick={onMenuClick}
             menuExpanded={!collapsed}

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, ChevronLeft, X, Trophy, Sparkles } from 'lucide-react';
 import { Button, DIALOG } from '@okjt/ui';
+import { revealSidebarItem } from './SidebarNav.js';
 
 /** A step's element: `selector` (any CSS selector), else the element whose id is `target`. */
 function findTarget(step) {
@@ -78,6 +79,9 @@ export default function AdminTutorial({ steps: allSteps, onComplete, isRestarted
     if (isVisible) {
       // First, try to scroll the element into view instantly
       const step = steps[currentStep];
+      // A link in a folded sidebar group: open it, and measure again once it has slid.
+      if (step.target) revealSidebarItem(step.target);
+      const settled = setTimeout(() => updateCoords(), 260);
       const el = findTarget(step);
       if (el && scrollIntoView) {
           el.scrollIntoView({ behavior: 'auto', block: 'center' });
@@ -92,6 +96,7 @@ export default function AdminTutorial({ steps: allSteps, onComplete, isRestarted
       window.addEventListener('resize', updateCoords);
       return () => {
           window.removeEventListener('resize', updateCoords);
+          clearTimeout(settled);
           if (timer !== null) cancelAnimationFrame(timer);
       };
     }
