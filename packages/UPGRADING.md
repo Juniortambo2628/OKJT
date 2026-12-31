@@ -1,5 +1,19 @@
 # Upgrading
 
+## 0.75 → 0.75.1 (site 0.20.6, create-okjt-app 0.1.70)
+
+`npm i @okjt/site@^0.20.6`. Nothing to change in a project. Only studio pages (`@okjt/site/studio`) on a phone
+(under 640 px) look different; wider screens are as they were. Reported by Kevin on 31 December 2026, from
+okjtech.co.ke and tfe.okjtech.co.ke.
+
+- **`CardDeck` and `CardRail` cards are as wide as the page's other cards** (12 px each side; they were 84% of the
+  screen), and stand between the top bar and the dots. Before, the bar covered the card's top line and the dots sat
+  on its foot. A project with a bar of its own taller than 72 px should check this.
+- **A card's screenshot (`frame`) keeps its own shape**, whole from side to side. It was stretched to the room left
+  and cut at both sides. When the words need the room, only its foot is cut.
+- `StackCards` with a `frame`: the title is the size of the other cards', which leaves more room for the screenshot.
+- New in the shared styles: `SCENE_CARD`, `CARD_SCREEN` and `CARD_TITLE_STACK`.
+
 ## 0.74 → 0.75 (dashboard 0.47.0, laravel-kit, create-okjt-app 0.1.69)
 
 `npm i @okjt/dashboard@^0.47.0` and `composer require okjt/laravel-kit:^0.75`. ui and site are unchanged, there is

@@ -5,7 +5,7 @@ import { Chip, Eyebrow } from './ui.js';
 import { labelCase } from './labelCase.js';
 import ScrollBody from './ScrollBody.js';
 import { Reveal, useStill } from './StudioMotion.js';
-import { CARD, CARD_META, CARD_PAD, CARD_PHOTO, CARD_SHADE, CARD_TEXT, CARD_TITLE, CARD_TOP, CARD_W, GUTTER, RADIUS, SHOWCASE_TITLE, TITLE_XL } from './studioStyle.js';
+import { CARD, CARD_META, CARD_PAD, CARD_PHOTO, CARD_SCREEN, CARD_SHADE, CARD_TEXT, CARD_TITLE, CARD_TITLE_STACK, CARD_TOP, CARD_W, GUTTER, RADIUS, SCENE_CARD, SHOWCASE_TITLE, TITLE_XL } from './studioStyle.js';
 
 const url = (src) => (src ? `url("${src}")` : undefined);
 
@@ -28,7 +28,7 @@ function More({ more }) {
   if (!Array.isArray(more)) return <MoreButton {...more} className=" mt-5" />;
   const buttons = more.filter(Boolean);
   if (!buttons.length) return null;
-  return <div className="mt-5 flex flex-wrap gap-3">{buttons.map((button) => <MoreButton key={button.label} {...button} />)}</div>;
+  return <div className="mt-5 flex flex-wrap gap-2 sm:gap-3">{buttons.map((button) => <MoreButton key={button.label} {...button} />)}</div>;
 }
 
 /**
@@ -61,9 +61,9 @@ export function HugeCard({ image, frame, n, meta = [], title, titleClass = CARD_
         {top && <span className="ml-auto">{top}</span>}
       </div>
       {frame ? (
-        <div className="absolute inset-x-6 bottom-6 top-14 flex flex-col gap-6 sm:inset-x-8 sm:bottom-8 @4xl:flex-row-reverse @4xl:items-end @4xl:gap-10">
-          <img src={frame.src} alt={frame.alt ?? ''} loading="lazy" className="min-h-0 w-full flex-1 rounded-2xl border border-white/20 object-cover object-top @4xl:h-full @4xl:w-auto @4xl:min-w-0 @4xl:flex-[3]" />
-          <div className="@4xl:flex-[2]">{words}</div>
+        <div className="absolute inset-x-6 bottom-6 top-14 flex flex-col gap-6 max-sm:justify-between sm:inset-x-8 sm:bottom-8 @4xl:flex-row-reverse @4xl:items-end @4xl:gap-10">
+          <img src={frame.src} alt={frame.alt ?? ''} loading="lazy" className={`min-h-0 w-full flex-1 rounded-2xl border border-white/20 object-cover object-top ${CARD_SCREEN} @4xl:h-full @4xl:w-auto @4xl:min-w-0 @4xl:flex-[3]`} />
+          <div className="max-sm:shrink-0 @4xl:flex-[2]">{words}</div>
         </div>
       ) : <div className={CARD_PAD}>{words}</div>}
     </div>
@@ -151,7 +151,7 @@ function StackCard({ card, i, count, progress, onJump }) {
   return (
     <div className="sticky" style={{ top: `calc(9vh + ${i * STRIP}px)`, bottom: `calc(${(count - i) * STRIP + 8}px - (${height}))`, marginBottom: i === count - 1 ? 0 : '14vh' }}>
       <motion.div style={still ? {} : { scale }} className="relative origin-top">
-        <HugeCard image={card.image} frame={card.frame} n={i + 1} meta={[card.title, card.who]} title={card.title} text={card.text} more={card.more} className="!h-[var(--stack-h)]" style={{ '--stack-h': height }}>
+        <HugeCard image={card.image} frame={card.frame} n={i + 1} meta={[card.title, card.who]} title={card.title} titleClass={card.frame ? CARD_TITLE_STACK : undefined} text={card.text} more={card.more} className="!h-[var(--stack-h)]" style={{ '--stack-h': height }}>
           {card.kinds?.length > 0 && <div className={`mt-5 max-w-xl flex-wrap gap-2 ${card.frame ? 'hidden sm:flex' : 'flex'}`}>{card.kinds.map((kind) => <Chip key={kind}>{kind}</Chip>)}</div>}
         </HugeCard>
         <button type="button" onClick={onJump} aria-label={`Go to ${card.title}`} className="absolute inset-x-0 top-0 z-10 cursor-pointer rounded-t-[1.75rem] hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" style={{ height: STRIP }} />
@@ -176,7 +176,7 @@ export function CardDeck({ id, line, cards, eyebrow, pace = 85, titleClass }) {
   const [active, setActive] = useState(0);
   useEffect(() => turn.on('change', (v) => setActive(Math.round(v))), [turn]);
   const big = 'whitespace-nowrap font-display text-[17vw] font-light leading-none tracking-[-0.05em] text-ink';
-  const card = (c, i) => <HugeCard image={c.image} frame={c.frame} n={i + 1} meta={[c.tag]} title={c.title} titleClass={titleClass} text={c.text} more={c.more} />;
+  const card = (c, i) => <HugeCard image={c.image} frame={c.frame} n={i + 1} meta={[c.tag]} title={c.title} titleClass={titleClass} text={c.text} more={c.more} className={still ? '' : SCENE_CARD} />;
   if (still) {
     return (
       <section id={id} className="py-24">
@@ -190,7 +190,7 @@ export function CardDeck({ id, line, cards, eyebrow, pace = 85, titleClass }) {
     <section id={id} ref={ref} className="relative" style={{ height: `${count * pace + 60}vh` }}>
       <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden">
         <motion.p aria-hidden="true" style={{ x }} className={`absolute left-0 top-1/2 z-0 -translate-y-1/2 ${big}`}>{line}</motion.p>
-        <div className="absolute inset-0 z-10 flex items-center justify-center" style={{ perspective: '1800px' }}>
+        <div className="absolute inset-0 z-10 flex items-center justify-center max-sm:bottom-[3.25rem] max-sm:top-20" style={{ perspective: '1800px' }}>
           {cards.map((c, i) => <DeckLayer key={c.title} i={i} turn={turn}>{card(c, i)}</DeckLayer>)}
         </div>
         <div className="absolute bottom-[3vh] left-1/2 z-20 flex -translate-x-1/2 items-center gap-4 whitespace-nowrap">
@@ -239,7 +239,7 @@ export function CardRail({ id, eyebrow, title, titleClass, cardTitleClass, items
       </div>
       {items.map((item, i) => (
         <div key={item.title} className={`${CARD_W} shrink-0`}>
-          <HugeCard image={item.image} frame={item.frame} n={i + 1} meta={[item.who, item.when]} title={item.title} titleClass={cardTitleClass} text={item.text} more={item.more} photoStyle={still ? {} : { backgroundPositionX }} />
+          <HugeCard image={item.image} frame={item.frame} n={i + 1} meta={[item.who, item.when]} title={item.title} titleClass={cardTitleClass} text={item.text} more={item.more} photoStyle={still ? {} : { backgroundPositionX }} className={still ? '' : SCENE_CARD} />
         </div>
       ))}
       <div className="w-[6vw] shrink-0" />
@@ -249,7 +249,7 @@ export function CardRail({ id, eyebrow, title, titleClass, cardTitleClass, items
   if (still) return <section id={id} tabIndex={0} aria-label={typeof title === 'string' ? title : eyebrow} className="overflow-x-auto py-20">{inner}</section>;
   return (
     <section id={id} ref={ref} className="relative" style={{ height: length ?? `${items.length * 60 + 100}vh` }}>
-      <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden pt-16">
+      <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden pt-16 max-sm:pb-[3.25rem] max-sm:pt-20">
         <motion.div style={{ x }}>{inner}</motion.div>
       </div>
     </section>
