@@ -15,6 +15,7 @@ export { SidePanelNav, SidePanelAside, SidePanelMobileBar } from './AdminSidePan
 export { default as AdminListPanel } from './AdminListPanel.js';
 export { default as AdminRecordTable, useRowSelection, columnsThatFit } from './AdminRecordTable.js';
 export { default as AdminSectionCard } from './AdminSectionCard.js';
+export { default as CardTabs } from './CardTabs.js';
 export { default as useSection } from './useSection.js';
 export { default as AdminPagination, pageWindow } from './AdminPagination.js';
 export { default as AdminBulkActions } from './AdminBulkActions.js';
