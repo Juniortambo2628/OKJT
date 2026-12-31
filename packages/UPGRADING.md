@@ -1,5 +1,25 @@
 # Upgrading
 
+## 0.71 → 0.72 (dashboard 0.44.0, create-okjt-app 0.1.66)
+
+`npm i @okjt/dashboard@^0.44.0`. ui, site and laravel-kit are unchanged.
+**This changes how a dashboard looks**, asked for by Kevin on 31 December 2026.
+
+| On by default now | To keep the old look |
+|---|---|
+| A card's heading is a glass pill with a short line in the accent, on `AdminSectionCard`, the side panel and the kit's own admin screens. It is in Title Case, and takes the place of a side panel's icon (the folded panel keeps it) | `componentDefaults: { CardTitle: { variant: 'plain' } }` |
+| The notifications under the bell are in the opposite colours, by day, with a button to mark one read | `componentDefaults: { NotificationsPanel: { contrast: false } }` for the colours |
+| No line between the header and the body of a card or side panel | None: it is gone everywhere |
+
+- **Give a card of your own the same heading**: `<CardTitle>Budget</CardTitle>` (`as`, `size="sm"`, `end` for a count),
+  and take away the line under it.
+- **Delete a project's own notifications panel** (`renderPanel`, in Najenga and TenaFi). `map` says how each one
+  reads: `{ id, title, message, link, icon, avatar, read_at, created_at, time }`. `created_at` sorts them by day;
+  without it they are one list. `renderButton` alone now comes with the kit's panel.
+- A notification without a `link` opens its whole message in the panel, where it only closed it before.
+- Tests that look for "Mark all read" find "Mark All Read"; headings are in Title Case. Visual tests that hold a
+  picture of a card, side panel or the bell need new pictures.
+
 ## 0.70 → 0.71 (dashboard 0.43.0, create-okjt-app 0.1.65)
 
 `npm i @okjt/dashboard@^0.43.0`. ui, site and laravel-kit are unchanged, and nothing looks different until a page uses this.

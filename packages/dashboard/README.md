@@ -100,6 +100,7 @@ export default function Expenses() {
 | `SidePanelAside`, `SidePanelMobileBar`, `SidePanelNav` | The side panel: sections, tools, lists; chips and a sheet on phones. In the opposite colours, dark on a light dashboard and light on a dark one; `contrast: false` on a panel (or in `componentDefaults.SidePanel`) makes it a card like the others |
 | `AdminListPanel`, `AdminPagination`, `pageWindow`, `AdminBulkActions` | Lists, paging, actions on a selection |
 | `AdminSectionCard`, `useSection` | The one-card workspace: a card whose body alone scrolls, and the section in the address (`?section=`). `AdminPageLayout`'s `sections` builds both and the switcher. `tabs` on the card or on a section: one part at a time, chosen in the header |
+| `CardTitle` | A card's heading: a glass pill with a short line in the accent, as a `Badge` is. The kit's cards, side panel and notifications have it; use it on a card of your own. `size="sm"`, `end` for a count. `componentDefaults.CardTitle: { variant: 'plain' }` for plain words |
 | `CardTabs` | The same switch above a card of your own (a chart card, say) |
 | `AdminToolbarPicker` | A page's main choice (a team, a day) on the floating toolbar: AdminPageLayout's `picker` |
 | `expectFitsViewport` (from `@okjt/dashboard/testing`) | Browser-test check that a fitted page doesn't scroll the document |
@@ -174,7 +175,7 @@ and wrap the dashboard in `<CollaborationProvider>` (inside the router). Then
 | `AuthProvider`, `useAuth` | Who is signed in: `api`, plus `extend` for what the project adds |
 | `GoogleButton` | Sends the browser to the kit's Google route |
 | `loginWithPasskey`, `registerPasskey`, `passkeysSupported` | Passkeys against the kit's `PasskeyController`; `{ base }` if the routes aren't under `/api` |
-| `NotificationsBell` | The header's notifications |
+| `NotificationsBell`, `NotificationsPanel` | The header's bell and what opens under it: notifications by day, in the opposite colours of the dashboard. `markOnePath` lets one be marked read; `renderButton` or `renderPanel` draws either part yourself |
 | `AuthLayout`, `AuthField`, `AuthSubmit`, `AuthError` | The sign-in pages' frame (`brand`, `backLabel`, and a desktop panel `aside`) and its fields |
 | `SignInPage` | Email and password, a passkey, `google`; then verifying the email or a two-step code. `onSignedIn(result)` decides where to go (return a message to show instead) |
 | `GoogleCallbackPage`, `VerifyEmailPage`, `AcceptInvitePage` | Where Google sign-in, the verification email and invitation links land |
