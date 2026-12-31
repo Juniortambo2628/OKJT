@@ -1,5 +1,26 @@
 # Upgrading
 
+## 0.72 → 0.73 (dashboard 0.45.0, create-okjt-app 0.1.67)
+
+`npm i @okjt/dashboard@^0.45.0`. ui, site and laravel-kit are unchanged, and nothing looks different until a page
+uses these. Coming from 0.71, read 0.72 below too: that one changes how cards look. All three were asked for by
+Kevin on 31 December 2026.
+
+- **Forms that fit their card.** `FormGrid` puts fields side by side, as many as the card has room for (`columns`, up
+  to 3; a text area or `data-wide` takes the whole row). `FormSections` is a form in named parts:
+  `<FormSections errors={errors} sections={[{ id, label, fields, content }]} />`. All parts show while they fit;
+  when they don't, one at a time, with the switch in the card's header. What was typed in another part is kept and
+  sent, and a field that stops the form being sent brings its part forward (`fields` are its names in the server's
+  errors). `next={false}` where the parts have no order; `tabs="always"` or `"never"` to decide yourself.
+  **Move every form that makes its card scroll onto these**, one screen at a time.
+- **`QuickActionCards`**: what someone can start from here, as large cards that fill their card, in the opposite
+  colours with the theme's drawing: `actions={[{ label, description, icon, href | onClick }]}`. **Delete** a project's
+  own quick-action boxes and their CSS (Najenga). To keep the card's own colours:
+  `componentDefaults: { QuickActionCards: { contrast: false } }`.
+- **`FileDrop`**: choose, drop or paste files, with `accept` checked for dropped ones too, which a browser doesn't do.
+  `compact` for a row above a list.
+- An Inertia project already maps `react-router-dom`'s `Link` to its own for the kit; `QuickActionCards` uses it too.
+
 ## 0.71 → 0.72 (dashboard 0.44.0, create-okjt-app 0.1.66)
 
 `npm i @okjt/dashboard@^0.44.0`. ui, site and laravel-kit are unchanged.

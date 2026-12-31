@@ -102,6 +102,10 @@ export default function Expenses() {
 | `AdminSectionCard`, `useSection` | The one-card workspace: a card whose body alone scrolls, and the section in the address (`?section=`). `AdminPageLayout`'s `sections` builds both and the switcher. `tabs` on the card or on a section: one part at a time, chosen in the header |
 | `CardTitle` | A card's heading: a glass pill with a short line in the accent, as a `Badge` is. The kit's cards, side panel and notifications have it; use it on a card of your own. `size="sm"`, `end` for a count. `componentDefaults.CardTitle: { variant: 'plain' }` for plain words |
 | `CardTabs` | The same switch above a card of your own (a chart card, say) |
+| `FormGrid` | Fields side by side, as many as the card has room for (`columns`, up to 3); a text area or `data-wide` takes the whole row |
+| `FormSections` | A form in named parts: all shown while they fit their card, otherwise one at a time with the switch in the card's header. Nothing typed is lost, and an error brings its part forward |
+| `QuickActionCards` | What someone can start from here: large cards that fill their card, in the opposite colours with the theme's drawing |
+| `FileDrop` | Choose, drop or paste files (`accept`, `multiple`, `compact`) |
 | `AdminToolbarPicker` | A page's main choice (a team, a day) on the floating toolbar: AdminPageLayout's `picker` |
 | `expectFitsViewport` (from `@okjt/dashboard/testing`) | Browser-test check that a fitted page doesn't scroll the document |
 | `AdminCard`, `AdminInput`, `AdminTextarea`, `AdminSelect`, `AdminModal` | Cards, fields, dialogs. `<AdminCard contrast>` has the opposite colours, dark on a light page and light on a dark one; also `contrast` on `StatCard` and on one of `AdminSummaryCards`' cards. For the one thing to see first: with several, none stands out |
