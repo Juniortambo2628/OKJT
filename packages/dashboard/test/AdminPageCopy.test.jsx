@@ -70,6 +70,6 @@ describe('AdminPageCopy (S6, step 2)', () => {
 
   it('uses a project\'s own section names', async () => {
     wrap({ get: vi.fn().mockResolvedValue({ data: { data: SECTIONS } }) }, { sectionLabel: (k) => ({ hero: 'Top of the home page' })[k] })
-    expect(await screen.findByRole('heading', { name: 'Top of the home page' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Top of the Home Page' })).toBeInTheDocument()
   })
 })

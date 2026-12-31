@@ -6,6 +6,8 @@ import CollaboratorAvatars from './CollaboratorAvatars.js';
 import DashboardSearch from './DashboardSearch.js';
 import { useDashboard } from './DashboardProvider.js';
 
+const GLASS = 'border-b border-[var(--okjt-glass-line,var(--color-line))] bg-[var(--okjt-header)] backdrop-blur-[22px] lg:top-3 lg:h-[3.25rem] lg:rounded-2xl lg:border lg:bg-[var(--okjt-glass,var(--color-surface))] lg:backdrop-saturate-[1.4] lg:[@media(prefers-reduced-transparency:reduce)]:bg-[var(--okjt-glass-solid,var(--color-paper))]';
+
 /**
  * The dashboard's top bar: the menu button (phones), the page's compact title
  * once its hero scrolls away, who else is on this page, a "View only" badge
@@ -21,12 +23,14 @@ export default function DashboardHeader({ onMenuClick, onRestartTutorial, titleS
   const { canEdit } = usePermissions();
   const { shell } = useDashboard();
   const quickLinks = shell.quickLinks;
+  // Glass: a card level with the sidebar's top on wide screens, as tall with its margin as the bar.
+  const glass = shell.frame === 'glass';
 
   return (
     <header 
       id="header"
-      className={`sticky top-0 z-30 h-16 ${shell.headerClass} flex items-center justify-between gap-3`}
-      style={{ 
+      className={`sticky top-0 z-30 h-16 ${shell.headerClass} flex items-center justify-between gap-3 ${glass ? GLASS : ''}`}
+      style={glass ? { '--okjt-header': shell.headerBackground } : {
         background: shell.headerBackground,
         backdropFilter: 'blur(10px)',
         borderBottom: shell.headerBorder,

@@ -13,6 +13,63 @@ no migration, and nothing looks different until a project turns this on.
 - **On the server:** `POST /revisions/{id}/restore` takes `undo`, `Revision` has `isUndoable()` and `undo()`, and
   the history list sends `undoable`. The route's own rules decide who may, as for restoring.
 
+## 0.73 → 0.74 (dashboard 0.46.0, create-okjt-app 0.1.68)
+
+`npm i @okjt/dashboard@^0.46.0`. ui, site and laravel-kit are unchanged. Both options are off by default; Kevin asked
+for them in every product on 31 December 2026, so turn both on.
+
+- **`shell.frame: 'glass'`**: the sidebar is a glass card with the theme's drawing at its foot, in the page's own
+  colours, and on wide screens the header is a card to match. Take away `sidebarBackground`, `sidebarScrollbar`,
+  `sidebarClass`, `badgeClass` and the `nav…Class` settings: it brings its own, and yours would win. The sidebar is now
+  light on a light dashboard, so give the logo both ways: `logo: { src, darkSrc }`. A `headerClass` of your own needs an
+  `lg:mx-*` that matches the padding in `mainClass`.
+- **`shell.navGroups: 'collapse'`**: each titled group is one line that opens, one at a time; the current page's group
+  opens by itself. Give each group an `icon` (without one it takes its first page's). A group of one page stays a link.
+  What is new in a closed group is counted on its line. On the folded sidebar a group is one icon with a menu.
+- The tour opens the group its step points into. A tour of your own calls `revealSidebarItem(id)` first.
+- The phone's menu opens over the floating toolbar, which used to cover its last links. This one is for everyone.
+
+## 0.72 → 0.73 (dashboard 0.45.0, create-okjt-app 0.1.67)
+
+`npm i @okjt/dashboard@^0.45.0`. ui, site and laravel-kit are unchanged, and nothing looks different until a page
+uses these. Coming from 0.71, read 0.72 below too: that one changes how cards look. All three were asked for by
+Kevin on 31 December 2026.
+
+- **Forms that fit their card.** `FormGrid` puts fields side by side, as many as the card has room for (`columns`, up
+  to 3; a text area or `data-wide` takes the whole row). `FormSections` is a form in named parts:
+  `<FormSections errors={errors} sections={[{ id, label, fields, content }]} />`. All parts show while they fit;
+  when they don't, one at a time, with the switch in the card's header. What was typed in another part is kept and
+  sent, and a field that stops the form being sent brings its part forward (`fields` are its names in the server's
+  errors). `next={false}` where the parts have no order; `tabs="always"` or `"never"` to decide yourself.
+  **Move every form that makes its card scroll onto these**, one screen at a time.
+- **`QuickActionCards`**: what someone can start from here, as large cards that fill their card, in the opposite
+  colours with the theme's drawing: `actions={[{ label, description, icon, href | onClick }]}`. **Delete** a project's
+  own quick-action boxes and their CSS (Najenga). To keep the card's own colours:
+  `componentDefaults: { QuickActionCards: { contrast: false } }`.
+- **`FileDrop`**: choose, drop or paste files, with `accept` checked for dropped ones too, which a browser doesn't do.
+  `compact` for a row above a list.
+- An Inertia project already maps `react-router-dom`'s `Link` to its own for the kit; `QuickActionCards` uses it too.
+
+## 0.71 → 0.72 (dashboard 0.44.0, create-okjt-app 0.1.66)
+
+`npm i @okjt/dashboard@^0.44.0`. ui, site and laravel-kit are unchanged.
+**This changes how a dashboard looks**, asked for by Kevin on 31 December 2026.
+
+| On by default now | To keep the old look |
+|---|---|
+| A card's heading is a glass pill with a short line in the accent, on `AdminSectionCard`, the side panel and the kit's own admin screens. It is in Title Case, and takes the place of a side panel's icon (the folded panel keeps it) | `componentDefaults: { CardTitle: { variant: 'plain' } }` |
+| The notifications under the bell are in the opposite colours, by day, with a button to mark one read | `componentDefaults: { NotificationsPanel: { contrast: false } }` for the colours |
+| No line between the header and the body of a card or side panel | None: it is gone everywhere |
+
+- **Give a card of your own the same heading**: `<CardTitle>Budget</CardTitle>` (`as`, `size="sm"`, `end` for a count),
+  and take away the line under it.
+- **Delete a project's own notifications panel** (`renderPanel`, in Najenga and TenaFi). `map` says how each one
+  reads: `{ id, title, message, link, icon, avatar, read_at, created_at, time }`. `created_at` sorts them by day;
+  without it they are one list. `renderButton` alone now comes with the kit's panel.
+- A notification without a `link` opens its whole message in the panel, where it only closed it before.
+- Tests that look for "Mark all read" find "Mark All Read"; headings are in Title Case. Visual tests that hold a
+  picture of a card, side panel or the bell need new pictures.
+
 ## 0.70 → 0.71 (dashboard 0.43.0, create-okjt-app 0.1.65)
 
 `npm i @okjt/dashboard@^0.43.0`. ui, site and laravel-kit are unchanged, and nothing looks different until a page uses this.

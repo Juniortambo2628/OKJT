@@ -92,7 +92,7 @@ describe('NotificationsBell', () => {
     const bell = await screen.findByRole('button', { name: 'Notifications, 1 unread' })
     fireEvent.click(bell)
     expect(screen.getByText('Gift claimed')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mark All Read' }))
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/notifications/mark-read'))
   })
 
@@ -107,7 +107,7 @@ describe('NotificationsBell', () => {
     expect(api.get).toHaveBeenCalledWith('/inbox')
     expect(screen.getByText('Receipt read')).toBeInTheDocument()
     expect(screen.getByText('Ksh 2,500')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Mark all read' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mark All Read' }))
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/inbox/read-all'))
   })
 })
