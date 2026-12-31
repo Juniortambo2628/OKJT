@@ -1,7 +1,7 @@
 import { render as mount, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import * as main from '../dist/index.js'
-import { CardDeck, CardRail, ExpandCard, FlyThrough, HugeCard, ShowcaseCard, StackCards, StatRow, StudioHero, TallPairs } from '../dist/studio.js'
+import { CARD_SCREEN, SCENE_CARD, CardDeck, CardRail, ExpandCard, FlyThrough, HugeCard, ShowcaseCard, StackCards, StatRow, StudioHero, TallPairs } from '../dist/studio.js'
 
 const render = (node) => mount(<MemoryRouter>{node}</MemoryRouter>)
 const cards = [
@@ -67,6 +67,17 @@ describe('@okjt/site/studio (lifted from Mkreativity)', () => {
     render(<ShowcaseCard fit title="Clinics" actions={<a href="/x">Open</a>}><p>Records</p></ShowcaseCard>)
     expect(screen.getByText('Records').closest('.overflow-y-auto')).not.toBeNull()
     expect(screen.getByText('Open').closest('.overflow-y-auto')).toBeNull()
+  })
+  it('on a phone: sliding and turning cards are as wide as the page, clear of the top bar, and their screenshots keep their shape', () => {
+    for (const node of [<CardDeck line="Products" eyebrow="Ours" cards={cards} />, <CardRail title="How" eyebrow="Approach" items={cards} />]) {
+      const { unmount } = render(node)
+      const picture = screen.getByAltText('A client portal')
+      const card = picture.closest('.group')
+      expect(card).toHaveClass(SCENE_CARD)
+      expect(card.parentElement).toHaveClass('w-[calc(100vw-1.5rem)]', 'sm:w-[46vw]')
+      expect(picture).toHaveClass(...CARD_SCREEN.split(' '))
+      unmount()
+    }
   })
   it('a waiting card can be jumped to', () => {
     render(<StackCards title="Who" cards={cards} />)
