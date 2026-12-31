@@ -17,6 +17,7 @@ export { default as AdminRecordTable, useRowSelection, columnsThatFit } from './
 export { default as AdminSectionCard } from './AdminSectionCard.js';
 export { default as CardTabs } from './CardTabs.js';
 export { default as CardTitle } from './CardTitle.js';
+export { default as QuickActionCards } from './QuickActionCards.js';
 export { default as useSection } from './useSection.js';
 export { default as AdminPagination, pageWindow } from './AdminPagination.js';
 export { default as AdminBulkActions } from './AdminBulkActions.js';

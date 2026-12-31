@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Bell, BellRing, Calendar, Check, CheckCheck, CheckCircle, Gift, Mail, Settings, UserPlus } from 'lucide-react';
 import CardTitle from './CardTitle.js';
+import Drawing from './Drawing.js';
 import DashboardIcon from './DashboardIcon.js';
 import ScrollRegion from './ScrollRegion.js';
 import { useComponentDefaults } from './DashboardProvider.js';
@@ -107,8 +108,7 @@ export default function NotificationsPanel(ownProps) {
       data-notifications-panel
       className={`relative isolate flex max-h-[min(34rem,calc(100dvh-6rem))] flex-col overflow-hidden rounded-2xl border border-contrast/15 bg-[var(--okjt-glass-solid,var(--color-surface))] text-body shadow-xl${contrast ? ' okjt-contrast' : ''} ${className}`}
     >
-      <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-[var(--okjt-drawing,var(--color-accent))] print:hidden ${notifications.length ? 'opacity-10' : 'opacity-50'}`}
-        style={{ mask: 'var(--okjt-drawing-lines, linear-gradient(transparent, transparent)) right bottom / cover no-repeat, linear-gradient(to top, #000, transparent)', maskComposite: 'intersect' }} />
+      <Drawing className={`inset-x-0 bottom-0 h-40 ${notifications.length ? 'opacity-10' : 'opacity-50'}`} />
       <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-4 pb-2">
         <CardTitle size="sm" plainClassName="text-base font-semibold text-ink"
           end={unreadCount > 0 ? <span className="ml-0.5 text-xs font-semibold tabular-nums text-soft">{unreadCount}<span className="sr-only"> unread</span></span> : null}>
